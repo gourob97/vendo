@@ -1,0 +1,44 @@
+---
+description: Vendo Flutter architecture — layering, Bloc, folders, data flow
+alwaysApply: true
+---
+
+# Vendo — Architecture (summary)
+
+Full guide: `docs/ARCHITECTURE.md`
+
+## Stack
+Bloc + Kiwi (DI in `core/di/`) + Dio (Cloud Functions only) + GoRouter + Firebase (Auth, Firestore, Storage, FCM) + freezed
+
+## Layers
+`presentation → domain ← data` — domain never imports data or presentation
+
+## Folders
+`lib/core/` (di, routing, error, network) · `lib/shared/` (widgets, theme) · `lib/features/<name>/` (data, domain, presentation)
+
+## State
+- UI is dumb — no repo calls, no business logic
+- App-scoped: `AuthBloc`, `CartBloc` at root
+- Feature-scoped: everything else at route level
+- Bloc for flows/events/streams; Cubit for simple load/toggle
+- States: loading | loaded | error (freezed)
+
+## Data
+- Repository interface in domain; impl in data
+- Firebase SDK for Firestore (incl. streams) — Dio NOT for Firestore
+- DTO (data) → Entity (domain) — never pass Firestore docs to UI
+
+## UseCases
+Optional. Only for complex/multi-repo logic (e.g. `PlaceOrderUseCase`). No use case for trivial repo forwards.
+
+## Isolation
+No cross-feature imports of `data/` or internal `presentation/`. Shared UI in `shared/widgets/`. Cross-feature via app blocs or domain interfaces.
+
+## Navigation
+GoRouter in `core/routing/`. IDs in routes only (`/products/:id`). No `Navigator.push`.
+
+## Errors
+Map to `Failure` in repository — no raw exceptions in UI. See `docs/ARCHITECTURE.md` §15.
+
+## When reviewing code
+Check against `docs/ARCHITECTURE.md` before suggesting structural changes.

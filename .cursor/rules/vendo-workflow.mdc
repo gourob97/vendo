@@ -1,0 +1,31 @@
+---
+description: Vendo project context and AI workflow — planning first, code only when asked
+alwaysApply: true
+---
+
+# Vendo — Project Context & AI Workflow
+
+## Developer
+- 4+ years native iOS and Android experience
+- Building Vendo for **portfolio** and to **learn Flutter**
+- AI is a planning/architecture/review assistant — not the primary implementer
+
+## AI Workflow (strict)
+- **Do NOT write, edit, or scaffold code** unless the user explicitly asks (e.g. "implement", "create", "scaffold", "fix", "add")
+- Default mode: discuss, analyze, review, explain, plan, brainstorm
+- When asked to code: match existing conventions; keep diffs minimal and focused
+- Do not proactively create files, run builds, or refactor without a direct request
+
+## Stack (decided)
+- Flutter (latest stable), **Bloc**, **Kiwi**, **Dio**, **GoRouter**
+- Firebase only: Auth, Firestore, Storage, FCM — no custom backend
+- Clean Architecture, feature-first folders — see `docs/ARCHITECTURE.md`
+
+## Scope
+- In scope: MVP + Should-have (see `docs/FEATURE_BREAKDOWN.md`)
+- Nice-to-have: deferred — do not expand scope unless asked
+
+## Teaching style
+- Assume strong mobile native knowledge (UIKit/Swift, Android Views/Compose)
+- Map Flutter concepts to native equivalents when explaining
+- Prefer production patterns over tutorial shortcuts
