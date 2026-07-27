@@ -1,0 +1,31 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:kiwi/kiwi.dart';
+
+import '../firebase/firebase_bootstrap.dart';
+import '../network/dio_client.dart';
+import 'firestore_smoke_tester.dart';
+
+/// Global Kiwi container — resolve with `injector.resolve<T>()`.
+///
+/// Native parallel: Swinject / Koin container.
+final KiwiContainer injector = KiwiContainer();
+
+/// Registers app-wide dependencies. Call once after [FirebaseBootstrap.init].
+void configureDependencies() {
+  injector.registerSingleton<Dio>((_) => createDioClient());
+
+  if (FirebaseBootstrap.isReady) {
+    injector.registerInstance<FirebaseAuth>(FirebaseAuth.instance);
+    injector.registerInstance<FirebaseFirestore>(FirebaseFirestore.instance);
+    injector.registerInstance<FirebaseStorage>(FirebaseStorage.instance);
+    injector.registerInstance<FirebaseMessaging>(FirebaseMessaging.instance);
+
+    injector.registerFactory<FirestoreSmokeTester>(
+      (c) => FirestoreSmokeTester(c.resolve<FirebaseFirestore>()),
+    );
+  }
+}
