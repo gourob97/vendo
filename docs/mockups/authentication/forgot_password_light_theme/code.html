@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#efeeed",
+                        "on-tertiary": "#ffffff",
+                        "surface-dim": "#dadada",
+                        "on-surface": "#1a1c1c",
+                        "on-primary-fixed": "#00105c",
+                        "primary-fixed": "#dee0ff",
+                        "error": "#ba1a1a",
+                        "surface": "#faf9f9",
+                        "on-surface-variant": "#454652",
+                        "primary": "#24389c",
+                        "tertiary": "#574000",
+                        "surface-container-highest": "#e3e2e2",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed": "#ffdf9e",
+                        "inverse-on-surface": "#f1f0f0",
+                        "on-tertiary-fixed": "#261a00",
+                        "on-secondary": "#ffffff",
+                        "on-primary-fixed-variant": "#293ca0",
+                        "surface-container-low": "#f4f3f3",
+                        "primary-container": "#3f51b5",
+                        "outline-variant": "#c5c5d4",
+                        "on-tertiary-fixed-variant": "#5b4300",
+                        "on-primary-container": "#cacfff",
+                        "on-secondary-container": "#007166",
+                        "on-error-container": "#93000a",
+                        "on-background": "#1a1c1c",
+                        "inverse-surface": "#2f3131",
+                        "tertiary-fixed-dim": "#fabd00",
+                        "tertiary-container": "#745600",
+                        "on-tertiary-container": "#ffcc55",
+                        "inverse-primary": "#bac3ff",
+                        "outline": "#757684",
+                        "surface-tint": "#4355b9",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed": "#85f6e5",
+                        "on-secondary-fixed": "#00201c",
+                        "on-primary": "#ffffff",
+                        "surface-container-high": "#e9e8e8",
+                        "secondary-container": "#85f6e5",
+                        "on-error": "#ffffff",
+                        "surface-bright": "#faf9f9",
+                        "background": "#faf9f9",
+                        "secondary": "#006a60",
+                        "primary-fixed-dim": "#bac3ff",
+                        "on-secondary-fixed-variant": "#005048",
+                        "surface-variant": "#e3e2e2",
+                        "secondary-fixed-dim": "#67d9c9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-md": "16px",
+                        "margin-mobile": "16px",
+                        "stack-sm": "8px",
+                        "stack-lg": "24px",
+                        "gutter-mobile": "12px"
+                    },
+                    "fontFamily": {
+                        "title-lg": ["Plus Jakarta Sans"],
+                        "label-md": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "headline-sm": ["Plus Jakarta Sans"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "caption": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "title-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "display-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "caption": ["12px", {"lineHeight": "16px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom micro-interactions */
+        .btn-press:active { transform: scale(0.98); }
+        .input-focus:focus-within { border-color: #24389c; box-shadow: 0 0 0 1px #24389c; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky bg-surface dark:bg-background shadow-sm flex items-center px-margin-mobile h-16 z-10">
+<button aria-label="Go back" class="w-12 h-12 flex items-center justify-center rounded-full hover:bg-surface-container-low transition-colors active:scale-95 transition-transform text-primary">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="ml-2 font-headline-sm text-headline-sm text-primary">Vendo</h1>
+</header>
+<main class="flex-grow flex flex-col px-margin-mobile max-w-md mx-auto w-full pt-stack-lg">
+<!-- Illustration Section -->
+<div class="flex justify-center items-center py-stack-lg relative overflow-hidden">
+<!-- Atmospheric background element -->
+<div class="absolute inset-0 opacity-10 pointer-events-none">
+<div class="w-full h-full bg-gradient-to-br from-primary to-secondary rounded-full blur-3xl transform -translate-y-1/2"></div>
+</div>
+<div class="relative z-1 container-queries">
+<div class="w-48 h-48 bg-surface-container rounded-full flex items-center justify-center shadow-sm border border-outline-variant/30">
+<!-- Placeholder image with high-detail prompt -->
+<div class="w-32 h-32 flex items-center justify-center">
+<img class="w-full h-full object-contain" data-alt="A clean, corporate-style 3D isometric illustration of a large, secure physical padlock in polished silver and indigo blue. The padlock is floating amidst soft, translucent geometric shapes and glowing blue data particles. The lighting is bright and airy, typical of a modern light-mode mobile interface, emphasizing trust, security, and digital privacy. The overall aesthetic is professional, minimalist, and high-tech." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3WoRCXosbZ_9fuJ_ej3NG4_8Cr-Hnuelqa_CsfZ8g7r-oQrLHemyaGNMaeFShE0SqOtrTOY510VeU-ps3hvsJecuAN-2MoczYnh0qpYWWX5SHdrlgTwnm7wvVKiMUq0tayObv1IY9D_76Ex9QGBdwgDHdua4R-rgmx3xPao9LjpxSMf5ClNoS_wkNFRxSwcNXdf1p4P8eatGRQ0DS-2PW1pfen7fkQCn8dIi9UXdnT8xi7LwgyRcw_vfiLAXsY147uk0irT736LM"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Text Content -->
+<div class="text-center mt-stack-md">
+<h2 class="font-headline-md text-headline-md text-on-surface mb-stack-sm">Reset your password</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-[280px] mx-auto">
+                Enter your email to receive a password reset link
+            </p>
+</div>
+<!-- Form Section -->
+<form class="mt-stack-lg space-y-stack-md" onsubmit="event.preventDefault(); alert('Reset link sent!');">
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-on-surface-variant ml-2" for="email">Email Address</label>
+<div class="relative group input-focus rounded-xl border border-outline-variant bg-surface-container-lowest transition-all duration-200">
+<span class="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline">mail</span>
+<input class="w-full h-[56px] pl-12 pr-4 bg-transparent border-none focus:ring-0 text-on-surface font-body-lg text-body-lg placeholder:text-outline/50" id="email" name="email" placeholder="name@example.com" required="" type="email"/>
+</div>
+</div>
+<div class="pt-stack-md">
+<button class="w-full h-12 bg-primary text-on-primary font-title-lg text-title-lg rounded-xl shadow-md hover:bg-primary-container transition-all btn-press flex items-center justify-center gap-2" type="submit">
+<span>Send Reset Link</span>
+<span class="material-symbols-outlined text-[20px]">send</span>
+</button>
+</div>
+</form>
+<!-- Footer Links -->
+<div class="mt-auto mb-stack-lg pt-stack-lg text-center">
+<a class="inline-flex items-center gap-2 px-6 py-3 rounded-full hover:bg-surface-container-high transition-colors active:scale-95 transition-transform group" href="#">
+<span class="material-symbols-outlined text-primary group-hover:-translate-x-1 transition-transform">arrow_left</span>
+<span class="font-label-md text-label-md text-primary font-semibold">Back to Sign In</span>
+</a>
+</div>
+</main>
+<!-- Offline Banner Placeholder (Initially hidden) -->
+<div class="hidden fixed top-16 left-0 w-full bg-[#FFF3E0] py-2 px-4 flex items-center justify-center gap-2 border-b border-amber-200 z-20" id="offline-banner">
+<span class="material-symbols-outlined text-amber-800 text-[18px]">cloud_off</span>
+<span class="font-label-md text-label-md text-amber-900">You are currently offline</span>
+</div>
+<!-- Floating Action Button (Suppressed as per rules for Details/Transactional screens) -->
+<script>
+        // Micro-interaction: Mock email focus effect
+        const emailInput = document.getElementById('email');
+        const inputWrapper = emailInput?.parentElement;
+
+        emailInput?.addEventListener('focus', () => {
+            inputWrapper.classList.add('shadow-md');
+        });
+
+        emailInput?.addEventListener('blur', () => {
+            inputWrapper.classList.remove('shadow-md');
+        });
+
+        // Simulate connection monitoring for the Offline Banner
+        window.addEventListener('offline', () => {
+            document.getElementById('offline-banner').classList.remove('hidden');
+        });
+        window.addEventListener('online', () => {
+            document.getElementById('offline-banner').classList.add('hidden');
+        });
+    </script>
+</body></html>
