@@ -37,6 +37,21 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Result<Unit>> signUp({
+    required String displayName,
+    required String email,
+    required String password,
+  }) {
+    return _guard(
+      () => _dataSource.signUp(
+        displayName: displayName,
+        email: email,
+        password: password,
+      ),
+    );
+  }
+
+  @override
   Future<Result<Unit>> signOut() {
     return _guard(_dataSource.signOut);
   }

@@ -16,5 +16,13 @@ abstract class AuthRepository {
     required String password,
   });
 
+  /// Email/password sign-up. Writes `users/{uid}` best-effort after Auth
+  /// succeeds. Session still comes from [watchAuthState].
+  Future<Result<Unit>> signUp({
+    required String displayName,
+    required String email,
+    required String password,
+  });
+
   Future<Result<Unit>> signOut();
 }

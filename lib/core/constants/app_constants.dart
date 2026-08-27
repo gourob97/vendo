@@ -6,4 +6,5 @@ abstract final class AppConstants {
   static const String smokeTestProductId = 'smoke_test';
 
   static const String productsCollection = 'products';
+  static const String usersCollection = 'users';
 }

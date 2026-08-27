@@ -37,6 +37,9 @@ void configureDependencies() {
       firebaseAuth: FirebaseBootstrap.isReady
           ? c.resolve<FirebaseAuth>()
           : null,
+      firestore: FirebaseBootstrap.isReady
+          ? c.resolve<FirebaseFirestore>()
+          : null,
     ),
   );
   injector.registerSingleton<AuthRepository>(

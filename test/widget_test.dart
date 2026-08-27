@@ -33,4 +33,20 @@ void main() {
     expect(find.text('Continue with Google'), findsOneWidget);
     expect(find.text('Forgot password?'), findsOneWidget);
   });
+
+  testWidgets('sign up from login opens register', (tester) async {
+    await tester.pumpWidget(const VendoApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Sign Up'));
+    await tester.tap(find.text('Sign Up'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Create account'), findsOneWidget);
+    expect(find.text('Create Account'), findsOneWidget);
+    expect(find.text('Full Name'), findsOneWidget);
+    expect(find.text('Confirm Password'), findsOneWidget);
+  });
 }

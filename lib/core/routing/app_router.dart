@@ -6,7 +6,9 @@ import '../../dev/theme_gallery_page.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/cubit/login_cubit.dart';
+import '../../features/auth/presentation/cubit/register_cubit.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/cart/presentation/pages/cart_placeholder_page.dart';
 import '../../features/home/presentation/pages/home_placeholder_page.dart';
@@ -32,12 +34,14 @@ GoRouter createAppRouter({
       final loc = state.matchedLocation;
       final isSplash = loc == AppRoutes.splash;
       final isLogin = loc == AppRoutes.login;
+      final isRegister = loc == AppRoutes.register;
+      final isPublicAuth = isLogin || isRegister;
 
       return authBloc.state.when(
         unknown: () => isSplash ? null : AppRoutes.splash,
-        unauthenticated: () => isLogin ? null : AppRoutes.login,
+        unauthenticated: () => isPublicAuth ? null : AppRoutes.login,
         authenticated: (_) =>
-            (isSplash || isLogin) ? AppRoutes.home : null,
+            (isSplash || isPublicAuth) ? AppRoutes.home : null,
       );
     },
     routes: [
@@ -52,6 +56,15 @@ GoRouter createAppRouter({
             authRepository: injector.resolve<AuthRepository>(),
           ),
           child: const LoginPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => BlocProvider(
+          create: (_) => RegisterCubit(
+            authRepository: injector.resolve<AuthRepository>(),
+          ),
+          child: const RegisterPage(),
         ),
       ),
       StatefulShellRoute.indexedStack(

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/routing/app_routes.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../cubit/login_cubit.dart';
 
-/// Email/password sign-in (feature 1.2). Google / register / reset are stubs.
+/// Email/password sign-in (feature 1.2). Google / reset are stubs.
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -36,6 +38,10 @@ class _LoginPageState extends State<LoginPage> {
 
   void _comingNext() {
     AppSnackBar.show(context, message: 'Coming next');
+  }
+
+  void _onSignUp() {
+    context.push(AppRoutes.register);
   }
 
   @override
@@ -84,7 +90,7 @@ class _LoginPageState extends State<LoginPage> {
                           onGoogle: _comingNext,
                         ),
                         const SizedBox(height: AppSpacing.stackLg),
-                        _SignUpHint(onSignUp: _comingNext),
+                        _SignUpHint(onSignUp: submitting ? null : _onSignUp),
                       ],
                     ),
                   ),
@@ -298,7 +304,7 @@ class _GoogleMark extends StatelessWidget {
 class _SignUpHint extends StatelessWidget {
   const _SignUpHint({required this.onSignUp});
 
-  final VoidCallback onSignUp;
+  final VoidCallback? onSignUp;
 
   @override
   Widget build(BuildContext context) {
