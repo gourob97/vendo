@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../dev/theme_gallery_page.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
-import '../../features/auth/presentation/pages/login_placeholder_page.dart';
+import '../../features/auth/presentation/cubit/login_cubit.dart';
+import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/cart/presentation/pages/cart_placeholder_page.dart';
 import '../../features/home/presentation/pages/home_placeholder_page.dart';
@@ -11,6 +14,7 @@ import '../../features/orders/presentation/pages/orders_placeholder_page.dart';
 import '../../features/products/presentation/pages/categories_placeholder_page.dart';
 import '../../features/profile/presentation/pages/profile_placeholder_page.dart';
 import '../../features/shell/presentation/pages/main_shell_page.dart';
+import '../di/injector.dart';
 import 'app_routes.dart';
 import 'go_router_refresh_stream.dart';
 
@@ -43,7 +47,12 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.login,
-        builder: (context, state) => const LoginPlaceholderPage(),
+        builder: (context, state) => BlocProvider(
+          create: (_) => LoginCubit(
+            authRepository: injector.resolve<AuthRepository>(),
+          ),
+          child: const LoginPage(),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

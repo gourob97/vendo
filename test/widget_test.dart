@@ -1,43 +1,36 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendo/app.dart';
+import 'package:vendo/core/di/injector.dart';
 
 void main() {
-  testWidgets('Main shell shows bottom navigation tabs', (tester) async {
-    await tester.pumpWidget(const VendoApp());
-    // Shimmer on Home never "settles" — use finite pumps.
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-
-    expect(find.text('Home'), findsWidgets);
-    expect(find.text('Categories'), findsOneWidget);
-    expect(find.text('Cart'), findsOneWidget);
-    expect(find.text('Orders'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
-    expect(find.text('Phase 0 scaffold'), findsOneWidget);
+  setUp(() {
+    injector.clear();
+    configureDependencies();
   });
 
-  testWidgets('Theme toggle switches brightness from Profile', (tester) async {
+  testWidgets('unauthenticated user lands on login after splash', (
+    tester,
+  ) async {
     await tester.pumpWidget(const VendoApp());
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-
-    await tester.tap(find.text('Profile'));
+    await tester.pump(const Duration(milliseconds: 1300));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
 
-    expect(
-      Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
-      Brightness.light,
-    );
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Sign In'), findsOneWidget);
+  });
 
-    await tester.tap(find.text('Switch to dark'));
+  testWidgets('login form shows email, password, and google stub', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const VendoApp());
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump();
 
-    expect(
-      Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
-      Brightness.dark,
-    );
+    expect(find.text('Email Address'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Forgot password?'), findsOneWidget);
   });
 }

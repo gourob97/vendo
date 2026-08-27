@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../../core/error/exceptions.dart';
+import '../../../../core/error/failures.dart';
+import '../../../../core/error/result.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
@@ -23,6 +25,36 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   AuthUser? get currentUser => _mapUser(_dataSource.currentUser);
+
+  @override
+  Future<Result<Unit>> signInWithEmail({
+    required String email,
+    required String password,
+  }) {
+    return _guard(
+      () => _dataSource.signInWithEmail(email: email, password: password),
+    );
+  }
+
+  @override
+  Future<Result<Unit>> signOut() {
+    return _guard(_dataSource.signOut);
+  }
+
+  Future<Result<Unit>> _guard(Future<void> Function() action) async {
+    try {
+      await action();
+      return const Result.success(Unit());
+    } on AuthException catch (e) {
+      return Result.failure(Failure.auth(e.message));
+    } on NetworkException catch (e) {
+      return Result.failure(Failure.network(e.message));
+    } on AppException catch (e) {
+      return Result.failure(Failure.unknown(e.message));
+    } catch (e) {
+      return Result.failure(Failure.unknown(e.toString()));
+    }
+  }
 
   AuthUser? _mapUser(User? user) {
     if (user == null) return null;

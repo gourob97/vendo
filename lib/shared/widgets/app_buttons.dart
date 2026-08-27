@@ -10,24 +10,44 @@ class AppPrimaryButton extends StatelessWidget {
     required this.label,
     this.onPressed,
     this.icon,
+    this.isLoading = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
-    final child = Text(label);
-    if (icon != null) {
+    final colors = Theme.of(context).colorScheme;
+    final child = isLoading
+        ? SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: colors.onPrimary,
+            ),
+          )
+        : Text(label);
+    // Keep enabled styling while loading; swallow extra taps.
+    final VoidCallback? effectivePressed;
+    if (isLoading) {
+      effectivePressed = () {};
+    } else {
+      effectivePressed = onPressed;
+    }
+
+    if (icon != null && !isLoading) {
       return FilledButton.icon(
-        onPressed: onPressed,
+        onPressed: effectivePressed,
         icon: Icon(icon),
         label: child,
       );
     }
     return FilledButton(
-      onPressed: onPressed,
+      onPressed: effectivePressed,
       child: child,
     );
   }

@@ -15,6 +15,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     this.minSplashDuration = const Duration(milliseconds: 1200),
   }) : super(const AuthState.unknown()) {
     on<AuthStarted>(_onStarted);
+    on<AuthSignOutRequested>(_onSignOutRequested);
   }
 
   final AuthRepository authRepository;
@@ -36,11 +37,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     ]);
     emit(_mapUser(await userFuture));
 
-    // Keep listening for sign-in / sign-out (later Phase 1).
+    // Keep listening for sign-in / sign-out.
     await emit.forEach<AuthUser?>(
       authStream,
       onData: _mapUser,
     );
+  }
+
+  Future<void> _onSignOutRequested(
+    AuthSignOutRequested event,
+    Emitter<AuthState> _,
+  ) async {
+    // Ignore Result: success → auth stream emits null; failure → stay signed in.
+    await authRepository.signOut();
   }
 
   AuthState _mapUser(AuthUser? user) {

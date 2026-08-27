@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/routing/app_routes.dart';
 import '../../../../shared/theme/app_spacing.dart';
+import '../../../../shared/widgets/sign_out_confirm_dialog.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 
-/// Phase 0 Profile tab — also hosts theme toggle + theme gallery entry.
+/// Phase 0 Profile tab — theme toggle, gallery, and Phase 1 sign-out.
 class ProfilePlaceholderPage extends StatelessWidget {
   const ProfilePlaceholderPage({
     super.key,
@@ -13,9 +16,16 @@ class ProfilePlaceholderPage extends StatelessWidget {
 
   final VoidCallback onToggleTheme;
 
+  Future<void> _onSignOut(BuildContext context) async {
+    final confirmed = await showSignOutConfirmDialog(context);
+    if (!confirmed || !context.mounted) return;
+    context.read<AuthBloc>().add(const AuthEvent.signOutRequested());
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
@@ -32,6 +42,14 @@ class ProfilePlaceholderPage extends StatelessWidget {
             title: const Text('Theme gallery'),
             subtitle: const Text('Dev styleguide'),
             onTap: () => context.push(AppRoutes.themeGallery),
+          ),
+          ListTile(
+            leading: Icon(Icons.logout, color: colors.error),
+            title: Text(
+              'Sign Out',
+              style: TextStyle(color: colors.error),
+            ),
+            onTap: () => _onSignOut(context),
           ),
           const Padding(
             padding: EdgeInsets.all(AppSpacing.marginMobile),

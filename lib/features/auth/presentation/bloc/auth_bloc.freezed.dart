@@ -55,11 +55,12 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthStarted value)?  started,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthStarted value)?  started,TResult Function( AuthSignOutRequested value)?  signOutRequested,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AuthStarted() when started != null:
-return started(_that);case _:
+return started(_that);case AuthSignOutRequested() when signOutRequested != null:
+return signOutRequested(_that);case _:
   return orElse();
 
 }
@@ -77,11 +78,12 @@ return started(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthStarted value)  started,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthStarted value)  started,required TResult Function( AuthSignOutRequested value)  signOutRequested,}){
 final _that = this;
 switch (_that) {
 case AuthStarted():
-return started(_that);}
+return started(_that);case AuthSignOutRequested():
+return signOutRequested(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -95,11 +97,12 @@ return started(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthStarted value)?  started,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthStarted value)?  started,TResult? Function( AuthSignOutRequested value)?  signOutRequested,}){
 final _that = this;
 switch (_that) {
 case AuthStarted() when started != null:
-return started(_that);case _:
+return started(_that);case AuthSignOutRequested() when signOutRequested != null:
+return signOutRequested(_that);case _:
   return null;
 
 }
@@ -116,10 +119,11 @@ return started(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  signOutRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthStarted() when started != null:
-return started();case _:
+return started();case AuthSignOutRequested() when signOutRequested != null:
+return signOutRequested();case _:
   return orElse();
 
 }
@@ -137,10 +141,11 @@ return started();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  signOutRequested,}) {final _that = this;
 switch (_that) {
 case AuthStarted():
-return started();}
+return started();case AuthSignOutRequested():
+return signOutRequested();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -154,10 +159,11 @@ return started();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  signOutRequested,}) {final _that = this;
 switch (_that) {
 case AuthStarted() when started != null:
-return started();case _:
+return started();case AuthSignOutRequested() when signOutRequested != null:
+return signOutRequested();case _:
   return null;
 
 }
@@ -189,6 +195,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
   return 'AuthEvent.started()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class AuthSignOutRequested implements AuthEvent {
+  const AuthSignOutRequested();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSignOutRequested);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'AuthEvent.signOutRequested()';
 }
 
 
