@@ -1,10 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/error/exceptions.dart';
 
-/// Firebase Auth (+ best-effort user doc) for the auth feature.
+/// Firebase Auth (+ Google + best-effort user doc) for the auth feature.
 ///
 /// When [firebaseAuth] is null (Firebase not configured), streams emit `null`
 /// and mutating calls throw [AuthException].
@@ -12,10 +13,13 @@ class AuthRemoteDataSource {
   AuthRemoteDataSource({
     FirebaseAuth? firebaseAuth,
     this._firestore,
-  }) : _auth = firebaseAuth;
+    GoogleSignIn? googleSignIn,
+  })  : _auth = firebaseAuth,
+        _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
 
   final FirebaseAuth? _auth;
   final FirebaseFirestore? _firestore;
+  final GoogleSignIn _googleSignIn;
 
   Stream<User?> authStateChanges() {
     final auth = _auth;
@@ -93,9 +97,82 @@ class AuthRemoteDataSource {
     }
   }
 
+  /// Creates the profile doc only for first-time Google users (or if missing).
+  Future<void> _ensureUserDocument({
+    required User user,
+    required bool isNewUser,
+  }) async {
+    final email = user.email ?? '';
+    final displayName = user.displayName ?? '';
+    if (isNewUser) {
+      await _createUserDocument(
+        uid: user.uid,
+        email: email,
+        displayName: displayName,
+      );
+      return;
+    }
+    final firestore = _firestore;
+    if (firestore == null) return;
+    try {
+      final snap = await firestore
+          .collection(AppConstants.usersCollection)
+          .doc(user.uid)
+          .get();
+      if (!snap.exists) {
+        await _createUserDocument(
+          uid: user.uid,
+          email: email,
+          displayName: displayName,
+        );
+      }
+    } catch (_) {
+      // Best-effort — same as [_createUserDocument].
+    }
+  }
+
+  Future<void> signInWithGoogle() async {
+    final auth = _requireAuth();
+    try {
+      final account = await _googleSignIn.authenticate(
+        scopeHint: const ['email', 'profile'],
+      );
+      final idToken = account.authentication.idToken;
+      if (idToken == null) {
+        throw const AuthException('Google sign-in failed');
+      }
+      final userCredential = await auth.signInWithCredential(
+        GoogleAuthProvider.credential(idToken: idToken),
+      );
+      final user = userCredential.user;
+      if (user == null) {
+        throw const AuthException('Google sign-in failed');
+      }
+      await _ensureUserDocument(
+        user: user,
+        isNewUser: userCredential.additionalUserInfo?.isNewUser ?? false,
+      );
+    } on AuthException {
+      rethrow;
+    } on AuthCancelledException {
+      rethrow;
+    } on GoogleSignInException catch (e) {
+      throw _mapGoogleSignInException(e);
+    } on FirebaseAuthException catch (e) {
+      throw _mapFirebaseAuthException(e);
+    } catch (e) {
+      throw UnknownException(e.toString());
+    }
+  }
+
   Future<void> signOut() async {
     final auth = _requireAuth();
     try {
+      try {
+        await _googleSignIn.signOut();
+      } catch (_) {
+        // Email-only sessions have no Google account to clear.
+      }
       await auth.signOut();
     } on FirebaseAuthException catch (e) {
       throw _mapFirebaseAuthException(e);
@@ -131,7 +208,30 @@ AppException _mapFirebaseAuthException(FirebaseAuthException e) {
       return const AuthException('This account has been disabled');
     case 'too-many-requests':
       return const AuthException('Too many attempts. Try again later');
+    case 'account-exists-with-different-credential':
+      return const AuthException(
+        'This email is already used with a password',
+      );
     default:
       return AuthException(e.message ?? 'Authentication failed');
+  }
+}
+
+AppException _mapGoogleSignInException(GoogleSignInException e) {
+  switch (e.code) {
+    case GoogleSignInExceptionCode.canceled:
+    case GoogleSignInExceptionCode.interrupted:
+      return const AuthCancelledException();
+    case GoogleSignInExceptionCode.clientConfigurationError:
+    case GoogleSignInExceptionCode.providerConfigurationError:
+      return AuthException(
+        e.description ?? 'Google Sign-In is not configured',
+      );
+    case GoogleSignInExceptionCode.uiUnavailable:
+      return const AuthException('Google Sign-In UI is unavailable');
+    case GoogleSignInExceptionCode.userMismatch:
+      return const AuthException('Google account does not match this session');
+    case GoogleSignInExceptionCode.unknownError:
+      return AuthException(e.description ?? 'Google sign-in failed');
   }
 }

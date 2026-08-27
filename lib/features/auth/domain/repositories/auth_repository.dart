@@ -24,5 +24,9 @@ abstract class AuthRepository {
     required String password,
   });
 
+  /// Google OAuth. New users get a `users/{uid}` doc best-effort.
+  /// Session still comes from [watchAuthState].
+  Future<Result<Unit>> signInWithGoogle();
+
   Future<Result<Unit>> signOut();
 }

@@ -52,6 +52,11 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Result<Unit>> signInWithGoogle() {
+    return _guard(_dataSource.signInWithGoogle);
+  }
+
+  @override
   Future<Result<Unit>> signOut() {
     return _guard(_dataSource.signOut);
   }
@@ -59,6 +64,8 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Result<Unit>> _guard(Future<void> Function() action) async {
     try {
       await action();
+      return const Result.success(Unit());
+    } on AuthCancelledException {
       return const Result.success(Unit());
     } on AuthException catch (e) {
       return Result.failure(Failure.auth(e.message));

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/routing/app_routes.dart';
@@ -9,7 +10,7 @@ import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../cubit/login_cubit.dart';
 
-/// Email/password sign-in (feature 1.2). Google / reset are stubs.
+/// Email/password + Google sign-in (features 1.2 / 1.3). Reset is a stub.
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -40,6 +41,10 @@ class _LoginPageState extends State<LoginPage> {
     AppSnackBar.show(context, message: 'Coming next');
   }
 
+  void _onGoogle() {
+    context.read<LoginCubit>().signInWithGoogle();
+  }
+
   void _onSignUp() {
     context.push(AppRoutes.register);
   }
@@ -56,10 +61,15 @@ class _LoginPageState extends State<LoginPage> {
         );
       },
       builder: (context, state) {
-        final submitting = state.maybeWhen(
+        final submittingEmail = state.maybeWhen(
           submitting: () => true,
           orElse: () => false,
         );
+        final submittingGoogle = state.maybeWhen(
+          submittingGoogle: () => true,
+          orElse: () => false,
+        );
+        final submitting = submittingEmail || submittingGoogle;
         return Scaffold(
           body: SafeArea(
             child: LayoutBuilder(
@@ -80,6 +90,7 @@ class _LoginPageState extends State<LoginPage> {
                           passwordController: _passwordController,
                           obscurePassword: _obscurePassword,
                           submitting: submitting,
+                          submittingGoogle: submittingGoogle,
                           onToggleObscure: () {
                             setState(() {
                               _obscurePassword = !_obscurePassword;
@@ -87,7 +98,7 @@ class _LoginPageState extends State<LoginPage> {
                           },
                           onSubmit: _submit,
                           onForgotPassword: _comingNext,
-                          onGoogle: _comingNext,
+                          onGoogle: _onGoogle,
                         ),
                         const SizedBox(height: AppSpacing.stackLg),
                         _SignUpHint(onSignUp: submitting ? null : _onSignUp),
@@ -170,6 +181,7 @@ class _LoginFormCard extends StatelessWidget {
     required this.passwordController,
     required this.obscurePassword,
     required this.submitting,
+    required this.submittingGoogle,
     required this.onToggleObscure,
     required this.onSubmit,
     required this.onForgotPassword,
@@ -180,6 +192,7 @@ class _LoginFormCard extends StatelessWidget {
   final TextEditingController passwordController;
   final bool obscurePassword;
   final bool submitting;
+  final bool submittingGoogle;
   final VoidCallback onToggleObscure;
   final VoidCallback onSubmit;
   final VoidCallback onForgotPassword;
@@ -237,7 +250,7 @@ class _LoginFormCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.stackSm),
             AppPrimaryButton(
               label: 'Sign In',
-              isLoading: submitting,
+              isLoading: submitting && !submittingGoogle,
               onPressed: submitting ? null : onSubmit,
             ),
             const SizedBox(height: AppSpacing.stackMd),
@@ -245,14 +258,27 @@ class _LoginFormCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.stackMd),
             OutlinedButton(
               onPressed: submitting ? null : onGoogle,
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _GoogleMark(),
-                  SizedBox(width: AppSpacing.gutterMobile),
-                  Text('Continue with Google'),
-                ],
-              ),
+              child: submittingGoogle
+                  ? SizedBox(
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SvgPicture.asset(
+                          'assets/icons/google_g.svg',
+                          width: 20,
+                          height: 20,
+                        ),
+                        const SizedBox(width: AppSpacing.gutterMobile),
+                        const Text('Continue with Google'),
+                      ],
+                    ),
             ),
           ],
         ),
@@ -281,22 +307,6 @@ class _OrDivider extends StatelessWidget {
         ),
         const Expanded(child: Divider()),
       ],
-    );
-  }
-}
-
-class _GoogleMark extends StatelessWidget {
-  const _GoogleMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Text(
-      'G',
-      style: TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.w700,
-        color: Color(0xFF4285F4),
-      ),
     );
   }
 }

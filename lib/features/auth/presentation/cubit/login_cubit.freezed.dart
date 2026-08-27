@@ -55,12 +55,13 @@ extension LoginStatePatterns on LoginState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LoginIdle value)?  idle,TResult Function( LoginSubmitting value)?  submitting,TResult Function( LoginError value)?  error,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LoginIdle value)?  idle,TResult Function( LoginSubmitting value)?  submitting,TResult Function( LoginSubmittingGoogle value)?  submittingGoogle,TResult Function( LoginError value)?  error,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case LoginIdle() when idle != null:
 return idle(_that);case LoginSubmitting() when submitting != null:
-return submitting(_that);case LoginError() when error != null:
+return submitting(_that);case LoginSubmittingGoogle() when submittingGoogle != null:
+return submittingGoogle(_that);case LoginError() when error != null:
 return error(_that);case _:
   return orElse();
 
@@ -79,12 +80,13 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LoginIdle value)  idle,required TResult Function( LoginSubmitting value)  submitting,required TResult Function( LoginError value)  error,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LoginIdle value)  idle,required TResult Function( LoginSubmitting value)  submitting,required TResult Function( LoginSubmittingGoogle value)  submittingGoogle,required TResult Function( LoginError value)  error,}){
 final _that = this;
 switch (_that) {
 case LoginIdle():
 return idle(_that);case LoginSubmitting():
-return submitting(_that);case LoginError():
+return submitting(_that);case LoginSubmittingGoogle():
+return submittingGoogle(_that);case LoginError():
 return error(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -99,12 +101,13 @@ return error(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LoginIdle value)?  idle,TResult? Function( LoginSubmitting value)?  submitting,TResult? Function( LoginError value)?  error,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LoginIdle value)?  idle,TResult? Function( LoginSubmitting value)?  submitting,TResult? Function( LoginSubmittingGoogle value)?  submittingGoogle,TResult? Function( LoginError value)?  error,}){
 final _that = this;
 switch (_that) {
 case LoginIdle() when idle != null:
 return idle(_that);case LoginSubmitting() when submitting != null:
-return submitting(_that);case LoginError() when error != null:
+return submitting(_that);case LoginSubmittingGoogle() when submittingGoogle != null:
+return submittingGoogle(_that);case LoginError() when error != null:
 return error(_that);case _:
   return null;
 
@@ -122,11 +125,12 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  submitting,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  submitting,TResult Function()?  submittingGoogle,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case LoginIdle() when idle != null:
 return idle();case LoginSubmitting() when submitting != null:
-return submitting();case LoginError() when error != null:
+return submitting();case LoginSubmittingGoogle() when submittingGoogle != null:
+return submittingGoogle();case LoginError() when error != null:
 return error(_that.failure);case _:
   return orElse();
 
@@ -145,11 +149,12 @@ return error(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  submitting,required TResult Function( Failure failure)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  submitting,required TResult Function()  submittingGoogle,required TResult Function( Failure failure)  error,}) {final _that = this;
 switch (_that) {
 case LoginIdle():
 return idle();case LoginSubmitting():
-return submitting();case LoginError():
+return submitting();case LoginSubmittingGoogle():
+return submittingGoogle();case LoginError():
 return error(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -164,11 +169,12 @@ return error(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  submitting,TResult? Function( Failure failure)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  submitting,TResult? Function()?  submittingGoogle,TResult? Function( Failure failure)?  error,}) {final _that = this;
 switch (_that) {
 case LoginIdle() when idle != null:
 return idle();case LoginSubmitting() when submitting != null:
-return submitting();case LoginError() when error != null:
+return submitting();case LoginSubmittingGoogle() when submittingGoogle != null:
+return submittingGoogle();case LoginError() when error != null:
 return error(_that.failure);case _:
   return null;
 
@@ -233,6 +239,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
   return 'LoginState.submitting()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class LoginSubmittingGoogle implements LoginState {
+  const LoginSubmittingGoogle();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginSubmittingGoogle);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'LoginState.submittingGoogle()';
 }
 
 

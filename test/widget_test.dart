@@ -20,7 +20,7 @@ void main() {
     expect(find.text('Sign In'), findsOneWidget);
   });
 
-  testWidgets('login form shows email, password, and google stub', (
+  testWidgets('login form shows email, password, and google button', (
     tester,
   ) async {
     await tester.pumpWidget(const VendoApp());

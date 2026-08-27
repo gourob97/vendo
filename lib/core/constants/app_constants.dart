@@ -7,4 +7,12 @@ abstract final class AppConstants {
 
   static const String productsCollection = 'products';
   static const String usersCollection = 'users';
+
+  /// Web OAuth client ID — [GoogleSignIn.initialize] `serverClientId`.
+  static const String googleWebClientId =
+      '479328073404-n5sp63rt4p7hk5vraib32a2fpth9vuvt.apps.googleusercontent.com';
+
+  /// iOS OAuth client ID from GoogleService-Info.plist.
+  static const String googleIosClientId =
+      '479328073404-a1i3ipfhdjsd8kf4hg0ke1a9b8nofhh7.apps.googleusercontent.com';
 }

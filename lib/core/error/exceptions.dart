@@ -18,6 +18,11 @@ final class AuthException extends AppException {
   const AuthException([super.message = 'Auth error']);
 }
 
+/// User dismissed the Google account picker — not a failure.
+final class AuthCancelledException extends AppException {
+  const AuthCancelledException([super.message = 'Cancelled']);
+}
+
 final class ServerException extends AppException {
   const ServerException([super.message = 'Server error']);
 }

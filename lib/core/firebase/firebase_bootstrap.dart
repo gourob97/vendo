@@ -1,8 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../firebase_options.dart';
+import '../constants/app_constants.dart';
 
 /// Result of attempting Firebase initialization at app start.
 enum FirebaseInitStatus {
@@ -42,12 +44,27 @@ abstract final class FirebaseBootstrap {
         persistenceEnabled: true,
       );
 
+      await _initGoogleSignIn();
+
       status = FirebaseInitStatus.ready;
       errorMessage = null;
     } catch (e, st) {
       status = FirebaseInitStatus.failed;
       errorMessage = e.toString();
       debugPrint('Firebase init failed: $e\n$st');
+    }
+  }
+
+  static Future<void> _initGoogleSignIn() async {
+    try {
+      await GoogleSignIn.instance.initialize(
+        serverClientId: AppConstants.googleWebClientId,
+        clientId: defaultTargetPlatform == TargetPlatform.iOS
+            ? AppConstants.googleIosClientId
+            : null,
+      );
+    } catch (e) {
+      debugPrint('Google Sign-In initialize failed: $e');
     }
   }
 }

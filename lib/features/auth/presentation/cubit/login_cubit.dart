@@ -7,7 +7,7 @@ import '../../domain/repositories/auth_repository.dart';
 part 'login_cubit.freezed.dart';
 part 'login_state.dart';
 
-/// Route-scoped form cubit for email/password sign-in.
+/// Route-scoped form cubit for email/password and Google sign-in.
 ///
 /// Session after success is owned by [AuthBloc] via `watchAuthState`.
 class LoginCubit extends Cubit<LoginState> {
@@ -38,6 +38,16 @@ class LoginCubit extends Cubit<LoginState> {
       email: trimmedEmail,
       password: password,
     );
+    if (isClosed) return;
+    result.when(
+      success: (_) => emit(const LoginState.idle()),
+      failure: (failure) => emit(LoginState.error(failure)),
+    );
+  }
+
+  Future<void> signInWithGoogle() async {
+    emit(const LoginState.submittingGoogle());
+    final result = await authRepository.signInWithGoogle();
     if (isClosed) return;
     result.when(
       success: (_) => emit(const LoginState.idle()),
