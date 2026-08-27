@@ -5,6 +5,9 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:kiwi/kiwi.dart';
 
+import '../../features/auth/data/datasources/auth_remote_datasource.dart';
+import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../firebase/firebase_bootstrap.dart';
 import '../network/dio_client.dart';
 import 'firestore_smoke_tester.dart';
@@ -28,4 +31,15 @@ void configureDependencies() {
       (c) => FirestoreSmokeTester(c.resolve<FirebaseFirestore>()),
     );
   }
+
+  injector.registerSingleton<AuthRemoteDataSource>(
+    (c) => AuthRemoteDataSource(
+      firebaseAuth: FirebaseBootstrap.isReady
+          ? c.resolve<FirebaseAuth>()
+          : null,
+    ),
+  );
+  injector.registerSingleton<AuthRepository>(
+    (c) => AuthRepositoryImpl(c.resolve<AuthRemoteDataSource>()),
+  );
 }

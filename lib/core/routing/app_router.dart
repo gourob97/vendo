@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../dev/theme_gallery_page.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/pages/login_placeholder_page.dart';
+import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/cart/presentation/pages/cart_placeholder_page.dart';
 import '../../features/home/presentation/pages/home_placeholder_page.dart';
 import '../../features/orders/presentation/pages/orders_placeholder_page.dart';
@@ -9,17 +12,39 @@ import '../../features/products/presentation/pages/categories_placeholder_page.d
 import '../../features/profile/presentation/pages/profile_placeholder_page.dart';
 import '../../features/shell/presentation/pages/main_shell_page.dart';
 import 'app_routes.dart';
+import 'go_router_refresh_stream.dart';
 
 /// Builds the app [GoRouter].
 ///
-/// Auth redirects land in Phase 1. Shell uses [StatefulShellRoute] so each
-/// tab keeps its own navigation stack (indexed stack).
+/// [AuthBloc] drives redirects: splash while unknown, then login or home.
 GoRouter createAppRouter({
   required VoidCallback onToggleTheme,
+  required AuthBloc authBloc,
 }) {
   return GoRouter(
-    initialLocation: AppRoutes.home,
+    initialLocation: AppRoutes.splash,
+    refreshListenable: GoRouterRefreshStream(authBloc.stream),
+    redirect: (context, state) {
+      final loc = state.matchedLocation;
+      final isSplash = loc == AppRoutes.splash;
+      final isLogin = loc == AppRoutes.login;
+
+      return authBloc.state.when(
+        unknown: () => isSplash ? null : AppRoutes.splash,
+        unauthenticated: () => isLogin ? null : AppRoutes.login,
+        authenticated: (_) =>
+            (isSplash || isLogin) ? AppRoutes.home : null,
+      );
+    },
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginPlaceholderPage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return MainShellPage(navigationShell: navigationShell);

@@ -1,5 +1,8 @@
 /// Central route path constants — use these instead of string literals.
 abstract final class AppRoutes {
+  static const String splash = '/';
+  static const String login = '/login';
+
   static const String home = '/home';
   static const String categories = '/categories';
   static const String cart = '/cart';
