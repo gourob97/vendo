@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../dev/theme_gallery_page.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/cubit/forgot_password_cubit.dart';
 import '../../features/auth/presentation/cubit/login_cubit.dart';
 import '../../features/auth/presentation/cubit/register_cubit.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
@@ -35,7 +37,8 @@ GoRouter createAppRouter({
       final isSplash = loc == AppRoutes.splash;
       final isLogin = loc == AppRoutes.login;
       final isRegister = loc == AppRoutes.register;
-      final isPublicAuth = isLogin || isRegister;
+      final isForgotPassword = loc == AppRoutes.forgotPassword;
+      final isPublicAuth = isLogin || isRegister || isForgotPassword;
 
       return authBloc.state.when(
         unknown: () => isSplash ? null : AppRoutes.splash,
@@ -66,6 +69,19 @@ GoRouter createAppRouter({
           ),
           child: const RegisterPage(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) {
+          final extra = state.extra;
+          final initialEmail = extra is String ? extra : '';
+          return BlocProvider(
+            create: (_) => ForgotPasswordCubit(
+              authRepository: injector.resolve<AuthRepository>(),
+            ),
+            child: ForgotPasswordPage(initialEmail: initialEmail),
+          );
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

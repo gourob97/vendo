@@ -57,6 +57,13 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Result<Unit>> sendPasswordResetEmail({required String email}) {
+    return _guard(
+      () => _dataSource.sendPasswordResetEmail(email: email),
+    );
+  }
+
+  @override
   Future<Result<Unit>> signOut() {
     return _guard(_dataSource.signOut);
   }

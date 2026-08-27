@@ -10,7 +10,7 @@ import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../cubit/login_cubit.dart';
 
-/// Email/password + Google sign-in (features 1.2 / 1.3). Reset is a stub.
+/// Email/password + Google sign-in (features 1.2 / 1.3).
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -37,8 +37,11 @@ class _LoginPageState extends State<LoginPage> {
         );
   }
 
-  void _comingNext() {
-    AppSnackBar.show(context, message: 'Coming next');
+  void _onForgotPassword() {
+    context.push(
+      AppRoutes.forgotPassword,
+      extra: _emailController.text.trim(),
+    );
   }
 
   void _onGoogle() {
@@ -97,7 +100,7 @@ class _LoginPageState extends State<LoginPage> {
                             });
                           },
                           onSubmit: _submit,
-                          onForgotPassword: _comingNext,
+                          onForgotPassword: _onForgotPassword,
                           onGoogle: _onGoogle,
                         ),
                         const SizedBox(height: AppSpacing.stackLg),

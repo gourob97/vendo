@@ -28,5 +28,9 @@ abstract class AuthRepository {
   /// Session still comes from [watchAuthState].
   Future<Result<Unit>> signInWithGoogle();
 
+  /// Sends a password-reset email. Unknown emails succeed so we do not
+  /// reveal whether an account exists.
+  Future<Result<Unit>> sendPasswordResetEmail({required String email});
+
   Future<Result<Unit>> signOut();
 }

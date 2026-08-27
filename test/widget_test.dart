@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vendo/app.dart';
 import 'package:vendo/core/di/injector.dart';
@@ -48,5 +49,25 @@ void main() {
     expect(find.text('Create Account'), findsOneWidget);
     expect(find.text('Full Name'), findsOneWidget);
     expect(find.text('Confirm Password'), findsOneWidget);
+  });
+
+  testWidgets('forgot password from login opens reset form', (tester) async {
+    await tester.pumpWidget(const VendoApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Forgot password?'));
+    tester
+        .widget<TextButton>(
+          find.widgetWithText(TextButton, 'Forgot password?'),
+        )
+        .onPressed!
+        .call();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reset your password'), findsOneWidget);
+    expect(find.text('Send Reset Link'), findsOneWidget);
+    expect(find.text('Back to Sign In'), findsOneWidget);
   });
 }

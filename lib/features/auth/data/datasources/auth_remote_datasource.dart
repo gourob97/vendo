@@ -165,6 +165,20 @@ class AuthRemoteDataSource {
     }
   }
 
+  Future<void> sendPasswordResetEmail({required String email}) async {
+    final auth = _requireAuth();
+    try {
+      await auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') {
+        return;
+      }
+      throw _mapFirebaseAuthException(e);
+    } catch (e) {
+      throw UnknownException(e.toString());
+    }
+  }
+
   Future<void> signOut() async {
     final auth = _requireAuth();
     try {
