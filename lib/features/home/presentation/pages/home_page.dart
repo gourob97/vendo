@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/routing/app_routes.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_error_view.dart';
 import '../cubit/home_cubit.dart';
+import '../widgets/category_shortcuts_section.dart';
 import '../widgets/featured_products_section.dart';
 
-/// Home tab — featured products (2.1). Categories and banners come later.
+/// Home tab — category shortcuts (2.2) and featured products (2.1).
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -30,11 +33,27 @@ class HomePage extends StatelessWidget {
           return state.when(
             loading: () => const SingleChildScrollView(
               padding: EdgeInsets.only(top: AppSpacing.stackMd),
-              child: FeaturedProductsSkeleton(),
+              child: Column(
+                children: [
+                  CategoryShortcutsSkeleton(),
+                  SizedBox(height: AppSpacing.stackLg),
+                  FeaturedProductsSkeleton(),
+                ],
+              ),
             ),
-            loaded: (featured) => ListView(
+            loaded: (featured, categories) => ListView(
               padding: const EdgeInsets.only(top: AppSpacing.stackMd),
-              children: [FeaturedProductsSection(products: featured)],
+              children: [
+                CategoryShortcutsSection(
+                  categories: categories,
+                  onCategoryTap: (category) => context.go(
+                    AppRoutes.categoryProducts(category.id),
+                    extra: category.name,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.stackLg),
+                FeaturedProductsSection(products: featured),
+              ],
             ),
             error: (failure) => AppErrorView(
               message: failure.message,

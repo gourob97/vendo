@@ -7,6 +7,10 @@ void main() {
       expect(AppRoutes.safeReturnPath('/orders'), '/orders');
       expect(AppRoutes.safeReturnPath('/home'), '/home');
       expect(AppRoutes.safeReturnPath('/orders/abc'), '/orders/abc');
+      expect(
+        AppRoutes.safeReturnPath('/categories/electronics'),
+        '/categories/electronics',
+      );
     });
 
     test('rejects splash, public auth, and external URLs', () {
@@ -18,6 +22,13 @@ void main() {
     });
   });
 
+  test('categoryProducts builds the list path', () {
+    expect(
+      AppRoutes.categoryProducts('electronics'),
+      '/categories/electronics',
+    );
+  });
+
   group('AppRoutes.loginWithReturn', () {
     test('omits query when from is unsafe', () {
       expect(AppRoutes.loginWithReturn('https://evil.example'), '/login');
@@ -25,10 +36,7 @@ void main() {
     });
 
     test('stashes a safe path', () {
-      expect(
-        AppRoutes.loginWithReturn('/orders'),
-        '/login?from=%2Forders',
-      );
+      expect(AppRoutes.loginWithReturn('/orders'), '/login?from=%2Forders');
     });
   });
 }

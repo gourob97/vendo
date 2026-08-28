@@ -6,6 +6,7 @@ abstract final class AppConstants {
   static const String smokeTestProductId = 'smoke_test';
 
   static const String productsCollection = 'products';
+  static const String categoriesCollection = 'categories';
   static const String usersCollection = 'users';
 
   /// Max featured products loaded on Home (2.1).

@@ -4,7 +4,10 @@ part of 'home_cubit.dart';
 sealed class HomeState with _$HomeState {
   const factory HomeState.loading() = HomeLoading;
 
-  const factory HomeState.loaded(List<Product> featured) = HomeLoaded;
+  const factory HomeState.loaded(
+    List<Product> featured,
+    List<Category> categories,
+  ) = HomeLoaded;
 
   const factory HomeState.error(Failure failure) = HomeError;
 }

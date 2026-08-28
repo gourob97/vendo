@@ -2,9 +2,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/error/exceptions.dart';
+import '../models/category_dto.dart';
 import '../models/product_dto.dart';
 
-/// Raw Firestore I/O for the products collection.
+/// Raw Firestore I/O for catalog collections (products, categories).
 class FirestoreProductDataSource {
   FirestoreProductDataSource({this.firestore});
 
@@ -24,6 +25,27 @@ class FirestoreProductDataSource {
           .get();
       return snap.docs
           .map((doc) => ProductDto.fromJson(doc.id, doc.data()))
+          .toList();
+    } on FirebaseException catch (e) {
+      throw _mapFirebaseException(e);
+    } catch (e) {
+      throw UnknownException(e.toString());
+    }
+  }
+
+  Future<List<CategoryDto>> getCategories() async {
+    final db = firestore;
+    if (db == null) {
+      throw const ServerException('Firebase not configured');
+    }
+
+    try {
+      final snap = await db
+          .collection(AppConstants.categoriesCollection)
+          .orderBy('sortOrder')
+          .get();
+      return snap.docs
+          .map((doc) => CategoryDto.fromJson(doc.id, doc.data()))
           .toList();
     } on FirebaseException catch (e) {
       throw _mapFirebaseException(e);

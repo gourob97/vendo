@@ -17,7 +17,9 @@ import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/orders/presentation/pages/orders_placeholder_page.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
-import '../../features/products/presentation/pages/categories_placeholder_page.dart';
+import '../../features/products/presentation/cubit/categories_cubit.dart';
+import '../../features/products/presentation/pages/categories_page.dart';
+import '../../features/products/presentation/pages/product_list_placeholder_page.dart';
 import '../../features/profile/presentation/pages/profile_placeholder_page.dart';
 import '../../features/shell/presentation/pages/main_shell_page.dart';
 import '../di/injector.dart';
@@ -99,7 +101,29 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.categories,
-                builder: (context, state) => const CategoriesPlaceholderPage(),
+                builder: (context, state) => BlocProvider(
+                  create: (_) => CategoriesCubit(
+                    productRepository: injector.resolve<ProductRepository>(),
+                  )..load(),
+                  child: const CategoriesPage(),
+                ),
+                routes: [
+                  GoRoute(
+                    path: ':categoryId',
+                    builder: (context, state) {
+                      final categoryId =
+                          state.pathParameters['categoryId'] ?? '';
+                      final extra = state.extra;
+                      final categoryName = extra is String && extra.isNotEmpty
+                          ? extra
+                          : categoryId;
+                      return ProductListPlaceholderPage(
+                        categoryId: categoryId,
+                        categoryName: categoryName,
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),

@@ -3,8 +3,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:vendo/core/error/exceptions.dart';
 import 'package:vendo/core/error/failures.dart';
 import 'package:vendo/core/error/result.dart';
+import 'package:vendo/features/products/data/models/category_dto.dart';
 import 'package:vendo/features/products/data/models/product_dto.dart';
 import 'package:vendo/features/products/data/repositories/product_repository_impl.dart';
+import 'package:vendo/features/products/domain/entities/category.dart';
 import 'package:vendo/features/products/domain/entities/product.dart';
 
 import '../../../helpers/mocks.dart';
@@ -72,6 +74,35 @@ void main() {
     expect(
       result,
       const Result<List<Product>>.failure(Failure.permission('denied')),
+    );
+  });
+
+  test('getCategories maps DTOs to entities', () async {
+    when(() => dataSource.getCategories()).thenAnswer(
+      (_) async => [
+        const CategoryDto(
+          id: 'electronics',
+          name: 'Electronics',
+          imageUrl: 'https://img/cat.jpg',
+          productCount: 2,
+        ),
+      ],
+    );
+
+    final result = await repo.getCategories();
+
+    result.when(
+      success: (categories) {
+        expect(categories, [
+          const Category(
+            id: 'electronics',
+            name: 'Electronics',
+            imageUrl: 'https://img/cat.jpg',
+            productCount: 2,
+          ),
+        ]);
+      },
+      failure: (_) => fail('expected success'),
     );
   });
 }

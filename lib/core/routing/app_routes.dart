@@ -11,25 +11,22 @@ abstract final class AppRoutes {
   static const String orders = '/orders';
   static const String profile = '/profile';
 
+  /// Product list for a category — `/categories/:categoryId`.
+  static String categoryProducts(String categoryId) =>
+      '$categories/$categoryId';
+
   /// Dev-only styleguide (not a product feature).
   static const String themeGallery = '/dev/theme-gallery';
 
   static const String fromQueryParam = 'from';
 
-  static const Set<String> publicAuthPaths = {
-    login,
-    register,
-    forgotPassword,
-  };
+  static const Set<String> publicAuthPaths = {login, register, forgotPassword};
 
   /// `/login` or `/login?from=/orders` when [from] is a safe in-app path.
   static String loginWithReturn(String? from) {
     final safe = safeReturnPath(from);
     if (safe == null) return login;
-    return Uri(
-      path: login,
-      queryParameters: {fromQueryParam: safe},
-    ).toString();
+    return Uri(path: login, queryParameters: {fromQueryParam: safe}).toString();
   }
 
   /// Internal path only — rejects schemes, `//`, auth/splash, unknown routes.

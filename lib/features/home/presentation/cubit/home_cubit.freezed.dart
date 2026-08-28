@@ -122,11 +122,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Product> featured)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Product> featured,  List<Category> categories)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case HomeLoading() when loading != null:
 return loading();case HomeLoaded() when loaded != null:
-return loaded(_that.featured);case HomeError() when error != null:
+return loaded(_that.featured,_that.categories);case HomeError() when error != null:
 return error(_that.failure);case _:
   return orElse();
 
@@ -145,11 +145,11 @@ return error(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Product> featured)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Product> featured,  List<Category> categories)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
 switch (_that) {
 case HomeLoading():
 return loading();case HomeLoaded():
-return loaded(_that.featured);case HomeError():
+return loaded(_that.featured,_that.categories);case HomeError():
 return error(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -164,11 +164,11 @@ return error(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Product> featured)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Product> featured,  List<Category> categories)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
 switch (_that) {
 case HomeLoading() when loading != null:
 return loading();case HomeLoaded() when loaded != null:
-return loaded(_that.featured);case HomeError() when error != null:
+return loaded(_that.featured,_that.categories);case HomeError() when error != null:
 return error(_that.failure);case _:
   return null;
 
@@ -213,7 +213,7 @@ String toString() {
 
 
 class HomeLoaded implements HomeState {
-  const HomeLoaded(final  List<Product> featured): _featured = featured;
+  const HomeLoaded(final  List<Product> featured, final  List<Category> categories): _featured = featured,_categories = categories;
   
 
  final  List<Product> _featured;
@@ -221,6 +221,13 @@ class HomeLoaded implements HomeState {
   if (_featured is EqualUnmodifiableListView) return _featured;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_featured);
+}
+
+ final  List<Category> _categories;
+ List<Category> get categories {
+  if (_categories is EqualUnmodifiableListView) return _categories;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_categories);
 }
 
 
@@ -234,16 +241,16 @@ $HomeLoadedCopyWith<HomeLoaded> get copyWith => _$HomeLoadedCopyWithImpl<HomeLoa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeLoaded&&const DeepCollectionEquality().equals(other._featured, _featured));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeLoaded&&const DeepCollectionEquality().equals(other._featured, _featured)&&const DeepCollectionEquality().equals(other._categories, _categories));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_featured));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_featured),const DeepCollectionEquality().hash(_categories));
 
 @override
 String toString() {
-  return 'HomeState.loaded(featured: $featured)';
+  return 'HomeState.loaded(featured: $featured, categories: $categories)';
 }
 
 
@@ -254,7 +261,7 @@ abstract mixin class $HomeLoadedCopyWith<$Res> implements $HomeStateCopyWith<$Re
   factory $HomeLoadedCopyWith(HomeLoaded value, $Res Function(HomeLoaded) _then) = _$HomeLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<Product> featured
+ List<Product> featured, List<Category> categories
 });
 
 
@@ -271,10 +278,11 @@ class _$HomeLoadedCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? featured = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? featured = null,Object? categories = null,}) {
   return _then(HomeLoaded(
 null == featured ? _self._featured : featured // ignore: cast_nullable_to_non_nullable
-as List<Product>,
+as List<Product>,null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
+as List<Category>,
   ));
 }
 
