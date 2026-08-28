@@ -1,0 +1,31 @@
+import '../../../../core/error/exceptions.dart';
+import '../../../../core/error/failures.dart';
+import '../../../../core/error/result.dart';
+import '../../domain/entities/product.dart';
+import '../../domain/repositories/product_repository.dart';
+import '../datasources/firestore_product_datasource.dart';
+import '../mappers/product_mapper.dart';
+
+class ProductRepositoryImpl implements ProductRepository {
+  ProductRepositoryImpl(this._dataSource);
+
+  final FirestoreProductDataSource _dataSource;
+
+  @override
+  Future<Result<List<Product>>> getFeatured() async {
+    try {
+      final dtos = await _dataSource.getFeatured();
+      return Result.success(dtos.map(ProductMapper.toEntity).toList());
+    } on NetworkException catch (e) {
+      return Result.failure(Failure.network(e.message));
+    } on PermissionException catch (e) {
+      return Result.failure(Failure.permission(e.message));
+    } on ServerException catch (e) {
+      return Result.failure(Failure.server(e.message));
+    } on AppException catch (e) {
+      return Result.failure(Failure.unknown(e.message));
+    } catch (e) {
+      return Result.failure(Failure.unknown(e.toString()));
+    }
+  }
+}

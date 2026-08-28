@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Vendo - No Products Found</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .empty-state-container {
+            min-height: calc(100vh - 64px - 80px);
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-fixed-variant": "#5b4300",
+                    "background": "#faf9f9",
+                    "on-primary-fixed-variant": "#293ca0",
+                    "secondary": "#006a60",
+                    "inverse-primary": "#bac3ff",
+                    "on-primary-fixed": "#00105c",
+                    "on-error-container": "#93000a",
+                    "on-primary": "#ffffff",
+                    "on-background": "#1a1c1c",
+                    "tertiary-fixed": "#ffdf9e",
+                    "surface-container-high": "#e9e8e8",
+                    "surface-container-highest": "#e3e2e2",
+                    "primary-fixed": "#dee0ff",
+                    "surface-bright": "#faf9f9",
+                    "surface": "#faf9f9",
+                    "on-secondary-container": "#007166",
+                    "on-tertiary-fixed": "#261a00",
+                    "primary": "#24389c",
+                    "secondary-fixed-dim": "#67d9c9",
+                    "secondary-fixed": "#85f6e5",
+                    "tertiary-fixed-dim": "#fabd00",
+                    "surface-variant": "#e3e2e2",
+                    "surface-dim": "#dadada",
+                    "surface-container": "#efeeed",
+                    "tertiary": "#574000",
+                    "error-container": "#ffdad6",
+                    "primary-container": "#3f51b5",
+                    "on-primary-container": "#cacfff",
+                    "surface-container-lowest": "#ffffff",
+                    "on-surface-variant": "#454652",
+                    "secondary-container": "#85f6e5",
+                    "on-secondary-fixed": "#00201c",
+                    "on-secondary": "#ffffff",
+                    "outline": "#757684",
+                    "surface-container-low": "#f4f3f3",
+                    "on-tertiary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "outline-variant": "#c5c5d4",
+                    "primary-fixed-dim": "#bac3ff",
+                    "error": "#ba1a1a",
+                    "on-surface": "#1a1c1c",
+                    "tertiary-container": "#745600",
+                    "surface-tint": "#4355b9",
+                    "on-tertiary-container": "#ffcc55",
+                    "on-secondary-fixed-variant": "#005048",
+                    "inverse-surface": "#2f3131",
+                    "inverse-on-surface": "#f1f0f0"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-lg": "24px",
+                    "gutter-mobile": "12px",
+                    "margin-mobile": "16px",
+                    "stack-md": "16px",
+                    "stack-sm": "8px"
+            },
+            "fontFamily": {
+                    "caption": ["Plus Jakarta Sans"],
+                    "headline-md": ["Plus Jakarta Sans"],
+                    "display-lg": ["Plus Jakarta Sans"],
+                    "title-lg": ["Plus Jakarta Sans"],
+                    "label-md": ["Plus Jakarta Sans"],
+                    "body-md": ["Plus Jakarta Sans"],
+                    "body-lg": ["Plus Jakarta Sans"],
+                    "headline-sm": ["Plus Jakarta Sans"]
+            },
+            "fontSize": {
+                    "caption": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "display-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "title-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface">
+<!-- Top App Bar -->
+<header class="w-full sticky top-0 z-50 bg-surface shadow-sm flex items-center justify-between px-margin-mobile h-16 w-full">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-primary hover:bg-surface-variant/50 transition-colors p-2 rounded-full active:scale-95 transition-transform duration-150">
+                menu
+            </button>
+<h1 class="font-display-lg text-display-lg text-primary tracking-tight">Vendo</h1>
+</div>
+<div class="flex items-center gap-2">
+<button class="material-symbols-outlined text-primary hover:bg-surface-variant/50 transition-colors p-2 rounded-full active:scale-95 transition-transform duration-150">
+                search
+            </button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="empty-state-container flex flex-col items-center justify-center px-margin-mobile text-center">
+<div class="w-full max-w-sm flex flex-col items-center">
+<!-- Illustration Area -->
+<div class="relative w-64 h-64 mb-stack-lg flex items-center justify-center">
+<!-- Decorative Background Tonal Shapes -->
+<div class="absolute inset-0 bg-primary-fixed/30 rounded-full blur-3xl opacity-50 scale-75"></div>
+<!-- Main Illustration (Shopping Bag) -->
+<div class="relative flex flex-col items-center">
+<div class="w-48 h-48 bg-surface-container-lowest rounded-3xl shadow-sm border border-outline-variant/30 flex items-center justify-center transform rotate-3">
+<span class="material-symbols-outlined text-outline-variant scale-[4]" style="font-variation-settings: 'wght' 200;">shopping_bag</span>
+</div>
+<!-- Small accessory elements for visual interest -->
+<div class="absolute -bottom-2 -right-4 w-16 h-16 bg-secondary-fixed/40 rounded-2xl flex items-center justify-center transform -rotate-12 shadow-sm">
+<span class="material-symbols-outlined text-on-secondary-fixed-variant text-2xl">sentiment_dissatisfied</span>
+</div>
+<div class="absolute top-4 -left-8 w-12 h-12 bg-tertiary-fixed/40 rounded-full flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-on-tertiary-fixed-variant text-xl">block</span>
+</div>
+</div>
+</div>
+<!-- Empty State Text -->
+<h2 class="font-headline-md text-headline-md text-on-surface mb-stack-sm">No products here yet</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-stack-lg max-w-[280px]">
+                We couldn't find any products in this category.
+            </p>
+<!-- Action Button -->
+<button class="h-[48px] bg-primary text-on-primary font-title-lg text-title-lg px-8 rounded-[12px] shadow-sm hover:opacity-90 active:scale-95 transition-all duration-150 flex items-center justify-center gap-2">
+                Browse Categories
+            </button>
+</div>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-2 py-3 bg-surface/95 backdrop-blur-md shadow-[0_-2px_10px_rgba(0,0,0,0.05)] z-50 rounded-t-xl border-t border-outline-variant/30">
+<!-- Home -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:bg-surface-variant/30 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-1">home</span>
+<span class="font-label-md text-label-md">Home</span>
+</a>
+<!-- Categories (Active State per logic: "Categories" active for shopping browsing) -->
+<a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-5 py-1 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span class="font-label-md text-label-md">Categories</span>
+</a>
+<!-- Cart -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:bg-surface-variant/30 active:scale-90 transition-all duration-200 relative" href="#">
+<span class="material-symbols-outlined mb-1">shopping_cart</span>
+<span class="font-label-md text-label-md">Cart</span>
+<!-- Red Badge for Cart per Style Guidance -->
+<span class="absolute top-0 right-3 bg-[#F44336] text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold">0</span>
+</a>
+<!-- Orders -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:bg-surface-variant/30 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-1">receipt_long</span>
+<span class="font-label-md text-label-md">Orders</span>
+</a>
+<!-- Profile -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:bg-surface-variant/30 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-1">person</span>
+<span class="font-label-md text-label-md">Profile</span>
+</a>
+</nav>
+<!-- Visual Polish: Subtle Background Gradients -->
+<div class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none overflow-hidden">
+<div class="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-primary-fixed/10 rounded-full blur-[120px]"></div>
+<div class="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-secondary-fixed/10 rounded-full blur-[120px]"></div>
+</div>
+<script>
+        // Simple micro-interaction for the button
+        document.querySelector('button').addEventListener('mousedown', function() {
+            this.style.transform = 'scale(0.96)';
+        });
+        document.querySelector('button').addEventListener('mouseup', function() {
+            this.style.transform = 'scale(1)';
+        });
+    </script>
+</body></html>

@@ -8,6 +8,9 @@ abstract final class AppConstants {
   static const String productsCollection = 'products';
   static const String usersCollection = 'users';
 
+  /// Max featured products loaded on Home (2.1).
+  static const int featuredProductsLimit = 10;
+
   /// Web OAuth client ID — [GoogleSignIn.initialize] `serverClientId`.
   static const String googleWebClientId =
       '479328073404-n5sp63rt4p7hk5vraib32a2fpth9vuvt.apps.googleusercontent.com';

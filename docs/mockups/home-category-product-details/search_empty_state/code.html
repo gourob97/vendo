@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Vendo - Search</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            vertical-align: middle;
+        }
+        
+        .keyboard-animation {
+            animation: slideUp 0.3s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+            border-right: 2px solid #24389c;
+        }
+
+        @keyframes blink {
+            from, to { border-color: transparent; }
+            50% { border-color: #24389c; }
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed-variant": "#5b4300",
+                        "background": "#faf9f9",
+                        "on-primary-fixed-variant": "#293ca0",
+                        "secondary": "#006a60",
+                        "inverse-primary": "#bac3ff",
+                        "on-primary-fixed": "#00105c",
+                        "on-error-container": "#93000a",
+                        "on-primary": "#ffffff",
+                        "on-background": "#1a1c1c",
+                        "tertiary-fixed": "#ffdf9e",
+                        "surface-container-high": "#e9e8e8",
+                        "surface-container-highest": "#e3e2e2",
+                        "primary-fixed": "#dee0ff",
+                        "surface-bright": "#faf9f9",
+                        "surface": "#faf9f9",
+                        "on-secondary-container": "#007166",
+                        "on-tertiary-fixed": "#261a00",
+                        "primary": "#24389c",
+                        "secondary-fixed-dim": "#67d9c9",
+                        "secondary-fixed": "#85f6e5",
+                        "tertiary-fixed-dim": "#fabd00",
+                        "surface-variant": "#e3e2e2",
+                        "surface-dim": "#dadada",
+                        "surface-container": "#efeeed",
+                        "tertiary": "#574000",
+                        "error-container": "#ffdad6",
+                        "primary-container": "#3f51b5",
+                        "on-primary-container": "#cacfff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#454652",
+                        "secondary-container": "#85f6e5",
+                        "on-secondary-fixed": "#00201c",
+                        "on-secondary": "#ffffff",
+                        "outline": "#757684",
+                        "surface-container-low": "#f4f3f3",
+                        "on-tertiary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "outline-variant": "#c5c5d4",
+                        "primary-fixed-dim": "#bac3ff",
+                        "error": "#ba1a1a",
+                        "on-surface": "#1a1c1c",
+                        "tertiary-container": "#745600",
+                        "surface-tint": "#4355b9",
+                        "on-tertiary-container": "#ffcc55",
+                        "on-secondary-fixed-variant": "#005048",
+                        "inverse-surface": "#2f3131",
+                        "inverse-on-surface": "#f1f0f0"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-lg": "24px",
+                        "gutter-mobile": "12px",
+                        "margin-mobile": "16px",
+                        "stack-md": "16px",
+                        "stack-sm": "8px"
+                    },
+                    "fontFamily": {
+                        "caption": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "title-lg": ["Plus Jakarta Sans"],
+                        "label-md": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "headline-sm": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "caption": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "display-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "title-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface flex flex-col min-h-screen">
+<!-- Top AppBar + Search Header -->
+<header class="bg-surface sticky top-0 z-50">
+<div class="flex items-center justify-between px-margin-mobile h-16 w-full shadow-sm">
+<div class="flex items-center gap-3">
+<button class="p-2 hover:bg-surface-variant/50 transition-colors active:scale-95 duration-150 rounded-full">
+<span class="material-symbols-outlined text-primary">arrow_back</span>
+</button>
+<div class="flex-1 min-w-[240px]">
+<div class="relative flex items-center bg-surface-container rounded-full px-4 py-2 ring-2 ring-primary ring-offset-2 ring-offset-surface">
+<span class="material-symbols-outlined text-on-surface-variant mr-3">search</span>
+<div class="flex items-center font-body-md text-body-md">
+<span>Vintag</span>
+<span class="cursor-blink h-5 inline-block ml-[1px]"></span>
+</div>
+</div>
+</div>
+</div>
+<button class="p-2 hover:bg-surface-variant/50 transition-colors active:scale-95 duration-150 rounded-full">
+<span class="material-symbols-outlined text-on-surface-variant">close</span>
+</button>
+</div>
+<!-- Category Chips Scrollable Area -->
+<div class="flex overflow-x-auto py-stack-md px-margin-mobile gap-stack-sm scrollbar-hide">
+<!-- Selected Chip: All -->
+<button class="flex-shrink-0 px-4 py-2 bg-secondary-container text-on-secondary-container rounded-full font-label-md text-label-md flex items-center gap-2 active:scale-95 transition-all">
+                All
+            </button>
+<button class="flex-shrink-0 px-4 py-2 bg-surface-container-low text-on-surface-variant border border-outline-variant/30 rounded-full font-label-md text-label-md hover:bg-surface-variant/30 active:scale-95 transition-all">
+                Electronics
+            </button>
+<button class="flex-shrink-0 px-4 py-2 bg-surface-container-low text-on-surface-variant border border-outline-variant/30 rounded-full font-label-md text-label-md hover:bg-surface-variant/30 active:scale-95 transition-all">
+                Fashion
+            </button>
+<button class="flex-shrink-0 px-4 py-2 bg-surface-container-low text-on-surface-variant border border-outline-variant/30 rounded-full font-label-md text-label-md hover:bg-surface-variant/30 active:scale-95 transition-all">
+                Home
+            </button>
+<button class="flex-shrink-0 px-4 py-2 bg-surface-container-low text-on-surface-variant border border-outline-variant/30 rounded-full font-label-md text-label-md hover:bg-surface-variant/30 active:scale-95 transition-all">
+                Sports
+            </button>
+</div>
+</header>
+<!-- Main Content Area: Empty State -->
+<main class="flex-1 flex flex-col items-center justify-center px-margin-mobile pb-32">
+<div class="bg-surface-container-lowest p-10 rounded-full mb-stack-lg shadow-sm">
+<span class="material-symbols-outlined text-outline-variant" style="font-size: 80px;">search_off</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-2 text-center">No results found</h2>
+<p class="font-body-md text-body-md text-on-surface-variant text-center max-w-[280px] mb-stack-lg">
+            Try adjusting your filters or checking your spelling for better results.
+        </p>
+<button class="px-6 py-3 text-primary font-title-lg text-title-lg hover:bg-primary/5 rounded-xl transition-colors active:scale-95">
+            Clear Filters
+        </button>
+</main>
+<!-- Virtual Keyboard Simulation (Bottom Anchored) -->
+<div class="fixed bottom-0 left-0 w-full bg-surface-container-highest z-[60] keyboard-animation pb-safe">
+<div class="flex justify-between items-center px-4 py-2 bg-surface-container border-b border-outline-variant/20">
+<span class="text-on-surface-variant font-label-md">Suggest: Vintage Camera, Vintage Watch</span>
+<button class="text-primary font-label-md">Done</button>
+</div>
+<div class="p-2 bg-[#d1d5db]">
+<!-- Keyboard Row 1 -->
+<div class="flex gap-1 mb-2">
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">Q</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">W</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">E</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">R</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">T</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">Y</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">U</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">I</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">O</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">P</div>
+</div>
+<!-- Keyboard Row 2 -->
+<div class="flex gap-1 mb-2 px-4">
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">A</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">S</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">D</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">F</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">G</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">H</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">J</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">K</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">L</div>
+</div>
+<!-- Keyboard Row 3 -->
+<div class="flex gap-1 mb-2">
+<div class="w-12 h-12 bg-[#abb3bf] rounded shadow-sm flex items-center justify-center">
+<span class="material-symbols-outlined">shift</span>
+</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">Z</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">X</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">C</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">V</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">B</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">N</div>
+<div class="flex-1 h-12 bg-white rounded shadow-sm flex items-center justify-center font-bold">M</div>
+<div class="w-12 h-12 bg-[#abb3bf] rounded shadow-sm flex items-center justify-center">
+<span class="material-symbols-outlined">backspace</span>
+</div>
+</div>
+<!-- Keyboard Row 4 -->
+<div class="flex gap-1">
+<div class="w-16 h-12 bg-[#abb3bf] rounded shadow-sm flex items-center justify-center font-bold">123</div>
+<div class="w-12 h-12 bg-[#abb3bf] rounded shadow-sm flex items-center justify-center">
+<span class="material-symbols-outlined">language</span>
+</div>
+<div class="flex-[3] h-12 bg-white rounded shadow-sm flex items-center justify-center text-on-surface-variant font-label-md">space</div>
+<div class="flex-1 h-12 bg-[#24389c] text-white rounded shadow-sm flex items-center justify-center font-bold">Search</div>
+</div>
+</div>
+</div>
+<!-- Bottom Navigation Shell -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-2 py-3 bg-surface/95 backdrop-blur-md z-50 rounded-t-xl shadow-[0_-2px_10px_rgba(0,0,0,0.05)] border-t border-outline-variant/30 md:hidden">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:bg-surface-variant/30 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-md text-label-md mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-5 py-1 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="grid_view" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span class="font-label-md text-label-md mt-1">Categories</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:bg-surface-variant/30 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
+<span class="font-label-md text-label-md mt-1">Cart</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:bg-surface-variant/30 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="font-label-md text-label-md mt-1">Orders</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:bg-surface-variant/30 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-md text-label-md mt-1">Profile</span>
+</a>
+</nav>
+<script>
+        // Simple micro-interactions
+        document.querySelectorAll('button, a').forEach(el => {
+            el.addEventListener('click', (e) => {
+                // Keep the search keyboard simulation context
+                if (el.textContent.trim() === 'Clear Filters') {
+                    console.log('Filters Cleared');
+                }
+            });
+        });
+
+        // Toggle Keyboard visibility on focus (concept)
+        const searchInput = document.querySelector('.relative.flex.items-center');
+        const keyboard = document.querySelector('.keyboard-animation');
+        
+        searchInput.addEventListener('click', () => {
+            keyboard.style.display = 'block';
+        });
+    </script>
+</body></html>

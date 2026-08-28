@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Vendo - Categories</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-fixed-variant": "#5b4300",
+                    "background": "#faf9f9",
+                    "on-primary-fixed-variant": "#293ca0",
+                    "secondary": "#006a60",
+                    "inverse-primary": "#bac3ff",
+                    "on-primary-fixed": "#00105c",
+                    "on-error-container": "#93000a",
+                    "on-primary": "#ffffff",
+                    "on-background": "#1a1c1c",
+                    "tertiary-fixed": "#ffdf9e",
+                    "surface-container-high": "#e9e8e8",
+                    "surface-container-highest": "#e3e2e2",
+                    "primary-fixed": "#dee0ff",
+                    "surface-bright": "#faf9f9",
+                    "surface": "#faf9f9",
+                    "on-secondary-container": "#007166",
+                    "on-tertiary-fixed": "#261a00",
+                    "primary": "#24389c",
+                    "secondary-fixed-dim": "#67d9c9",
+                    "secondary-fixed": "#85f6e5",
+                    "tertiary-fixed-dim": "#fabd00",
+                    "surface-variant": "#e3e2e2",
+                    "surface-dim": "#dadada",
+                    "surface-container": "#efeeed",
+                    "tertiary": "#574000",
+                    "error-container": "#ffdad6",
+                    "primary-container": "#3f51b5",
+                    "on-primary-container": "#cacfff",
+                    "surface-container-lowest": "#ffffff",
+                    "on-surface-variant": "#454652",
+                    "secondary-container": "#85f6e5",
+                    "on-secondary-fixed": "#00201c",
+                    "on-secondary": "#ffffff",
+                    "outline": "#757684",
+                    "surface-container-low": "#f4f3f3",
+                    "on-tertiary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "outline-variant": "#c5c5d4",
+                    "primary-fixed-dim": "#bac3ff",
+                    "error": "#ba1a1a",
+                    "on-surface": "#1a1c1c",
+                    "tertiary-container": "#745600",
+                    "surface-tint": "#4355b9",
+                    "on-tertiary-container": "#ffcc55",
+                    "on-secondary-fixed-variant": "#005048",
+                    "inverse-surface": "#2f3131",
+                    "inverse-on-surface": "#f1f0f0"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-lg": "24px",
+                    "gutter-mobile": "12px",
+                    "margin-mobile": "16px",
+                    "stack-md": "16px",
+                    "stack-sm": "8px"
+            },
+            "fontFamily": {
+                    "caption": ["Plus Jakarta Sans"],
+                    "headline-md": ["Plus Jakarta Sans"],
+                    "display-lg": ["Plus Jakarta Sans"],
+                    "title-lg": ["Plus Jakarta Sans"],
+                    "label-md": ["Plus Jakarta Sans"],
+                    "body-md": ["Plus Jakarta Sans"],
+                    "body-lg": ["Plus Jakarta Sans"],
+                    "headline-sm": ["Plus Jakarta Sans"]
+            },
+            "fontSize": {
+                    "caption": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "display-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "title-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #faf9f9;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .category-row:active {
+            background-color: rgba(67, 85, 185, 0.08);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top App Bar -->
+<header class="w-full sticky top-0 z-50 bg-surface shadow-sm transition-colors duration-150">
+<div class="flex items-center justify-between px-margin-mobile h-16 w-full">
+<div class="flex items-center gap-4">
+<button class="p-2 -ml-2 rounded-full hover:bg-surface-variant/50 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-primary">menu</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">Categories</h1>
+</div>
+<div class="flex items-center">
+<button class="p-2 rounded-full hover:bg-surface-variant/50 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-primary">search</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Content Canvas -->
+<main class="pb-24 pt-4 max-w-2xl mx-auto px-margin-mobile">
+<!-- Category List -->
+<div class="space-y-2">
+<!-- Category Item: Electronics -->
+<div class="category-row group flex items-center justify-between p-stack-sm rounded-xl border border-transparent hover:border-outline-variant/30 transition-all cursor-pointer">
+<div class="flex items-center gap-stack-md">
+<div class="w-14 h-14 rounded-xl overflow-hidden bg-surface-container flex-shrink-0">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" data-alt="High-end minimalist electronics photography featuring a sleek metallic smartphone and noise-canceling headphones resting on a clean white marble surface. Soft studio lighting highlights the premium textures and refined corporate aesthetic. The overall mood is sophisticated and modern with cool-toned accents of indigo and deep gray." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYBttt5dlxDyiOLY7IGqnmCj-a2tP4xdb-pW8B6E7L0Oytjv1G3jjOsf8Vqu0ogjSWCGk1cWOgxaWpsxpm1qnVE2HHoXehWmlZ0WjLhY7UWCcOx5iry9ZwHk6AHOhAf_L3j0uxmdGRrg03NLaJPiHs5aB4gqNypNeyb-sWgzi3EmNjVdIxhm1DQjjpzEWLgMjmJmY7pm2Cxt2iiZweDCisLPl5_mPKtn3VRavtuOsOS_jk37uGvY8cUnkryzX91BvcOcnQJGAY1NI"/>
+</div>
+<div class="flex flex-col">
+<span class="font-title-lg text-title-lg text-on-surface">Electronics</span>
+<span class="font-caption text-caption text-on-surface-variant">1,240 items</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">chevron_right</span>
+</div>
+<!-- Category Item: Fashion -->
+<div class="category-row group flex items-center justify-between p-stack-sm rounded-xl border border-transparent hover:border-outline-variant/30 transition-all cursor-pointer">
+<div class="flex items-center gap-stack-md">
+<div class="w-14 h-14 rounded-xl overflow-hidden bg-surface-container flex-shrink-0">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" data-alt="Modern fashion ensemble featuring a high-quality beige wool coat and a luxury leather handbag arranged in a clean, professional product photography style. The lighting is soft and airy, creating a trustworthy and efficient shopping experience. The palette consists of warm neutrals and soft cream colors, maintaining a high-end corporate elegance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwTrVGkvmGtJhX_91veOVCeGgwg8URfET4QRFn1L91-SpgUhXJhxTt7IGrM_5P8pkGfX0fvucIqeuen7sTp0MzVcBsxUOMOlAWJn7G5pQtDauHSW1yojG1f1YC-dTQAegCXPoPLnnhshjYdZzr_mZXNo0WT8C9s3i37kF9WbZkIQeFunkAkTTax1fwsxO8Qef6V4-jmvoIwIftowmMEuvV5pHMjvvD7kjO7a3xdd1_lFIUXJbN4MbJqbWY_RxmeHaw5QrEDWGvVlQ"/>
+</div>
+<div class="flex flex-col">
+<span class="font-title-lg text-title-lg text-on-surface">Fashion</span>
+<span class="font-caption text-caption text-on-surface-variant">3,850 items</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">chevron_right</span>
+</div>
+<!-- Category Item: Home & Living -->
+<div class="category-row group flex items-center justify-between p-stack-sm rounded-xl border border-transparent hover:border-outline-variant/30 transition-all cursor-pointer">
+<div class="flex items-center gap-stack-md">
+<div class="w-14 h-14 rounded-xl overflow-hidden bg-surface-container flex-shrink-0">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" data-alt="Interior design setting showing a minimalist living room corner with a designer ceramic vase, a stack of art books, and a lush green plant. The scene is bathed in bright, natural morning light, emphasizing clarity and an organized aesthetic. The background is a clean white wall with subtle shadows, reflecting a modern light-mode lifestyle." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLnPKduGH1idhYcBGwSHMOe4nxPgG9LrWniYOgWwK1WNOIrrHXZbcKQ_hy2MkzDdlqKMpJiDaRDohzjiMdjDPuBUyH71V3c9tZuySLr65gacj9CBV7j0-fydKXs6--qyQERuOu0GsILku7_V_Whdpfw8gTmGyQWaANwk-86ExcKnF7BVurwUJXRtGR0-F_Ma89ZBR8UY_-9M22uiBZNJO9wxraA3wh03Gqxt--EVBAVwoEMrUN3lURZ29Bangxz_uDRYLtbkoJeP8"/>
+</div>
+<div class="flex flex-col">
+<span class="font-title-lg text-title-lg text-on-surface">Home &amp; Living</span>
+<span class="font-caption text-caption text-on-surface-variant">2,110 items</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">chevron_right</span>
+</div>
+<!-- Category Item: Beauty -->
+<div class="category-row group flex items-center justify-between p-stack-sm rounded-xl border border-transparent hover:border-outline-variant/30 transition-all cursor-pointer">
+<div class="flex items-center gap-stack-md">
+<div class="w-14 h-14 rounded-xl overflow-hidden bg-surface-container flex-shrink-0">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" data-alt="Luxury skincare collection featuring frosted glass bottles and organic-shaped soap bars displayed on a white textured pedestal. The lighting is diffused and high-key, creating a sense of cleanliness and purity. The color palette is composed of soft teals, whites, and subtle indigo shadows, perfectly aligned with a professional beauty brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYuiWwt-pT_-i8-TPvRIQAbdtKKJ0_-eTs_eD2ffCMVY32bXdZuJRODu6xVypAJtFKNrtOfW-8ME5vDNoGy73rRUbWt14UJvWAxYjtdid9mo9e4sEZ972RtIEWQibeJOrUx1llRIc88ZPByzKnv82RR28RizFkCteXXrX2DQcsKA4JP76oZIZySVbssJoSSMgFdBImMZWCZLLiY4ZsCNs1JdJ-REvg_WM917vBshgBX1CemoO2gMTaFsVqIQQB5DYm--7wB84CJqY"/>
+</div>
+<div class="flex flex-col">
+<span class="font-title-lg text-title-lg text-on-surface">Beauty</span>
+<span class="font-caption text-caption text-on-surface-variant">960 items</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">chevron_right</span>
+</div>
+<!-- Category Item: Sports -->
+<div class="category-row group flex items-center justify-between p-stack-sm rounded-xl border border-transparent hover:border-outline-variant/30 transition-all cursor-pointer">
+<div class="flex items-center gap-stack-md">
+<div class="w-14 h-14 rounded-xl overflow-hidden bg-surface-container flex-shrink-0">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" data-alt="High-performance athletic gear featuring a pair of premium running sneakers and a smart fitness watch. The scene uses a dynamic but disciplined composition with crisp edges and soft gray shadows. The lighting highlights the technical fabrics and modern engineering, presented in a clean, light-mode e-commerce style with indigo brand accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDc1vw1wNA3Tt6lWTYXZwIpT5MAo1CztEwaixlMPEntbMDNOqE8LAubVsJQ2qYVaeraJRTakenUQm9NfdMkjWbb9puUR1vwBxlN9FgDIEzPQBk5O3sQzJIuPI1DihFOWtufdK4OyeFIdB5jkxSWE9Ol2UaxdTucb7J4GzC_rqgHWwC6iFKilVIuu3W54unEGiyW1A8atSrp3-Hj_nMCKF7KwVuMffGSTrX8R0ce7uIhyBcE5egdCCsmbTIvAuMwg6RVO8p2Y8GmLCc"/>
+</div>
+<div class="flex flex-col">
+<span class="font-title-lg text-title-lg text-on-surface">Sports</span>
+<span class="font-caption text-caption text-on-surface-variant">1,420 items</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">chevron_right</span>
+</div>
+</div>
+<!-- Promotional Banner (Asymmetric Layout) -->
+<section class="mt-stack-lg p-stack-md bg-secondary-container rounded-2xl relative overflow-hidden">
+<div class="relative z-10 max-w-[60%]">
+<h3 class="font-headline-sm text-headline-sm text-on-secondary-fixed-variant leading-tight">Seasonal Clearance</h3>
+<p class="font-body-md text-body-md text-on-secondary-fixed-variant mt-1 opacity-80">Up to 40% off on selected Fashion &amp; Electronics.</p>
+<button class="mt-stack-md px-6 py-2 bg-on-secondary-fixed-variant text-on-secondary rounded-full font-label-md text-label-md active:scale-95 transition-transform">
+                    Shop Now
+                </button>
+</div>
+<div class="absolute right-[-20px] bottom-[-20px] w-40 h-40 bg-on-secondary-fixed-variant/10 rounded-full blur-2xl"></div>
+<div class="absolute right-4 top-1/2 -translate-y-1/2">
+<span class="material-symbols-outlined text-on-secondary-fixed-variant opacity-20 text-8xl" style="font-variation-settings: 'FILL' 1;">sell</span>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 bg-surface/95 backdrop-blur-md flex justify-around items-center px-2 py-3 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] border-t border-outline-variant/30 rounded-t-xl">
+<!-- Home -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:bg-surface-variant/30 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-md text-label-md mt-1">Home</span>
+</a>
+<!-- Categories (Active) -->
+<a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-5 py-1 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span class="font-label-md text-label-md mt-1">Categories</span>
+</a>
+<!-- Cart -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:bg-surface-variant/30 active:scale-90 transition-all duration-200 relative" href="#">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="font-label-md text-label-md mt-1">Cart</span>
+<span class="absolute top-1 right-4 w-4 h-4 bg-error text-on-error rounded-full text-[10px] flex items-center justify-center font-bold">3</span>
+</a>
+<!-- Orders -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:bg-surface-variant/30 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-md text-label-md mt-1">Orders</span>
+</a>
+<!-- Profile -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:bg-surface-variant/30 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md text-label-md mt-1">Profile</span>
+</a>
+</nav>
+<script>
+        // Micro-interaction for category items
+        document.querySelectorAll('.category-row').forEach(row => {
+            row.addEventListener('click', () => {
+                const name = row.querySelector('.text-title-lg').textContent;
+                console.log(`Navigating to ${name} category...`);
+                // Animation feedback
+                row.classList.add('scale-[0.98]');
+                setTimeout(() => row.classList.remove('scale-[0.98]'), 150);
+            });
+        });
+    </script>
+</body></html>

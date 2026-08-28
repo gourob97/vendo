@@ -8,6 +8,9 @@ import 'package:kiwi/kiwi.dart';
 import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/products/data/datasources/firestore_product_datasource.dart';
+import '../../features/products/data/repositories/product_repository_impl.dart';
+import '../../features/products/domain/repositories/product_repository.dart';
 import '../firebase/firebase_bootstrap.dart';
 import '../network/dio_client.dart';
 import 'firestore_smoke_tester.dart';
@@ -44,5 +47,16 @@ void configureDependencies() {
   );
   injector.registerSingleton<AuthRepository>(
     (c) => AuthRepositoryImpl(c.resolve<AuthRemoteDataSource>()),
+  );
+
+  injector.registerSingleton<FirestoreProductDataSource>(
+    (c) => FirestoreProductDataSource(
+      firestore: FirebaseBootstrap.isReady
+          ? c.resolve<FirebaseFirestore>()
+          : null,
+    ),
+  );
+  injector.registerSingleton<ProductRepository>(
+    (c) => ProductRepositoryImpl(c.resolve<FirestoreProductDataSource>()),
   );
 }

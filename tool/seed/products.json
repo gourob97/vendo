@@ -1,0 +1,32 @@
+[
+  {
+    "id": "premium-headphones",
+    "name": "Premium Headphones",
+    "priceCents": 12900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": true,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "classic-watch",
+    "name": "Classic Watch",
+    "priceCents": 8500,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": true,
+    "categoryId": "fashion"
+  },
+  {
+    "id": "smart-speaker",
+    "name": "Smart Speaker Gen 2",
+    "priceCents": 4500,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1589492477829-5e65395b66cc?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": true,
+    "categoryId": "electronics"
+  }
+]

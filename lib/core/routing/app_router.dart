@@ -13,8 +13,10 @@ import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/cart/presentation/pages/cart_placeholder_page.dart';
-import '../../features/home/presentation/pages/home_placeholder_page.dart';
+import '../../features/home/presentation/cubit/home_cubit.dart';
+import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/orders/presentation/pages/orders_placeholder_page.dart';
+import '../../features/products/domain/repositories/product_repository.dart';
 import '../../features/products/presentation/pages/categories_placeholder_page.dart';
 import '../../features/profile/presentation/pages/profile_placeholder_page.dart';
 import '../../features/shell/presentation/pages/main_shell_page.dart';
@@ -49,18 +51,16 @@ GoRouter createAppRouter({
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => BlocProvider(
-          create: (_) => LoginCubit(
-            authRepository: injector.resolve<AuthRepository>(),
-          ),
+          create: (_) =>
+              LoginCubit(authRepository: injector.resolve<AuthRepository>()),
           child: const LoginPage(),
         ),
       ),
       GoRoute(
         path: AppRoutes.register,
         builder: (context, state) => BlocProvider(
-          create: (_) => RegisterCubit(
-            authRepository: injector.resolve<AuthRepository>(),
-          ),
+          create: (_) =>
+              RegisterCubit(authRepository: injector.resolve<AuthRepository>()),
           child: const RegisterPage(),
         ),
       ),
@@ -86,7 +86,12 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => const HomePlaceholderPage(),
+                builder: (context, state) => BlocProvider(
+                  create: (_) => HomeCubit(
+                    productRepository: injector.resolve<ProductRepository>(),
+                  )..load(),
+                  child: const HomePage(),
+                ),
               ),
             ],
           ),
@@ -94,8 +99,7 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.categories,
-                builder: (context, state) =>
-                    const CategoriesPlaceholderPage(),
+                builder: (context, state) => const CategoriesPlaceholderPage(),
               ),
             ],
           ),
@@ -119,9 +123,8 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) => ProfilePlaceholderPage(
-                  onToggleTheme: onToggleTheme,
-                ),
+                builder: (context, state) =>
+                    ProfilePlaceholderPage(onToggleTheme: onToggleTheme),
               ),
             ],
           ),
@@ -129,9 +132,8 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.themeGallery,
-        builder: (context, state) => ThemeGalleryPage(
-          onToggleTheme: onToggleTheme,
-        ),
+        builder: (context, state) =>
+            ThemeGalleryPage(onToggleTheme: onToggleTheme),
       ),
     ],
   );

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Vendo - Modern E-Commerce</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .glass-wishlist {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-tertiary-fixed-variant": "#5b4300",
+                      "background": "#faf9f9",
+                      "on-primary-fixed-variant": "#293ca0",
+                      "secondary": "#006a60",
+                      "inverse-primary": "#bac3ff",
+                      "on-primary-fixed": "#00105c",
+                      "on-error-container": "#93000a",
+                      "on-primary": "#ffffff",
+                      "on-background": "#1a1c1c",
+                      "tertiary-fixed": "#ffdf9e",
+                      "surface-container-high": "#e9e8e8",
+                      "surface-container-highest": "#e3e2e2",
+                      "primary-fixed": "#dee0ff",
+                      "surface-bright": "#faf9f9",
+                      "surface": "#faf9f9",
+                      "on-secondary-container": "#007166",
+                      "on-tertiary-fixed": "#261a00",
+                      "primary": "#24389c",
+                      "secondary-fixed-dim": "#67d9c9",
+                      "secondary-fixed": "#85f6e5",
+                      "tertiary-fixed-dim": "#fabd00",
+                      "surface-variant": "#e3e2e2",
+                      "surface-dim": "#dadada",
+                      "surface-container": "#efeeed",
+                      "tertiary": "#574000",
+                      "error-container": "#ffdad6",
+                      "primary-container": "#3f51b5",
+                      "on-primary-container": "#cacfff",
+                      "surface-container-lowest": "#ffffff",
+                      "on-surface-variant": "#454652",
+                      "secondary-container": "#85f6e5",
+                      "on-secondary-fixed": "#00201c",
+                      "on-secondary": "#ffffff",
+                      "outline": "#757684",
+                      "surface-container-low": "#f4f3f3",
+                      "on-tertiary": "#ffffff",
+                      "on-error": "#ffffff",
+                      "outline-variant": "#c5c5d4",
+                      "primary-fixed-dim": "#bac3ff",
+                      "error": "#ba1a1a",
+                      "on-surface": "#1a1c1c",
+                      "tertiary-container": "#745600",
+                      "surface-tint": "#4355b9",
+                      "on-tertiary-container": "#ffcc55",
+                      "on-secondary-fixed-variant": "#005048",
+                      "inverse-surface": "#2f3131",
+                      "inverse-on-surface": "#f1f0f0"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "stack-lg": "24px",
+                      "gutter-mobile": "12px",
+                      "margin-mobile": "16px",
+                      "stack-md": "16px",
+                      "stack-sm": "8px"
+              },
+              "fontFamily": {
+                      "caption": ["Plus Jakarta Sans"],
+                      "headline-md": ["Plus Jakarta Sans"],
+                      "display-lg": ["Plus Jakarta Sans"],
+                      "title-lg": ["Plus Jakarta Sans"],
+                      "label-md": ["Plus Jakarta Sans"],
+                      "body-md": ["Plus Jakarta Sans"],
+                      "body-lg": ["Plus Jakarta Sans"],
+                      "headline-sm": ["Plus Jakarta Sans"]
+              },
+              "fontSize": {
+                      "caption": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                      "display-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                      "title-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                      "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                      "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+              }
+            },
+          },
+        }
+      </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md text-body-md overflow-x-hidden min-h-screen pb-24">
+<!-- Top Navigation Bar -->
+<header class="w-full sticky top-0 z-50 bg-surface/95 backdrop-blur-md shadow-sm">
+<div class="flex items-center justify-between px-margin-mobile h-16 w-full">
+<div class="flex items-center gap-3">
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-variant/50 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-on-surface">menu</span>
+</button>
+<h1 class="font-display-lg text-display-lg text-primary tracking-tight">Vendo</h1>
+</div>
+<div class="flex items-center gap-2">
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-variant/50 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-on-surface">search</span>
+</button>
+</div>
+</div>
+</header>
+<main class="max-w-screen-xl mx-auto">
+<!-- Hero Banner Carousel -->
+<section class="px-margin-mobile pt-stack-md">
+<div class="relative w-full h-[160px] rounded-xl overflow-hidden shadow-sm group">
+<div class="absolute inset-0 flex transition-transform duration-500 ease-out" id="hero-slider">
+<!-- Slide 1 -->
+<div class="min-w-full h-full relative">
+<div class="w-full h-full bg-cover bg-center" data-alt="High-fashion summer sale promotional image featuring a model in elegant linen clothing on a sun-drenched Mediterranean balcony. The lighting is warm and golden, emphasizing a premium retail aesthetic. The color palette consists of soft beiges, vibrant teal accents, and deep indigo shadows. The overall mood is aspirational, modern, and refreshing for a summer campaign." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDupteOse_UJqv5MpRw45uRdE9gPwXDNxSNENNGz0mGbNQquiJqGcFGIw1jm4RDmo1--KDRrGB32c-Ujt1jhnXoSQSCFWh7xIetaHlxyh5Ff2F5HExyCUJMFy7xhQwOVchQqm-HeSVJck6cGr8xbexpY5kfs69xa1dAmmSaXYps-Ah5lS72d7PbJuK8gE5yauvUgMtmK6ic9OVgT6EZyWi3x4o98yi1FJhvT4-LweGAYCKx25FNbL_lDP1nw9UZWJcJWxox7vwsyQ4')"></div>
+<div class="absolute inset-0 bg-gradient-to-r from-primary/60 to-transparent flex flex-col justify-center px-8 text-white">
+<h2 class="font-headline-md text-headline-md">Summer Sale</h2>
+<p class="font-title-lg text-title-lg font-bold">30% OFF</p>
+<button class="mt-2 w-fit px-4 py-1.5 bg-white text-primary font-label-md text-label-md rounded-full shadow-lg">Shop Now</button>
+</div>
+</div>
+</div>
+<!-- Pagination Dots -->
+<div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+<div class="w-2 h-2 rounded-full bg-white"></div>
+<div class="w-2 h-2 rounded-full bg-white/40"></div>
+<div class="w-2 h-2 rounded-full bg-white/40"></div>
+</div>
+</div>
+</section>
+<!-- Shop by Category -->
+<section class="mt-stack-lg px-margin-mobile">
+<h3 class="font-headline-sm text-headline-sm mb-4">Shop by Category</h3>
+<div class="flex items-start justify-between gap-4 overflow-x-auto hide-scrollbar pb-2">
+<!-- Category Item -->
+<div class="flex flex-col items-center gap-2 min-w-[72px]">
+<div class="w-[72px] h-[72px] rounded-full bg-surface-container flex items-center justify-center group active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-primary text-[28px]">devices</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Electronics</span>
+</div>
+<!-- Category Item -->
+<div class="flex flex-col items-center gap-2 min-w-[72px]">
+<div class="w-[72px] h-[72px] rounded-full bg-surface-container flex items-center justify-center group active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-primary text-[28px]">checkroom</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Fashion</span>
+</div>
+<!-- Category Item -->
+<div class="flex flex-col items-center gap-2 min-w-[72px]">
+<div class="w-[72px] h-[72px] rounded-full bg-surface-container flex items-center justify-center group active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-primary text-[28px]">home</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Home</span>
+</div>
+<!-- Category Item -->
+<div class="flex flex-col items-center gap-2 min-w-[72px]">
+<div class="w-[72px] h-[72px] rounded-full bg-surface-container flex items-center justify-center group active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-primary text-[28px]">face</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Beauty</span>
+</div>
+</div>
+</section>
+<!-- Featured Products -->
+<section class="mt-stack-lg">
+<div class="px-margin-mobile flex justify-between items-end mb-4">
+<h3 class="font-headline-sm text-headline-sm">Featured Products</h3>
+<a class="text-primary font-label-md text-label-md font-bold" href="#">See all</a>
+</div>
+<div class="flex gap-4 overflow-x-auto hide-scrollbar px-margin-mobile pb-4">
+<!-- Product Card 1 -->
+<div class="min-w-[160px] max-w-[160px] group">
+<div class="relative aspect-square rounded-xl overflow-hidden mb-2 bg-surface-container">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Product photography of premium noise-cancelling headphones in a minimalist studio setting. The lighting is soft and diffused, creating a professional and clean e-commerce look. The product is sleek indigo and matte black. High-resolution textures show premium build quality against a light gray background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAk8OiPyGfdMCVVvN8e9auO7e_e_To7buigggwLnx0LqMAInjGMi7MN9xQKJJQ7vQgYIVabv-JVdPaIzoZnh7II353iNT_cjTvUVhI-30JSkdBeXxc5ik0xq3d5iyxXY1fTEWExS4hCm0G0ADdNXdk1Yn0Y1-8AJSqhoEPpzaKN2s7SsqBakesq5eUVaBTBsT9CMOTncOrA_SgcmW7OAq_O9YI6_lxmmSZ-Hkl2Lyb1YXsPuMMv40XJX0flQ3cku101TcF9OeVNhck"/>
+<button class="absolute top-2 right-2 w-8 h-8 rounded-full glass-wishlist flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[18px] text-primary">favorite</span>
+</button>
+</div>
+<h4 class="font-body-md text-body-md text-on-surface truncate">Premium Headphones</h4>
+<p class="font-title-lg text-title-lg text-primary font-bold mt-1">$129.00</p>
+<div class="flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[12px] text-tertiary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="text-caption font-caption text-on-surface-variant">4.8 (210)</span>
+</div>
+</div>
+<!-- Product Card 2 -->
+<div class="min-w-[160px] max-w-[160px] group">
+<div class="relative aspect-square rounded-xl overflow-hidden mb-2 bg-surface-container">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="A designer quartz wristwatch with a minimalist silver face and a tan leather strap. Photographed in high-key lighting to emphasize the sleek metallic reflections and luxury textures. The aesthetic is modern and professional, fitting for a premium lifestyle brand. Set against a clean, off-white surface with subtle indigo shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDAeUIVeZ1C4Ee7NrUDwyE4UKRg-ThG2jwWhwaMlNI5Zx3nEu4cwEnbfiVr7n6oOJvly2wHdEvQu5Zhi17bepyMlWahNOSZggBgnZ_L9ncvGF6T5MefZlnksNYr7f2f4JUQO2qf40c9v-_E6f3belKx0OlAWVi-OgmfVujfISr83MzBu9DfZ4aa0VbrZgxklN4P3KCaPC0AN2ddRqRFCsYWIgvN3-UousLobPz1m0hW6wp5PXBI_bh9oUTtH50JcLOpL8sswQp23uY"/>
+<button class="absolute top-2 right-2 w-8 h-8 rounded-full glass-wishlist flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">favorite</span>
+</button>
+</div>
+<h4 class="font-body-md text-body-md text-on-surface truncate">Classic Watch</h4>
+<p class="font-title-lg text-title-lg text-primary font-bold mt-1">$85.00</p>
+<div class="flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[12px] text-tertiary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="text-caption font-caption text-on-surface-variant">4.9 (85)</span>
+</div>
+</div>
+<!-- Product Card 3 -->
+<div class="min-w-[160px] max-w-[160px] group">
+<div class="relative aspect-square rounded-xl overflow-hidden mb-2 bg-surface-container">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Professional studio shot of a sleek, ergonomic smart speaker in a minimalist living room environment. The device is a sophisticated charcoal grey with a glowing light-mode LED ring. The lighting is soft and cinematic, highlighting the fabric texture of the speaker. The overall composition is balanced and elegant, emphasizing modern smart home technology." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMDh6KvGh3zbhh5ND13NCfN-vX9opACcHUaOyRCcTbXiRMoaSZQfrS7j54jWpOdGBKtSUFRh-3vGISffYkxgVATBOUnSZVeIQAMWxm07xw8MbITG33SKLM7pzdMSHjtNkFdPVjMK_bRWj3zgpf6_WDvrCOkoM8lx1q6YuJHpcI6PIwdZyBZtnP6WIXmj05aH4xIkc_ktctMRBjT961G0M84Iz1r2JVGuWinnkjp6_yB6cjGybVTY4-pXyzlObAmUINV9quaXyD9-M"/>
+<button class="absolute top-2 right-2 w-8 h-8 rounded-full glass-wishlist flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">favorite</span>
+</button>
+</div>
+<h4 class="font-body-md text-body-md text-on-surface truncate">Smart Speaker Gen 2</h4>
+<p class="font-title-lg text-title-lg text-primary font-bold mt-1">$45.00</p>
+<div class="flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[12px] text-tertiary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="text-caption font-caption text-on-surface-variant">4.5 (1.2k)</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Recommended For You (Bento Style Layout) -->
+<section class="mt-stack-lg px-margin-mobile">
+<h3 class="font-headline-sm text-headline-sm mb-4">Recommended For You</h3>
+<div class="grid grid-cols-4 gap-3 h-[400px]">
+<div class="col-span-2 row-span-2 relative rounded-xl overflow-hidden bg-secondary-container/20 group">
+<img class="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500" data-alt="An artistic flat-lay of modern skincare products on a white marble surface. The arrangement includes minimalist bottles and jars with clean typography. Soft natural light creates elegant shadows. The color palette is composed of soft whites, pale greens, and gold accents, reflecting a high-end beauty and wellness brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDIICVua-4RnmxyxuJWpxyc8BdZFvfnmfrkecR5QfcAN5i7qIfPQv2YYyfZdnixdsQUUP8vAEezVKGw0MnrVta0PzamBUEMG4adtM0PUgTwIJINwi08plDOCYMyoMNk3pz_t6lk0aBo1Q2W0Dut09TP7sOQDOwkc24F76VZdEqPEWqmJ5jfSMqcFcaplVBZeXx6wRitlWfXz85IqFUilAvw9NmvFEPVqCX2LWhRxa9-JEVzy-o5EQQXF0mwVcj1cCHp8szCYaUZ7rM"/>
+<div class="absolute bottom-0 left-0 p-4 bg-gradient-to-t from-black/60 to-transparent w-full">
+<span class="text-white font-label-md text-label-md bg-secondary/80 px-2 py-0.5 rounded">New Arrival</span>
+<p class="text-white font-title-lg text-title-lg mt-1">Organic Glow Kit</p>
+</div>
+</div>
+<div class="col-span-2 row-span-1 relative rounded-xl overflow-hidden bg-surface-container group">
+<img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A curated collection of minimalist desk accessories, including a sleek laptop stand and a leather desk mat. The scene is bright and airy with a modern corporate aesthetic. Primary colors are cool greys and warm wood tones. High-end product photography style with a shallow depth of field." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgioQNxEKAcTrgtLezf47o9fWomR6cUrIynSHc-qQ3rsxQsJLwStze7H_qzoSqY03dk3Kn_JdC0h1kLu3ynAoZ0sVet0bWDOjYTP3hJcmefNrs7DyOac96W5CB_qMAD8XeQyCezxPDbb0ARe-vUKqcpXUWPLibQOvswW9fpz3WT3wpithFH4RUJPuu8XFXkBckFp-9YaEZG0dc6o_XqXxu4-Lt3xOs3lKWgxZkpnhSN9SDiWeRSBoecbe-r0nviamx5XX3R331XXw"/>
+<div class="absolute inset-0 bg-primary/10 group-hover:bg-transparent transition-colors"></div>
+</div>
+<div class="col-span-1 row-span-1 relative rounded-xl overflow-hidden bg-tertiary-container group">
+<img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A detailed close-up of a high-performance running shoe with vibrant teal and indigo accents. The focus is on the advanced tread pattern and breathable mesh fabric. Sharp lighting highlights the athletic engineering. The atmosphere is energetic and modern." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP67QUsl4e4nRECKk99uDkzH-fjDFlceV1zC0j7YENa91chFfY_FXBMoVj_aYHas98OKcPRNAJ2ff86ptRzdl2Bf0omE64BrE1c40fZu2Z93i3M1rePaFOLae7DUVceUfgkno9HufwzFbOvcHX4-Ok4lcHqwuXtBUyfrq1EOCKGWLL8_c1HO_IgVpg-LJP81Ddyi0RI41sjjeLcFrN4orTrv5riMtPyroqGc1Oidrq0f79HoQ6ySz_w1AKsadR0NBPrybpOED9WbU"/>
+</div>
+<div class="col-span-1 row-span-1 relative rounded-xl overflow-hidden bg-primary-container group">
+<div class="absolute inset-0 flex items-center justify-center p-3 text-center">
+<span class="font-label-md text-label-md text-on-primary-container">View all recommendations</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50">
+<div class="w-full flex justify-around items-center px-2 py-3 bg-surface/95 backdrop-blur-md border-t border-outline-variant/30 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] rounded-t-xl">
+<!-- Home (Active) -->
+<button class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-5 py-1 active:scale-90 transition-all duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-md text-label-md mt-1">Home</span>
+</button>
+<!-- Categories -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 active:scale-90 transition-all duration-200">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="font-label-md text-label-md mt-1">Categories</span>
+</button>
+<!-- Cart -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 active:scale-90 transition-all duration-200 relative">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="font-label-md text-label-md mt-1">Cart</span>
+<span class="absolute top-0 right-3 bg-error text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">3</span>
+</button>
+<!-- Orders -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 active:scale-90 transition-all duration-200">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-md text-label-md mt-1">Orders</span>
+</button>
+<!-- Profile -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 active:scale-90 transition-all duration-200">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md text-label-md mt-1">Profile</span>
+</button>
+</div>
+</nav>
+<script>
+        // Micro-interaction for horizontal scrolling active states
+        const horizontalContainers = document.querySelectorAll('.hide-scrollbar');
+        horizontalContainers.forEach(container => {
+            container.addEventListener('scroll', () => {
+                // Potential logic for snap effects or indicators
+            });
+        });
+
+        // Simple carousel auto-play simulation
+        let currentSlide = 0;
+        const slider = document.getElementById('hero-slider');
+        // This is a placeholder for real carousel logic
+        // In a production app, this would handle touch events and sliding properly.
+    </script>
+</body></html>
