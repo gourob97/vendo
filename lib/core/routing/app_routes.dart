@@ -13,4 +13,53 @@ abstract final class AppRoutes {
 
   /// Dev-only styleguide (not a product feature).
   static const String themeGallery = '/dev/theme-gallery';
+
+  static const String fromQueryParam = 'from';
+
+  static const Set<String> publicAuthPaths = {
+    login,
+    register,
+    forgotPassword,
+  };
+
+  /// `/login` or `/login?from=/orders` when [from] is a safe in-app path.
+  static String loginWithReturn(String? from) {
+    final safe = safeReturnPath(from);
+    if (safe == null) return login;
+    return Uri(
+      path: login,
+      queryParameters: {fromQueryParam: safe},
+    ).toString();
+  }
+
+  /// Internal path only — rejects schemes, `//`, auth/splash, unknown routes.
+  static String? safeReturnPath(String? from) {
+    if (from == null || from.isEmpty) return null;
+    if (!from.startsWith('/') || from.startsWith('//')) return null;
+    if (from.contains('://')) return null;
+
+    final uri = Uri.tryParse(from);
+    if (uri == null || uri.hasScheme) return null;
+    final path = uri.path;
+    if (path.isEmpty) return null;
+    if (path == splash || publicAuthPaths.contains(path)) return null;
+
+    const allowedExact = {
+      home,
+      categories,
+      cart,
+      orders,
+      profile,
+      themeGallery,
+    };
+    if (allowedExact.contains(path)) return path;
+
+    if (path.startsWith('$orders/') ||
+        path.startsWith('$categories/') ||
+        path.startsWith('$profile/') ||
+        path.startsWith('/products/')) {
+      return path;
+    }
+    return null;
+  }
 }

@@ -346,11 +346,11 @@ return unauthenticated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  unknown,TResult Function( AuthUser user)?  authenticated,TResult Function()?  unauthenticated,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  unknown,TResult Function( AuthUser user,  Failure? signOutError)?  authenticated,TResult Function()?  unauthenticated,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthUnknown() when unknown != null:
 return unknown();case AuthAuthenticated() when authenticated != null:
-return authenticated(_that.user);case AuthUnauthenticated() when unauthenticated != null:
+return authenticated(_that.user,_that.signOutError);case AuthUnauthenticated() when unauthenticated != null:
 return unauthenticated();case _:
   return orElse();
 
@@ -369,11 +369,11 @@ return unauthenticated();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  unknown,required TResult Function( AuthUser user)  authenticated,required TResult Function()  unauthenticated,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  unknown,required TResult Function( AuthUser user,  Failure? signOutError)  authenticated,required TResult Function()  unauthenticated,}) {final _that = this;
 switch (_that) {
 case AuthUnknown():
 return unknown();case AuthAuthenticated():
-return authenticated(_that.user);case AuthUnauthenticated():
+return authenticated(_that.user,_that.signOutError);case AuthUnauthenticated():
 return unauthenticated();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -388,11 +388,11 @@ return unauthenticated();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  unknown,TResult? Function( AuthUser user)?  authenticated,TResult? Function()?  unauthenticated,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  unknown,TResult? Function( AuthUser user,  Failure? signOutError)?  authenticated,TResult? Function()?  unauthenticated,}) {final _that = this;
 switch (_that) {
 case AuthUnknown() when unknown != null:
 return unknown();case AuthAuthenticated() when authenticated != null:
-return authenticated(_that.user);case AuthUnauthenticated() when unauthenticated != null:
+return authenticated(_that.user,_that.signOutError);case AuthUnauthenticated() when unauthenticated != null:
 return unauthenticated();case _:
   return null;
 
@@ -437,10 +437,11 @@ String toString() {
 
 
 class AuthAuthenticated implements AuthState {
-  const AuthAuthenticated(this.user);
+  const AuthAuthenticated(this.user, {this.signOutError});
   
 
  final  AuthUser user;
+ final  Failure? signOutError;
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
@@ -452,16 +453,16 @@ $AuthAuthenticatedCopyWith<AuthAuthenticated> get copyWith => _$AuthAuthenticate
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthAuthenticated&&(identical(other.user, user) || other.user == user));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthAuthenticated&&(identical(other.user, user) || other.user == user)&&(identical(other.signOutError, signOutError) || other.signOutError == signOutError));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user);
+int get hashCode => Object.hash(runtimeType,user,signOutError);
 
 @override
 String toString() {
-  return 'AuthState.authenticated(user: $user)';
+  return 'AuthState.authenticated(user: $user, signOutError: $signOutError)';
 }
 
 
@@ -472,11 +473,11 @@ abstract mixin class $AuthAuthenticatedCopyWith<$Res> implements $AuthStateCopyW
   factory $AuthAuthenticatedCopyWith(AuthAuthenticated value, $Res Function(AuthAuthenticated) _then) = _$AuthAuthenticatedCopyWithImpl;
 @useResult
 $Res call({
- AuthUser user
+ AuthUser user, Failure? signOutError
 });
 
 
-$AuthUserCopyWith<$Res> get user;
+$AuthUserCopyWith<$Res> get user;$FailureCopyWith<$Res>? get signOutError;
 
 }
 /// @nodoc
@@ -489,10 +490,11 @@ class _$AuthAuthenticatedCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? user = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? signOutError = freezed,}) {
   return _then(AuthAuthenticated(
 null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as AuthUser,
+as AuthUser,signOutError: freezed == signOutError ? _self.signOutError : signOutError // ignore: cast_nullable_to_non_nullable
+as Failure?,
   ));
 }
 
@@ -504,6 +506,18 @@ $AuthUserCopyWith<$Res> get user {
   
   return $AuthUserCopyWith<$Res>(_self.user, (value) {
     return _then(_self.copyWith(user: value));
+  });
+}/// Create a copy of AuthState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$FailureCopyWith<$Res>? get signOutError {
+    if (_self.signOutError == null) {
+    return null;
+  }
+
+  return $FailureCopyWith<$Res>(_self.signOutError!, (value) {
+    return _then(_self.copyWith(signOutError: value));
   });
 }
 }

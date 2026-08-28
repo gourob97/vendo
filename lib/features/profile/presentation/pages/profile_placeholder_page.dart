@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/routing/app_routes.dart';
 import '../../../../shared/theme/app_spacing.dart';
+import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/widgets/sign_out_confirm_dialog.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 
@@ -27,38 +28,55 @@ class ProfilePlaceholderPage extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
-      body: ListView(
-        children: [
-          const SizedBox(height: AppSpacing.stackMd),
-          ListTile(
-            leading: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-            title: Text(isDark ? 'Switch to light' : 'Switch to dark'),
-            onTap: onToggleTheme,
-          ),
-          ListTile(
-            leading: const Icon(Icons.palette_outlined),
-            title: const Text('Theme gallery'),
-            subtitle: const Text('Dev styleguide'),
-            onTap: () => context.push(AppRoutes.themeGallery),
-          ),
-          ListTile(
-            leading: Icon(Icons.logout, color: colors.error),
-            title: Text(
-              'Sign Out',
-              style: TextStyle(color: colors.error),
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (previous, current) {
+        final previousError =
+            previous.mapOrNull(authenticated: (s) => s.signOutError);
+        final currentError =
+            current.mapOrNull(authenticated: (s) => s.signOutError);
+        return currentError != null && currentError != previousError;
+      },
+      listener: (context, state) {
+        final message = state.mapOrNull(
+          authenticated: (s) => s.signOutError?.message,
+        );
+        if (message != null) {
+          AppSnackBar.show(context, message: message);
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Profile')),
+        body: ListView(
+          children: [
+            const SizedBox(height: AppSpacing.stackMd),
+            ListTile(
+              leading: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+              title: Text(isDark ? 'Switch to light' : 'Switch to dark'),
+              onTap: onToggleTheme,
             ),
-            onTap: () => _onSignOut(context),
-          ),
-          const Padding(
-            padding: EdgeInsets.all(AppSpacing.marginMobile),
-            child: Text(
-              'Profile / auth land in Phase 1 and Phase 7.',
-              textAlign: TextAlign.center,
+            ListTile(
+              leading: const Icon(Icons.palette_outlined),
+              title: const Text('Theme gallery'),
+              subtitle: const Text('Dev styleguide'),
+              onTap: () => context.push(AppRoutes.themeGallery),
             ),
-          ),
-        ],
+            ListTile(
+              leading: Icon(Icons.logout, color: colors.error),
+              title: Text(
+                'Sign Out',
+                style: TextStyle(color: colors.error),
+              ),
+              onTap: () => _onSignOut(context),
+            ),
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.marginMobile),
+              child: Text(
+                'Profile / auth land in Phase 1 and Phase 7.',
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

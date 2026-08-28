@@ -68,6 +68,11 @@ class AuthRepositoryImpl implements AuthRepository {
     return _guard(_dataSource.signOut);
   }
 
+  @override
+  Future<Result<Unit>> ensureUserProfile() {
+    return _guard(_dataSource.ensureCurrentUserDocument);
+  }
+
   Future<Result<Unit>> _guard(Future<void> Function() action) async {
     try {
       await action();

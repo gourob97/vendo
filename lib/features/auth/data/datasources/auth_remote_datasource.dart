@@ -26,7 +26,8 @@ class AuthRemoteDataSource {
     if (auth == null) {
       return Stream<User?>.value(null);
     }
-    return auth.authStateChanges();
+    // userChanges includes profile updates (displayName), not just sign-in/out.
+    return auth.userChanges();
   }
 
   User? get currentUser => _auth?.currentUser;
@@ -78,6 +79,22 @@ class AuthRemoteDataSource {
     }
   }
 
+  /// Upserts `users/{uid}` if the current Auth user has no profile doc.
+  /// Auth already succeeded — never throws after retries.
+  Future<void> ensureCurrentUserDocument() async {
+    final user = currentUser;
+    if (user == null) return;
+    try {
+      await _ensureUserDocument(user: user, isNewUser: false);
+    } catch (_) {
+      try {
+        await _ensureUserDocument(user: user, isNewUser: false);
+      } catch (_) {
+        // Next authenticated session retries via AuthBloc.
+      }
+    }
+  }
+
   /// Best-effort profile seed. Auth already succeeded — never fail sign-up.
   Future<void> _createUserDocument({
     required String uid,
@@ -86,14 +103,23 @@ class AuthRemoteDataSource {
   }) async {
     final firestore = _firestore;
     if (firestore == null) return;
-    try {
-      await firestore.collection(AppConstants.usersCollection).doc(uid).set({
+
+    Future<void> write() {
+      return firestore.collection(AppConstants.usersCollection).doc(uid).set({
         'email': email,
         'displayName': displayName,
         'createdAt': FieldValue.serverTimestamp(),
       });
+    }
+
+    try {
+      await write();
     } catch (_) {
-      // Phase 7 can upsert if this write is missing.
+      try {
+        await write();
+      } catch (_) {
+        // AuthBloc.ensureUserProfile retries on the next authenticated session.
+      }
     }
   }
 
@@ -114,20 +140,16 @@ class AuthRemoteDataSource {
     }
     final firestore = _firestore;
     if (firestore == null) return;
-    try {
-      final snap = await firestore
-          .collection(AppConstants.usersCollection)
-          .doc(user.uid)
-          .get();
-      if (!snap.exists) {
-        await _createUserDocument(
-          uid: user.uid,
-          email: email,
-          displayName: displayName,
-        );
-      }
-    } catch (_) {
-      // Best-effort — same as [_createUserDocument].
+    final snap = await firestore
+        .collection(AppConstants.usersCollection)
+        .doc(user.uid)
+        .get();
+    if (!snap.exists) {
+      await _createUserDocument(
+        uid: user.uid,
+        email: email,
+        displayName: displayName,
+      );
     }
   }
 
@@ -227,7 +249,7 @@ AppException _mapFirebaseAuthException(FirebaseAuthException e) {
         'This email is already used with a password',
       );
     default:
-      return AuthException(e.message ?? 'Authentication failed');
+      return const AuthException('Authentication failed');
   }
 }
 

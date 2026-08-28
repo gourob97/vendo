@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../../core/error/failures.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -20,6 +23,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   final AuthRepository authRepository;
   final Duration minSplashDuration;
+  final StreamController<Failure> _signOutFailures =
+      StreamController<Failure>.broadcast();
+
+  AuthUser? _latestUser;
+  String? _ensuredUid;
+
+  @override
+  Future<void> close() async {
+    await _signOutFailures.close();
+    return super.close();
+  }
 
   Future<void> _onStarted(
     AuthStarted event,
@@ -27,29 +41,88 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(const AuthState.unknown());
 
-    final authStream = authRepository.watchAuthState().asBroadcastStream();
-
-    // Session first emission + brand minimum (~1–2s per UI_SPECS §1.5).
-    final userFuture = authStream.first;
-    await Future.wait<void>([
-      userFuture.then((_) {}),
-      Future<void>.delayed(minSplashDuration),
-    ]);
-    emit(_mapUser(await userFuture));
-
-    // Keep listening for sign-in / sign-out.
-    await emit.forEach<AuthUser?>(
-      authStream,
-      onData: _mapUser,
+    await emit.forEach<Object?>(
+      _sessionEventsWithSplash(),
+      onData: _onSessionEvent,
+      onError: (_, _) => const AuthState.unauthenticated(),
     );
+
+    if (state is AuthUnknown) {
+      emit(const AuthState.unauthenticated());
+    }
+  }
+
+  AuthState _onSessionEvent(Object? sessionEvent) {
+    if (sessionEvent is Failure) {
+      final user = _latestUser;
+      if (user == null) return state;
+      return AuthState.authenticated(user, signOutError: sessionEvent);
+    }
+
+    final user = sessionEvent as AuthUser?;
+    _latestUser = user;
+
+    if (user == null) {
+      _ensuredUid = null;
+    } else if (user.uid != _ensuredUid) {
+      _ensuredUid = user.uid;
+      unawaited(authRepository.ensureUserProfile());
+    }
+
+    return _mapUser(user);
+  }
+
+  Stream<Object?> _sessionEventsWithSplash() async* {
+    var isFirst = true;
+    final stopwatch = Stopwatch()..start();
+    await for (final sessionEvent in _sessionEvents()) {
+      if (isFirst) {
+        isFirst = false;
+        final remaining = minSplashDuration - stopwatch.elapsed;
+        if (remaining > Duration.zero) {
+          await Future<void>.delayed(remaining);
+        }
+      }
+      yield sessionEvent;
+    }
+  }
+
+  Stream<Object?> _sessionEvents() {
+    return Stream<Object?>.multi((listener) {
+      final authSub = authRepository.watchAuthState().listen(
+        listener.add,
+        onError: listener.addError,
+      );
+      final failSub = _signOutFailures.stream.listen(listener.add);
+      listener
+        ..onPause = () {
+          authSub.pause();
+          failSub.pause();
+        }
+        ..onResume = () {
+          authSub.resume();
+          failSub.resume();
+        }
+        ..onCancel = () {
+          unawaited(authSub.cancel());
+          unawaited(failSub.cancel());
+        };
+    });
   }
 
   Future<void> _onSignOutRequested(
     AuthSignOutRequested event,
     Emitter<AuthState> _,
   ) async {
-    // Ignore Result: success → auth stream emits null; failure → stay signed in.
-    await authRepository.signOut();
+    final result = await authRepository.signOut();
+    result.when(
+      success: (_) {},
+      failure: (failure) {
+        if (!_signOutFailures.isClosed) {
+          _signOutFailures.add(failure);
+        }
+      },
+    );
   }
 
   AuthState _mapUser(AuthUser? user) {

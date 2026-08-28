@@ -20,11 +20,13 @@ import '../../features/profile/presentation/pages/profile_placeholder_page.dart'
 import '../../features/shell/presentation/pages/main_shell_page.dart';
 import '../di/injector.dart';
 import 'app_routes.dart';
+import 'auth_redirect.dart';
 import 'go_router_refresh_stream.dart';
 
 /// Builds the app [GoRouter].
 ///
-/// [AuthBloc] drives redirects: splash while unknown, then login or home.
+/// [AuthBloc] drives redirects. While unknown, the URI is kept (splash is an
+/// overlay in [VendoApp]). After resolve: login (with `from`) or home/restore.
 GoRouter createAppRouter({
   required VoidCallback onToggleTheme,
   required AuthBloc authBloc,
@@ -33,18 +35,10 @@ GoRouter createAppRouter({
     initialLocation: AppRoutes.splash,
     refreshListenable: GoRouterRefreshStream(authBloc.stream),
     redirect: (context, state) {
-      final loc = state.matchedLocation;
-      final isSplash = loc == AppRoutes.splash;
-      final isLogin = loc == AppRoutes.login;
-      final isRegister = loc == AppRoutes.register;
-      final isForgotPassword = loc == AppRoutes.forgotPassword;
-      final isPublicAuth = isLogin || isRegister || isForgotPassword;
-
-      return authBloc.state.when(
-        unknown: () => isSplash ? null : AppRoutes.splash,
-        unauthenticated: () => isPublicAuth ? null : AppRoutes.login,
-        authenticated: (_) =>
-            (isSplash || isPublicAuth) ? AppRoutes.home : null,
+      return resolveAuthRedirect(
+        authState: authBloc.state,
+        matchedLocation: state.matchedLocation,
+        fromQuery: state.uri.queryParameters[AppRoutes.fromQueryParam],
       );
     },
     routes: [

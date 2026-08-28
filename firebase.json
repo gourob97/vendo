@@ -35,5 +35,9 @@
         "supportEmail": "gourobmazumder507@gmail.com"
       }
     }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
   }
 }

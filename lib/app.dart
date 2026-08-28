@@ -6,6 +6,7 @@ import 'core/di/injector.dart';
 import 'core/routing/app_router.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/auth/presentation/pages/splash_page.dart';
 import 'shared/theme/app_theme.dart';
 
 /// Root widget: owns [ThemeMode], app-scoped blocs, and [MaterialApp.router].
@@ -61,6 +62,18 @@ class _VendoAppState extends State<VendoApp> {
         darkTheme: AppTheme.dark,
         themeMode: _themeMode,
         routerConfig: _router,
+        builder: (context, child) {
+          return BlocBuilder<AuthBloc, AuthState>(
+            buildWhen: (previous, current) =>
+                previous is AuthUnknown || current is AuthUnknown,
+            builder: (context, state) {
+              return state.maybeWhen(
+                unknown: () => const SplashPage(),
+                orElse: () => child ?? const SizedBox.shrink(),
+              );
+            },
+          );
+        },
       ),
     );
   }

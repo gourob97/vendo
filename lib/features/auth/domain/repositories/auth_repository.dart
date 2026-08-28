@@ -16,8 +16,9 @@ abstract class AuthRepository {
     required String password,
   });
 
-  /// Email/password sign-up. Writes `users/{uid}` best-effort after Auth
-  /// succeeds. Session still comes from [watchAuthState].
+  /// Email/password sign-up. Writes `users/{uid}` after Auth succeeds
+  /// (retry once; never fails the Auth account). Session still comes from
+  /// [watchAuthState].
   Future<Result<Unit>> signUp({
     required String displayName,
     required String email,
@@ -33,4 +34,8 @@ abstract class AuthRepository {
   Future<Result<Unit>> sendPasswordResetEmail({required String email});
 
   Future<Result<Unit>> signOut();
+
+  /// Creates `users/{uid}` if the signed-in user has no profile doc.
+  /// Missing session is success. Write failures are mapped, not thrown.
+  Future<Result<Unit>> ensureUserProfile();
 }

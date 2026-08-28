@@ -2,7 +2,8 @@
 
 > **Purpose:** Build sequence for MVP + Should-Have features.  
 > **Companion docs:** [FEATURE_BREAKDOWN.md](./FEATURE_BREAKDOWN.md) (user stories & AC) · [UI_SPECS.md](./UI_SPECS.md) (layouts & AI prompts) · [ARCHITECTURE.md](./ARCHITECTURE.md) (code structure)  
-> **Stack:** Flutter · Bloc · Kiwi · Dio · GoRouter · Firebase
+> **Stack:** Flutter · Bloc · Kiwi · Dio · GoRouter · Firebase  
+> **Progress:** Phase 0 and Phase 1 complete in code. Next: [Phase 2 — Catalog](#phase-2--catalog-vertical-slice).
 
 ---
 
@@ -66,14 +67,14 @@ Quick reference — all navigable screens by route:
 | — | — | No auth, no real content yet |
 
 ### Deliverables
-- [ ] Flutter project (iOS + Android)
-- [ ] Folder structure (feature-first, clean architecture)
-- [ ] Kiwi container: Dio, Firebase instances, empty registrations
-- [ ] GoRouter: shell route + placeholder child routes
-- [ ] App theme (light mode baseline)
-- [ ] Firebase project linked (Auth, Firestore, Storage, FCM)
-- [ ] Core widgets implemented: loading skeleton (16.1), error view (16.2), buttons (16.4), SnackBar pattern (16.3)
-- [ ] Firestore smoke test (read one seeded product doc)
+- [x] Flutter project (iOS + Android)
+- [x] Folder structure (feature-first, clean architecture)
+- [x] Kiwi container: Dio, Firebase instances, empty registrations
+- [x] GoRouter: shell route + placeholder child routes
+- [x] App theme (light mode baseline)
+- [x] Firebase project linked (Auth, Firestore, Storage, FCM)
+- [x] Core widgets implemented: loading skeleton (16.1), error view (16.2), buttons (16.4), SnackBar pattern (16.3)
+- [x] Firestore smoke test (read one seeded product doc)
 
 ### Exit criteria
 App launches → bottom nav visible → no crashes → Firebase connected.
@@ -108,12 +109,14 @@ App launches → bottom nav visible → no crashes → Firebase connected.
 | Main Shell | shell | Update — auth redirect guard |
 
 ### GoRouter behavior
-- Unauthenticated → `/login`
-- Authenticated on `/login` → `/home`
-- Splash resolves session then redirects
+- Unauthenticated → `/login` (protected routes keep `?from=` when safe)
+- Authenticated on splash / public auth → restore `from` or `/home`
+- Splash is an overlay while session is unknown (URI is kept)
 
 ### Exit criteria
 Full auth loop works on device; Firestore `users/{uid}` created on first sign-up; session persists after kill + relaunch.
+
+**Status:** Complete in code (1.1–1.6). Firestore rules deployed. Device loop still recommended before catalog.
 
 ---
 
@@ -634,6 +637,6 @@ Phase 0 (Scaffold)
 | Field | Value |
 |---|---|
 | Version | 1.1 |
-| Last updated | 2026-07-02 |
+| Last updated | 2026-08-28 |
 | Related | `FEATURE_BREAKDOWN.md`, `UI_SPECS.md`, `ARCHITECTURE.md` |
 | Feature items | 83 (see Phase ↔ Feature Matrix) |
