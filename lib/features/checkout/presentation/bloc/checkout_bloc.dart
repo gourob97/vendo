@@ -1,0 +1,203 @@
+import 'dart:async';
+
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+import '../../../../core/error/failures.dart';
+import '../../../../core/error/result.dart';
+import '../../domain/entities/address.dart';
+import '../../domain/repositories/address_repository.dart';
+
+part 'checkout_bloc.freezed.dart';
+part 'checkout_event.dart';
+part 'checkout_state.dart';
+
+/// Checkout stepper. Review/payment are stubs until later Phase 4 slices.
+enum CheckoutStep { address, review, payment }
+
+/// Route-scoped checkout (7.1). Address CRUD is [AddressFormCubit].
+class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
+  CheckoutBloc({required this.addressRepository})
+    : super(const CheckoutState.loading()) {
+    on<CheckoutStarted>(_onStarted, transformer: restartable());
+    on<CheckoutAddressSelected>(_onAddressSelected);
+    on<CheckoutContinueRequested>(_onContinueRequested);
+    on<CheckoutStepRequested>(_onStepRequested);
+    on<CheckoutActionFailureCleared>(_onActionFailureCleared);
+  }
+
+  final AddressRepository addressRepository;
+
+  final StreamController<_CheckoutFeedback> _feedback =
+      StreamController<_CheckoutFeedback>.broadcast();
+
+  List<Address> _addresses = const [];
+  String? _selectedId;
+  CheckoutStep _step = CheckoutStep.address;
+
+  @override
+  Future<void> close() async {
+    await _feedback.close();
+    return super.close();
+  }
+
+  Future<void> _onStarted(
+    CheckoutStarted event,
+    Emitter<CheckoutState> emit,
+  ) async {
+    emit(const CheckoutState.loading());
+    _step = CheckoutStep.address;
+    await emit.forEach<Object>(
+      _checkoutEvents(),
+      onData: _onCheckoutEvent,
+      onError: (_, _) => const CheckoutState.error(Failure.unknown()),
+    );
+  }
+
+  CheckoutState _onCheckoutEvent(Object event) {
+    if (event is _ResultAddresses) {
+      return event.result.when(
+        success: (addresses) {
+          _addresses = addresses;
+          _selectedId = _pickSelected(addresses, _selectedId);
+          return _loaded();
+        },
+        failure: CheckoutState.error,
+      );
+    }
+    if (event is _CheckoutSelected) {
+      _selectedId = event.id;
+      return _loaded();
+    }
+    if (event is _CheckoutContinue) {
+      if (_selectedId == null ||
+          !_addresses.any((address) => address.id == _selectedId)) {
+        return _loaded(
+          actionFailure: const Failure.unknown('Select an address'),
+        );
+      }
+      _step = CheckoutStep.review;
+      return _loaded();
+    }
+    if (event is _CheckoutStepChange) {
+      if (event.step == CheckoutStep.payment) return state;
+      if (event.step == CheckoutStep.review && _selectedId == null) {
+        return _loaded(
+          actionFailure: const Failure.unknown('Select an address'),
+        );
+      }
+      _step = event.step;
+      return _loaded();
+    }
+    if (event is _CheckoutActionCleared) {
+      return _loaded();
+    }
+    return state;
+  }
+
+  Stream<Object> _checkoutEvents() {
+    return Stream<Object>.multi((listener) {
+      final addressSub = addressRepository.watchAddresses().listen(
+        (result) => listener.add(_ResultAddresses(result)),
+        onError: listener.addError,
+      );
+      final feedSub = _feedback.stream.listen(listener.add);
+      listener
+        ..onPause = () {
+          addressSub.pause();
+          feedSub.pause();
+        }
+        ..onResume = () {
+          addressSub.resume();
+          feedSub.resume();
+        }
+        ..onCancel = () {
+          unawaited(addressSub.cancel());
+          unawaited(feedSub.cancel());
+        };
+    });
+  }
+
+  void _onAddressSelected(
+    CheckoutAddressSelected event,
+    Emitter<CheckoutState> _,
+  ) {
+    if (!_feedback.isClosed) {
+      _feedback.add(_CheckoutSelected(event.id));
+    }
+  }
+
+  void _onContinueRequested(
+    CheckoutContinueRequested event,
+    Emitter<CheckoutState> _,
+  ) {
+    if (!_feedback.isClosed) {
+      _feedback.add(const _CheckoutContinue());
+    }
+  }
+
+  void _onStepRequested(CheckoutStepRequested event, Emitter<CheckoutState> _) {
+    if (!_feedback.isClosed) {
+      _feedback.add(_CheckoutStepChange(event.step));
+    }
+  }
+
+  void _onActionFailureCleared(
+    CheckoutActionFailureCleared event,
+    Emitter<CheckoutState> _,
+  ) {
+    if (!_feedback.isClosed) {
+      _feedback.add(const _CheckoutActionCleared());
+    }
+  }
+
+  CheckoutState _loaded({Failure? actionFailure}) {
+    return CheckoutState.loaded(
+      addresses: _addresses,
+      selectedId: _selectedId,
+      step: _step,
+      actionFailure: actionFailure,
+    );
+  }
+
+  static String? _pickSelected(List<Address> addresses, String? previous) {
+    if (previous != null && addresses.any((a) => a.id == previous)) {
+      return previous;
+    }
+    for (final address in addresses) {
+      if (address.isDefault) return address.id;
+    }
+    return addresses.isEmpty ? null : addresses.first.id;
+  }
+}
+
+final class _ResultAddresses {
+  const _ResultAddresses(this.result);
+
+  final Result<List<Address>> result;
+}
+
+sealed class _CheckoutFeedback {
+  const _CheckoutFeedback();
+}
+
+final class _CheckoutSelected extends _CheckoutFeedback {
+  const _CheckoutSelected(this.id);
+
+  final String id;
+}
+
+final class _CheckoutContinue extends _CheckoutFeedback {
+  const _CheckoutContinue();
+}
+
+final class _CheckoutStepChange extends _CheckoutFeedback {
+  const _CheckoutStepChange(this.step);
+
+  final CheckoutStep step;
+}
+
+final class _CheckoutActionCleared extends _CheckoutFeedback {
+  const _CheckoutActionCleared();
+}

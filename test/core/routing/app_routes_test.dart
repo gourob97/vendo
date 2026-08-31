@@ -16,6 +16,10 @@ void main() {
         AppRoutes.safeReturnPath('/products/headphones'),
         '/products/headphones',
       );
+      expect(
+        AppRoutes.safeReturnPath('/checkout/address'),
+        '/checkout/address',
+      );
     });
 
     test('rejects splash, public auth, and external URLs', () {
@@ -36,6 +40,10 @@ void main() {
 
   test('product builds the detail path', () {
     expect(AppRoutes.product('headphones'), '/products/headphones');
+  });
+
+  test('checkoutAddressEdit stashes the id as a query param', () {
+    expect(AppRoutes.checkoutAddressEdit('a1'), '/checkout/address?id=a1');
   });
 
   group('AppRoutes.loginWithReturn', () {

@@ -13,7 +13,11 @@ import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
-import '../../features/checkout/presentation/pages/checkout_placeholder_page.dart';
+import '../../features/checkout/domain/repositories/address_repository.dart';
+import '../../features/checkout/presentation/bloc/checkout_bloc.dart';
+import '../../features/checkout/presentation/cubit/address_form_cubit.dart';
+import '../../features/checkout/presentation/pages/address_form_page.dart';
+import '../../features/checkout/presentation/pages/checkout_page.dart';
 import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/orders/presentation/pages/orders_placeholder_page.dart';
@@ -177,7 +181,33 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.checkout,
-        builder: (context, state) => const CheckoutPlaceholderPage(),
+        builder: (context, state) => BlocProvider(
+          create: (_) => CheckoutBloc(
+            addressRepository: injector.resolve<AddressRepository>(),
+          )..add(const CheckoutEvent.started()),
+          child: const CheckoutPage(),
+        ),
+        routes: [
+          GoRoute(
+            path: 'address',
+            builder: (context, state) {
+              final id = state.uri.queryParameters['id'];
+              final addressId = (id == null || id.isEmpty) ? null : id;
+              final name = context.read<AuthBloc>().state.maybeWhen(
+                authenticated: (user, _) => user.displayName,
+                orElse: () => null,
+              );
+              return BlocProvider(
+                create: (_) => AddressFormCubit(
+                  addressRepository: injector.resolve<AddressRepository>(),
+                  addressId: addressId,
+                  initialRecipientName: name,
+                )..load(),
+                child: const AddressFormPage(),
+              );
+            },
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.themeGallery,

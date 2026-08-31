@@ -3,7 +3,7 @@
 > **Purpose:** Build sequence for MVP + Should-Have features.  
 > **Companion docs:** [FEATURE_BREAKDOWN.md](./FEATURE_BREAKDOWN.md) (user stories & AC) · [UI_SPECS.md](./UI_SPECS.md) (layouts & AI prompts) · [ARCHITECTURE.md](./ARCHITECTURE.md) (code structure)  
 > **Stack:** Flutter · Bloc · Kiwi · Dio · GoRouter · Firebase  
-> **Progress:** Phases 0–2 complete in code. Next: [Phase 3 — Cart](#phase-3--cart).
+> **Progress:** Phases 0–3 complete in code. Next: [Phase 4 — Checkout & Addresses](#phase-4--checkout--addresses).
 
 ---
 
@@ -162,7 +162,7 @@ Full auth loop works on device; Firestore `users/{uid}` created on first sign-up
 ### Exit criteria
 User can: Home → category → product grid → product detail. Add-to-cart button fires event (cart screen can still be stub). Pagination loads next page.
 
-**Status:** Complete in code (2.1, 2.2, 3.1–3.5, 4.1–4.6 UI-only add-to-cart, Home & Categories tabs). Cart / Orders / Profile tabs remain placeholders. Device loop still recommended.
+**Status:** Complete in code (2.1, 2.2, 3.1–3.5, 4.1–4.6, Home & Categories tabs). Add-to-cart logic completed in Phase 3. Orders / Profile tabs remain placeholders.
 
 ---
 
@@ -194,6 +194,8 @@ User can: Home → category → product grid → product detail. Add-to-cart but
 
 ### Exit criteria
 Add from detail → cart reflects item; qty update/remove syncs to `carts/{uid}`; badge count correct; empty state when cleared; optional undo SnackBar on remove (6.3).
+
+**Status:** Complete in code (4.5 wired, 6.1–6.7). Checkout CTA opens the Phase 4 address step. Device loop done.
 
 ---
 
@@ -231,6 +233,8 @@ Add from detail → cart reflects item; qty update/remove syncs to `carts/{uid}`
 
 ### Exit criteria
 Cart → select/add address → review → mock pay → order doc in Firestore → cart cleared → confirmation screen with order number. Offline blocks payment.
+
+**Status:** In progress — 7.1–7.2 address step in code (Bangladesh default). Review, payment, and order creation next.
 
 ---
 

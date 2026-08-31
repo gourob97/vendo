@@ -9,6 +9,7 @@ abstract final class AppRoutes {
   static const String categories = '/categories';
   static const String cart = '/cart';
   static const String checkout = '/checkout';
+  static const String checkoutAddress = '/checkout/address';
   static const String orders = '/orders';
   static const String profile = '/profile';
 
@@ -20,6 +21,10 @@ abstract final class AppRoutes {
   static const String productsPrefix = '/products';
 
   static String product(String productId) => '$productsPrefix/$productId';
+
+  /// Edit address during checkout — `/checkout/address?id=`.
+  static String checkoutAddressEdit(String addressId) =>
+      Uri(path: checkoutAddress, queryParameters: {'id': addressId}).toString();
 
   /// Dev-only styleguide (not a product feature).
   static const String themeGallery = '/dev/theme-gallery';
@@ -61,7 +66,8 @@ abstract final class AppRoutes {
     if (path.startsWith('$orders/') ||
         path.startsWith('$categories/') ||
         path.startsWith('$profile/') ||
-        path.startsWith('$productsPrefix/')) {
+        path.startsWith('$productsPrefix/') ||
+        path.startsWith('$checkout/')) {
       return path;
     }
     return null;

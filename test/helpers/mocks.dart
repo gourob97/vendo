@@ -3,6 +3,8 @@ import 'package:vendo/features/auth/data/datasources/auth_remote_datasource.dart
 import 'package:vendo/features/auth/domain/repositories/auth_repository.dart';
 import 'package:vendo/features/cart/data/datasources/firestore_cart_datasource.dart';
 import 'package:vendo/features/cart/domain/repositories/cart_repository.dart';
+import 'package:vendo/features/checkout/data/datasources/firestore_address_datasource.dart';
+import 'package:vendo/features/checkout/domain/repositories/address_repository.dart';
 import 'package:vendo/features/products/data/datasources/firestore_product_datasource.dart';
 import 'package:vendo/features/products/domain/repositories/product_repository.dart';
 
@@ -19,3 +21,8 @@ class MockCartRepository extends Mock implements CartRepository {}
 
 class MockFirestoreCartDataSource extends Mock
     implements FirestoreCartDataSource {}
+
+class MockAddressRepository extends Mock implements AddressRepository {}
+
+class MockFirestoreAddressDataSource extends Mock
+    implements FirestoreAddressDataSource {}
