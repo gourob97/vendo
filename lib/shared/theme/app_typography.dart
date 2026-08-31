@@ -7,9 +7,14 @@ import 'package:google_fonts/google_fonts.dart';
 /// Compose Typography, applied globally via ThemeData.
 abstract final class AppTypography {
   static TextTheme textTheme({required ColorScheme colorScheme}) {
-    final base = GoogleFonts.plusJakartaSansTextTheme();
     final onSurface = colorScheme.onSurface;
     final onSurfaceVariant = colorScheme.onSurfaceVariant;
+    // Seed from a brightness-matched theme so unspecified roles (titleMedium,
+    // titleSmall, …) are not Google Fonts' default black in dark mode.
+    final colored = ThemeData(
+      brightness: colorScheme.brightness,
+    ).textTheme.apply(bodyColor: onSurface, displayColor: onSurface);
+    final base = GoogleFonts.plusJakartaSansTextTheme(colored);
 
     return base.copyWith(
       displayLarge: GoogleFonts.plusJakartaSans(

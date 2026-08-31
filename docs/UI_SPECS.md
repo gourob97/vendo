@@ -251,7 +251,7 @@ Small status row below variants. Green dot + "In Stock" text, or orange "Only 3 
 
 **Screen / component** *(see [IMPLEMENTATION_ORDER.md](./IMPLEMENTATION_ORDER.md) for phase)*
 
-Sticky bottom bar on product detail. White bar with top shadow. Left: quantity stepper (− 1 +). Right: full-width primary button "Add to Cart" with cart icon. Button brand color, 48px height. Success SnackBar variant: dark bar at bottom "Added to cart ✓" with "View Cart" action text.
+Sticky bottom bar on product detail. White bar with top shadow. Left: quantity stepper (− 1 +). Right: full-width primary button "Add to Cart" with cart icon. Button brand color, 48px height. Success SnackBar variant: brand indigo bar, check icon, "Added to cart" with "View Cart" action.
 
 ---
 
@@ -926,7 +926,7 @@ Full-screen error state. Red or orange warning triangle icon. "Something went wr
 
 **Screen / component** *(see [IMPLEMENTATION_ORDER.md](./IMPLEMENTATION_ORDER.md) for phase)*
 
-Dark floating bar bottom of screen, 16px margin, rounded 8px. White text message, optional action "UNDO" or "VIEW" right-aligned in brand accent color.
+Floating bar, 16px margin (plus tab nav height when the shell nav is present), rounded 8px. Leading 24px icon. Title-case actions (`Undo`, `View Cart`). Three variants: success (brand indigo, check icon, 3s), undo (inverse gray, undo icon, 5s), error (error red, error icon, 4s). Light haptic on success only.
 
 ---
 

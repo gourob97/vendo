@@ -41,7 +41,7 @@ class ProfilePlaceholderPage extends StatelessWidget {
           authenticated: (s) => s.signOutError?.message,
         );
         if (message != null) {
-          AppSnackBar.show(context, message: message);
+          AppSnackBar.error(context, message: message);
         }
       },
       child: Scaffold(

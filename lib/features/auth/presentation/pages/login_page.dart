@@ -60,7 +60,7 @@ class _LoginPageState extends State<LoginPage> {
       listener: (context, state) {
         state.whenOrNull(
           error: (failure) =>
-              AppSnackBar.show(context, message: failure.message),
+              AppSnackBar.error(context, message: failure.message),
         );
       },
       builder: (context, state) {

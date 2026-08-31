@@ -3,15 +3,13 @@ import 'package:flutter/material.dart';
 import '../shared/theme/app_colors.dart';
 import '../shared/theme/app_radii.dart';
 import '../shared/theme/app_spacing.dart';
+import '../shared/widgets/app_snackbar.dart';
 
 /// Temporary living styleguide — not a product feature.
 ///
 /// Open from Profile → Theme gallery. Shared widgets live in `shared/widgets/`.
 class ThemeGalleryPage extends StatefulWidget {
-  const ThemeGalleryPage({
-    super.key,
-    required this.onToggleTheme,
-  });
+  const ThemeGalleryPage({super.key, required this.onToggleTheme});
 
   final VoidCallback onToggleTheme;
 
@@ -48,10 +46,7 @@ class _ThemeGalleryPageState extends State<ThemeGalleryPage> {
             onPressed: widget.onToggleTheme,
             icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
           ),
-          const IconButton(
-            onPressed: null,
-            icon: Icon(Icons.search),
-          ),
+          const IconButton(onPressed: null, icon: Icon(Icons.search)),
         ],
       ),
       body: ListView(
@@ -70,15 +65,9 @@ class _ThemeGalleryPageState extends State<ThemeGalleryPage> {
                   child: const Text('Add to Cart'),
                 ),
                 const SizedBox(height: AppSpacing.stackSm),
-                OutlinedButton(
-                  onPressed: () {},
-                  child: const Text('Buy Now'),
-                ),
+                OutlinedButton(onPressed: () {}, child: const Text('Buy Now')),
                 const SizedBox(height: AppSpacing.stackSm),
-                TextButton(
-                  onPressed: () {},
-                  child: const Text('Learn More'),
-                ),
+                TextButton(onPressed: () {}, child: const Text('Learn More')),
                 const SizedBox(height: AppSpacing.stackSm),
                 const FilledButton(
                   onPressed: null,
@@ -203,18 +192,31 @@ class _ThemeGalleryPageState extends State<ThemeGalleryPage> {
                 _SectionTitle('Feedback'),
                 const SizedBox(height: AppSpacing.stackSm),
                 OutlinedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: const Text('Item added to your cart'),
-                        action: SnackBarAction(
-                          label: 'UNDO',
-                          onPressed: () {},
-                        ),
-                      ),
-                    );
-                  },
-                  child: const Text('Show SnackBar'),
+                  onPressed: () => AppSnackBar.success(
+                    context,
+                    message: 'Added to cart',
+                    actionLabel: 'View Cart',
+                    onAction: () {},
+                  ),
+                  child: const Text('Success SnackBar'),
+                ),
+                const SizedBox(height: AppSpacing.stackSm),
+                OutlinedButton(
+                  onPressed: () => AppSnackBar.undo(
+                    context,
+                    message: 'Item removed',
+                    actionLabel: 'Undo',
+                    onAction: () {},
+                  ),
+                  child: const Text('Undo SnackBar'),
+                ),
+                const SizedBox(height: AppSpacing.stackSm),
+                OutlinedButton(
+                  onPressed: () => AppSnackBar.error(
+                    context,
+                    message: 'Something went wrong',
+                  ),
+                  child: const Text('Error SnackBar'),
                 ),
                 const SizedBox(height: AppSpacing.stackLg),
                 _SectionTitle('Typography'),
@@ -223,8 +225,10 @@ class _ThemeGalleryPageState extends State<ThemeGalleryPage> {
                 Text('Headline Medium', style: theme.textTheme.headlineMedium),
                 Text('Headline Small', style: theme.textTheme.headlineSmall),
                 Text('Title Large', style: theme.textTheme.titleLarge),
-                Text('Body Large — primary reading size',
-                    style: theme.textTheme.bodyLarge),
+                Text(
+                  'Body Large — primary reading size',
+                  style: theme.textTheme.bodyLarge,
+                ),
                 Text('Body Medium', style: theme.textTheme.bodyMedium),
                 Text('Label Medium', style: theme.textTheme.labelMedium),
                 Text('Caption / body small', style: theme.textTheme.bodySmall),
@@ -285,10 +289,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: Theme.of(context).textTheme.headlineSmall,
-    );
+    return Text(text, style: Theme.of(context).textTheme.headlineSmall);
   }
 }
 
@@ -313,9 +314,9 @@ class _OfflineBanner extends StatelessWidget {
             Text(
               "You're offline",
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.offlineBannerForeground,
-                    fontWeight: FontWeight.w500,
-                  ),
+                color: AppColors.offlineBannerForeground,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ],
         ),
@@ -449,9 +450,9 @@ class _StatusBadge extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: foreground,
-              fontWeight: FontWeight.w600,
-            ),
+          color: foreground,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

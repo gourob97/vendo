@@ -51,7 +51,7 @@ class _RegisterPageState extends State<RegisterPage> {
       listener: (context, state) {
         state.whenOrNull(
           error: (failure) =>
-              AppSnackBar.show(context, message: failure.message),
+              AppSnackBar.error(context, message: failure.message),
         );
       },
       builder: (context, state) {

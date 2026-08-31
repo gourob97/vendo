@@ -36,11 +36,11 @@ class CartPage extends StatelessWidget {
         if (state is! CartLoaded) return;
         final failure = state.actionFailure;
         if (failure != null) {
-          AppSnackBar.show(context, message: failure.message);
+          AppSnackBar.error(context, message: failure.message);
           context.read<CartBloc>().add(const CartEvent.actionFailureCleared());
           return;
         }
-        AppSnackBar.show(
+        AppSnackBar.undo(
           context,
           message: 'Item removed',
           actionLabel: 'Undo',
