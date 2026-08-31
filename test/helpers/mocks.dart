@@ -1,6 +1,8 @@
 import 'package:mocktail/mocktail.dart';
 import 'package:vendo/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:vendo/features/auth/domain/repositories/auth_repository.dart';
+import 'package:vendo/features/cart/data/datasources/firestore_cart_datasource.dart';
+import 'package:vendo/features/cart/domain/repositories/cart_repository.dart';
 import 'package:vendo/features/products/data/datasources/firestore_product_datasource.dart';
 import 'package:vendo/features/products/domain/repositories/product_repository.dart';
 
@@ -12,3 +14,8 @@ class MockProductRepository extends Mock implements ProductRepository {}
 
 class MockFirestoreProductDataSource extends Mock
     implements FirestoreProductDataSource {}
+
+class MockCartRepository extends Mock implements CartRepository {}
+
+class MockFirestoreCartDataSource extends Mock
+    implements FirestoreCartDataSource {}

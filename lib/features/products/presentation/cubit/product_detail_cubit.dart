@@ -8,7 +8,7 @@ import '../../domain/repositories/product_repository.dart';
 part 'product_detail_cubit.freezed.dart';
 part 'product_detail_state.dart';
 
-/// Route-scoped product detail (4.1–4.6). Add-to-cart is UI-only until Phase 3.
+/// Route-scoped product detail (4.1–4.6). Add-to-cart is dispatched to CartBloc.
 class ProductDetailCubit extends Cubit<ProductDetailState> {
   ProductDetailCubit({required this.productRepository, required this.productId})
     : super(const ProductDetailState.loading());
@@ -90,14 +90,6 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     if (current is! ProductDetailLoaded) return;
     if (current.quantity <= 1) return;
     emit(current.copyWith(quantity: current.quantity - 1));
-  }
-
-  void addToCart() {
-    final current = state;
-    if (current is! ProductDetailLoaded) return;
-    if (current.selectedVariant.stockQty <= 0) return;
-    if (current.quantity > current.selectedVariant.stockQty) return;
-    emit(current.copyWith(addToCartSignal: current.addToCartSignal + 1));
   }
 
   static ProductVariant _initialVariant(List<ProductVariant> variants) {

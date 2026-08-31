@@ -6,6 +6,7 @@ void main() {
     test('accepts known in-app paths', () {
       expect(AppRoutes.safeReturnPath('/orders'), '/orders');
       expect(AppRoutes.safeReturnPath('/home'), '/home');
+      expect(AppRoutes.safeReturnPath('/checkout'), '/checkout');
       expect(AppRoutes.safeReturnPath('/orders/abc'), '/orders/abc');
       expect(
         AppRoutes.safeReturnPath('/categories/electronics'),

@@ -10,28 +10,41 @@ import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_error_view.dart';
 import '../../../../shared/widgets/app_loading_skeleton.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
+import '../../../cart/domain/entities/cart.dart';
+import '../../../cart/presentation/bloc/cart_bloc.dart';
 import '../../domain/entities/product_detail.dart';
 import '../cubit/product_detail_cubit.dart';
 import '../widgets/product_image_carousel.dart';
 import '../widgets/product_qty_cart_bar.dart';
 import '../widgets/product_variant_chips.dart';
 
-/// Product detail (4.1–4.6). Add-to-cart is UI-only until Phase 3.
+/// Product detail (4.1–4.6). Add-to-cart goes to app-scoped [CartBloc].
 class ProductDetailPage extends StatelessWidget {
   const ProductDetailPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<ProductDetailCubit, ProductDetailState>(
+    return BlocListener<CartBloc, CartState>(
       listenWhen: (previous, current) {
-        if (previous is! ProductDetailLoaded ||
-            current is! ProductDetailLoaded) {
-          return false;
-        }
-        return current.addToCartSignal != previous.addToCartSignal &&
-            current.addToCartSignal > 0;
+        final prev = previous is CartLoaded ? previous : null;
+        final curr = current is CartLoaded ? current : null;
+        if (curr == null) return false;
+        final added =
+            curr.addSuccessSignal != (prev?.addSuccessSignal ?? 0) &&
+            curr.addSuccessSignal > 0;
+        final failureChanged =
+            curr.actionFailure != null &&
+            curr.actionFailure != prev?.actionFailure;
+        return added || failureChanged;
       },
       listener: (context, state) {
+        if (state is! CartLoaded) return;
+        final failure = state.actionFailure;
+        if (failure != null) {
+          AppSnackBar.show(context, message: failure.message);
+          context.read<CartBloc>().add(const CartEvent.actionFailureCleared());
+          return;
+        }
         AppSnackBar.show(
           context,
           message: 'Added to cart',
@@ -39,61 +52,90 @@ class ProductDetailPage extends StatelessWidget {
           onAction: () => context.go(AppRoutes.cart),
         );
       },
-      builder: (context, state) {
-        final cubit = context.read<ProductDetailCubit>();
-        final loaded = state is ProductDetailLoaded ? state : null;
-        final title = loaded?.product.name ?? '';
+      child: BlocBuilder<ProductDetailCubit, ProductDetailState>(
+        builder: (context, state) {
+          final cubit = context.read<ProductDetailCubit>();
+          final loaded = state is ProductDetailLoaded ? state : null;
+          final title = loaded?.product.name ?? '';
 
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(title),
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go(AppRoutes.home);
-                }
-              },
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(title),
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go(AppRoutes.home);
+                  }
+                },
+              ),
             ),
-          ),
-          body: state.when(
-            loading: () => const _ProductDetailSkeleton(),
-            loaded:
-                (product, selectedVariant, selectedColor, selectedSize, _, _) =>
-                    _ProductDetailBody(
-                      product: product,
-                      selectedVariant: selectedVariant,
-                      selectedColor: selectedColor,
-                      selectedSize: selectedSize,
-                    ),
-            error: (failure) => AppErrorView(
-              title: failure is NotFoundFailure
-                  ? 'Product not found'
-                  : 'Something went wrong',
-              message: failure is NotFoundFailure
-                  ? "We couldn't find this product."
-                  : failure.message,
-              onRetry: cubit.load,
+            body: state.when(
+              loading: () => const _ProductDetailSkeleton(),
+              loaded:
+                  (
+                    product,
+                    selectedVariant,
+                    selectedColor,
+                    selectedSize,
+                    _,
+                  ) => _ProductDetailBody(
+                    product: product,
+                    selectedVariant: selectedVariant,
+                    selectedColor: selectedColor,
+                    selectedSize: selectedSize,
+                  ),
+              error: (failure) => AppErrorView(
+                title: failure is NotFoundFailure
+                    ? 'Product not found'
+                    : 'Something went wrong',
+                message: failure is NotFoundFailure
+                    ? "We couldn't find this product."
+                    : failure.message,
+                onRetry: cubit.load,
+              ),
             ),
-          ),
-          bottomNavigationBar: loaded == null
-              ? null
-              : ProductQtyCartBar(
-                  quantity: loaded.quantity,
-                  canDecrement: loaded.quantity > 1,
-                  canIncrement:
-                      loaded.quantity < loaded.selectedVariant.stockQty,
-                  canAddToCart: loaded.selectedVariant.stockQty > 0,
-                  onDecrement: cubit.decrementQuantity,
-                  onIncrement: cubit.incrementQuantity,
-                  onAddToCart: cubit.addToCart,
-                ),
-        );
-      },
+            bottomNavigationBar: loaded == null
+                ? null
+                : ProductQtyCartBar(
+                    quantity: loaded.quantity,
+                    canDecrement: loaded.quantity > 1,
+                    canIncrement:
+                        loaded.quantity < loaded.selectedVariant.stockQty,
+                    canAddToCart: loaded.selectedVariant.stockQty > 0,
+                    onDecrement: cubit.decrementQuantity,
+                    onIncrement: cubit.incrementQuantity,
+                    onAddToCart: () => _addToCart(context, loaded),
+                  ),
+          );
+        },
+      ),
     );
   }
+}
+
+void _addToCart(BuildContext context, ProductDetailLoaded loaded) {
+  if (loaded.selectedVariant.stockQty <= 0) return;
+  if (loaded.quantity > loaded.selectedVariant.stockQty) return;
+  final product = loaded.product;
+  final variant = loaded.selectedVariant;
+  context.read<CartBloc>().add(
+    CartEvent.itemAdded(
+      CartItem(
+        id: CartItem.lineIdFor(product.id, variant.id),
+        productId: product.id,
+        variantId: variant.id,
+        name: product.name,
+        imageUrl: product.imageUrls.isEmpty ? '' : product.imageUrls.first,
+        color: variant.color,
+        size: variant.size,
+        unitPriceCents: product.priceFor(variant),
+        quantity: loaded.quantity,
+      ),
+    ),
+  );
 }
 
 class _ProductDetailBody extends StatelessWidget {

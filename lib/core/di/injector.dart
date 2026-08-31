@@ -8,6 +8,9 @@ import 'package:kiwi/kiwi.dart';
 import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/cart/data/datasources/firestore_cart_datasource.dart';
+import '../../features/cart/data/repositories/cart_repository_impl.dart';
+import '../../features/cart/domain/repositories/cart_repository.dart';
 import '../../features/products/data/datasources/firestore_product_datasource.dart';
 import '../../features/products/data/repositories/product_repository_impl.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
@@ -58,5 +61,19 @@ void configureDependencies() {
   );
   injector.registerSingleton<ProductRepository>(
     (c) => ProductRepositoryImpl(c.resolve<FirestoreProductDataSource>()),
+  );
+
+  injector.registerSingleton<FirestoreCartDataSource>(
+    (c) => FirestoreCartDataSource(
+      firestore: FirebaseBootstrap.isReady
+          ? c.resolve<FirebaseFirestore>()
+          : null,
+      firebaseAuth: FirebaseBootstrap.isReady
+          ? c.resolve<FirebaseAuth>()
+          : null,
+    ),
+  );
+  injector.registerSingleton<CartRepository>(
+    (c) => CartRepositoryImpl(c.resolve<FirestoreCartDataSource>()),
   );
 }

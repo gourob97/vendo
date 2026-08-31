@@ -8,6 +8,7 @@ abstract final class AppConstants {
   static const String productsCollection = 'products';
   static const String categoriesCollection = 'categories';
   static const String usersCollection = 'users';
+  static const String cartsCollection = 'carts';
 
   /// Max featured products loaded on Home (2.1).
   static const int featuredProductsLimit = 10;

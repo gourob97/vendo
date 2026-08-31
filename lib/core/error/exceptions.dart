@@ -31,6 +31,10 @@ final class NotFoundException extends AppException {
   const NotFoundException([super.message = 'Not found']);
 }
 
+final class StockException extends AppException {
+  const StockException([super.message = 'Not enough stock']);
+}
+
 final class PermissionException extends AppException {
   const PermissionException([super.message = 'Permission denied']);
 }

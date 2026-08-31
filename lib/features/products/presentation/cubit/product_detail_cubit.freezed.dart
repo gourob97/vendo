@@ -122,11 +122,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( ProductDetail product,  ProductVariant selectedVariant,  String? selectedColor,  String? selectedSize,  int quantity,  int addToCartSignal)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( ProductDetail product,  ProductVariant selectedVariant,  String? selectedColor,  String? selectedSize,  int quantity)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ProductDetailLoading() when loading != null:
 return loading();case ProductDetailLoaded() when loaded != null:
-return loaded(_that.product,_that.selectedVariant,_that.selectedColor,_that.selectedSize,_that.quantity,_that.addToCartSignal);case ProductDetailError() when error != null:
+return loaded(_that.product,_that.selectedVariant,_that.selectedColor,_that.selectedSize,_that.quantity);case ProductDetailError() when error != null:
 return error(_that.failure);case _:
   return orElse();
 
@@ -145,11 +145,11 @@ return error(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( ProductDetail product,  ProductVariant selectedVariant,  String? selectedColor,  String? selectedSize,  int quantity,  int addToCartSignal)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( ProductDetail product,  ProductVariant selectedVariant,  String? selectedColor,  String? selectedSize,  int quantity)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
 switch (_that) {
 case ProductDetailLoading():
 return loading();case ProductDetailLoaded():
-return loaded(_that.product,_that.selectedVariant,_that.selectedColor,_that.selectedSize,_that.quantity,_that.addToCartSignal);case ProductDetailError():
+return loaded(_that.product,_that.selectedVariant,_that.selectedColor,_that.selectedSize,_that.quantity);case ProductDetailError():
 return error(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -164,11 +164,11 @@ return error(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( ProductDetail product,  ProductVariant selectedVariant,  String? selectedColor,  String? selectedSize,  int quantity,  int addToCartSignal)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( ProductDetail product,  ProductVariant selectedVariant,  String? selectedColor,  String? selectedSize,  int quantity)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
 switch (_that) {
 case ProductDetailLoading() when loading != null:
 return loading();case ProductDetailLoaded() when loaded != null:
-return loaded(_that.product,_that.selectedVariant,_that.selectedColor,_that.selectedSize,_that.quantity,_that.addToCartSignal);case ProductDetailError() when error != null:
+return loaded(_that.product,_that.selectedVariant,_that.selectedColor,_that.selectedSize,_that.quantity);case ProductDetailError() when error != null:
 return error(_that.failure);case _:
   return null;
 
@@ -213,7 +213,7 @@ String toString() {
 
 
 class ProductDetailLoaded implements ProductDetailState {
-  const ProductDetailLoaded({required this.product, required this.selectedVariant, this.selectedColor, this.selectedSize, this.quantity = 1, this.addToCartSignal = 0});
+  const ProductDetailLoaded({required this.product, required this.selectedVariant, this.selectedColor, this.selectedSize, this.quantity = 1});
   
 
  final  ProductDetail product;
@@ -221,7 +221,6 @@ class ProductDetailLoaded implements ProductDetailState {
  final  String? selectedColor;
  final  String? selectedSize;
 @JsonKey() final  int quantity;
-@JsonKey() final  int addToCartSignal;
 
 /// Create a copy of ProductDetailState
 /// with the given fields replaced by the non-null parameter values.
@@ -233,16 +232,16 @@ $ProductDetailLoadedCopyWith<ProductDetailLoaded> get copyWith => _$ProductDetai
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductDetailLoaded&&(identical(other.product, product) || other.product == product)&&(identical(other.selectedVariant, selectedVariant) || other.selectedVariant == selectedVariant)&&(identical(other.selectedColor, selectedColor) || other.selectedColor == selectedColor)&&(identical(other.selectedSize, selectedSize) || other.selectedSize == selectedSize)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.addToCartSignal, addToCartSignal) || other.addToCartSignal == addToCartSignal));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductDetailLoaded&&(identical(other.product, product) || other.product == product)&&(identical(other.selectedVariant, selectedVariant) || other.selectedVariant == selectedVariant)&&(identical(other.selectedColor, selectedColor) || other.selectedColor == selectedColor)&&(identical(other.selectedSize, selectedSize) || other.selectedSize == selectedSize)&&(identical(other.quantity, quantity) || other.quantity == quantity));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,product,selectedVariant,selectedColor,selectedSize,quantity,addToCartSignal);
+int get hashCode => Object.hash(runtimeType,product,selectedVariant,selectedColor,selectedSize,quantity);
 
 @override
 String toString() {
-  return 'ProductDetailState.loaded(product: $product, selectedVariant: $selectedVariant, selectedColor: $selectedColor, selectedSize: $selectedSize, quantity: $quantity, addToCartSignal: $addToCartSignal)';
+  return 'ProductDetailState.loaded(product: $product, selectedVariant: $selectedVariant, selectedColor: $selectedColor, selectedSize: $selectedSize, quantity: $quantity)';
 }
 
 
@@ -253,7 +252,7 @@ abstract mixin class $ProductDetailLoadedCopyWith<$Res> implements $ProductDetai
   factory $ProductDetailLoadedCopyWith(ProductDetailLoaded value, $Res Function(ProductDetailLoaded) _then) = _$ProductDetailLoadedCopyWithImpl;
 @useResult
 $Res call({
- ProductDetail product, ProductVariant selectedVariant, String? selectedColor, String? selectedSize, int quantity, int addToCartSignal
+ ProductDetail product, ProductVariant selectedVariant, String? selectedColor, String? selectedSize, int quantity
 });
 
 
@@ -270,14 +269,13 @@ class _$ProductDetailLoadedCopyWithImpl<$Res>
 
 /// Create a copy of ProductDetailState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? product = null,Object? selectedVariant = null,Object? selectedColor = freezed,Object? selectedSize = freezed,Object? quantity = null,Object? addToCartSignal = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? product = null,Object? selectedVariant = null,Object? selectedColor = freezed,Object? selectedSize = freezed,Object? quantity = null,}) {
   return _then(ProductDetailLoaded(
 product: null == product ? _self.product : product // ignore: cast_nullable_to_non_nullable
 as ProductDetail,selectedVariant: null == selectedVariant ? _self.selectedVariant : selectedVariant // ignore: cast_nullable_to_non_nullable
 as ProductVariant,selectedColor: freezed == selectedColor ? _self.selectedColor : selectedColor // ignore: cast_nullable_to_non_nullable
 as String?,selectedSize: freezed == selectedSize ? _self.selectedSize : selectedSize // ignore: cast_nullable_to_non_nullable
 as String?,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
-as int,addToCartSignal: null == addToCartSignal ? _self.addToCartSignal : addToCartSignal // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

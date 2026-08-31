@@ -87,40 +87,6 @@ void main() {
   );
 
   blocTest<ProductDetailCubit, ProductDetailState>(
-    'addToCart increments signal when in stock',
-    build: buildCubit,
-    seed: () => const ProductDetailState.loaded(
-      product: headphones,
-      selectedVariant: black,
-      selectedColor: 'Black',
-      quantity: 1,
-    ),
-    act: (c) => c.addToCart(),
-    expect: () => [
-      ProductDetailState.loaded(
-        product: headphones,
-        selectedVariant: black,
-        selectedColor: 'Black',
-        quantity: 1,
-        addToCartSignal: 1,
-      ),
-    ],
-  );
-
-  blocTest<ProductDetailCubit, ProductDetailState>(
-    'addToCart is a no-op when out of stock',
-    build: buildCubit,
-    seed: () => const ProductDetailState.loaded(
-      product: headphones,
-      selectedVariant: navy,
-      selectedColor: 'Navy',
-      quantity: 1,
-    ),
-    act: (c) => c.addToCart(),
-    expect: () => <ProductDetailState>[],
-  );
-
-  blocTest<ProductDetailCubit, ProductDetailState>(
     'incrementQuantity stops at stock',
     build: buildCubit,
     seed: () => const ProductDetailState.loaded(

@@ -8,6 +8,7 @@ abstract final class AppRoutes {
   static const String home = '/home';
   static const String categories = '/categories';
   static const String cart = '/cart';
+  static const String checkout = '/checkout';
   static const String orders = '/orders';
   static const String profile = '/profile';
 
@@ -50,6 +51,7 @@ abstract final class AppRoutes {
       home,
       categories,
       cart,
+      checkout,
       orders,
       profile,
       themeGallery,

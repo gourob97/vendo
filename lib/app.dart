@@ -7,6 +7,8 @@ import 'core/routing/app_router.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/pages/splash_page.dart';
+import 'features/cart/domain/repositories/cart_repository.dart';
+import 'features/cart/presentation/bloc/cart_bloc.dart';
 import 'shared/theme/app_theme.dart';
 
 /// Root widget: owns [ThemeMode], app-scoped blocs, and [MaterialApp.router].
@@ -23,6 +25,7 @@ class VendoApp extends StatefulWidget {
 class _VendoAppState extends State<VendoApp> {
   ThemeMode _themeMode = ThemeMode.light;
   late final AuthBloc _authBloc;
+  late final CartBloc _cartBloc;
   late final GoRouter _router;
 
   @override
@@ -31,6 +34,9 @@ class _VendoAppState extends State<VendoApp> {
     _authBloc = AuthBloc(
       authRepository: injector.resolve<AuthRepository>(),
     )..add(const AuthEvent.started());
+    _cartBloc = CartBloc(
+      cartRepository: injector.resolve<CartRepository>(),
+    )..add(const CartEvent.started());
     _router = createAppRouter(
       onToggleTheme: _toggleThemeMode,
       authBloc: _authBloc,
@@ -39,6 +45,7 @@ class _VendoAppState extends State<VendoApp> {
 
   @override
   void dispose() {
+    _cartBloc.close();
     _authBloc.close();
     super.dispose();
   }
@@ -53,8 +60,11 @@ class _VendoAppState extends State<VendoApp> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _authBloc,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _authBloc),
+        BlocProvider.value(value: _cartBloc),
+      ],
       child: MaterialApp.router(
         title: 'Vendo',
         debugShowCheckedModeBanner: false,

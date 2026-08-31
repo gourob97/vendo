@@ -12,7 +12,8 @@ import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
-import '../../features/cart/presentation/pages/cart_placeholder_page.dart';
+import '../../features/cart/presentation/pages/cart_page.dart';
+import '../../features/checkout/presentation/pages/checkout_placeholder_page.dart';
 import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/orders/presentation/pages/orders_placeholder_page.dart';
@@ -138,7 +139,7 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.cart,
-                builder: (context, state) => const CartPlaceholderPage(),
+                builder: (context, state) => const CartPage(),
               ),
             ],
           ),
@@ -173,6 +174,10 @@ GoRouter createAppRouter({
             child: const ProductDetailPage(),
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.checkout,
+        builder: (context, state) => const CheckoutPlaceholderPage(),
       ),
       GoRoute(
         path: AppRoutes.themeGallery,

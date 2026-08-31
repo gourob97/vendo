@@ -10,7 +10,6 @@ sealed class ProductDetailState with _$ProductDetailState {
     String? selectedColor,
     String? selectedSize,
     @Default(1) int quantity,
-    @Default(0) int addToCartSignal,
   }) = ProductDetailLoaded;
 
   const factory ProductDetailState.error(Failure failure) = ProductDetailError;
