@@ -1,6 +1,7 @@
 import '../../../../core/error/result.dart';
 import '../entities/category.dart';
 import '../entities/product.dart';
+import '../entities/product_detail.dart';
 import '../entities/product_page.dart';
 
 /// Catalog reads. Writes stay server-side / console (Firestore rules deny client writes).
@@ -18,4 +19,7 @@ abstract class ProductRepository {
     String categoryId, {
     String? startAfterId,
   });
+
+  /// One product for detail (4.x). Missing doc is [Failure.notFound].
+  Future<Result<ProductDetail>> getById(String id);
 }

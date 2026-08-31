@@ -15,6 +15,9 @@ abstract final class AppConstants {
   /// Products per category-list page (3.4).
   static const int productPageSize = 20;
 
+  /// Stock at or below this is "low stock" on product detail (4.4).
+  static const int lowStockThreshold = 5;
+
   /// Web OAuth client ID — [GoogleSignIn.initialize] `serverClientId`.
   static const String googleWebClientId =
       '479328073404-n5sp63rt4p7hk5vraib32a2fpth9vuvt.apps.googleusercontent.com';

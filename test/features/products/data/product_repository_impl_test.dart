@@ -8,6 +8,7 @@ import 'package:vendo/features/products/data/models/product_dto.dart';
 import 'package:vendo/features/products/data/repositories/product_repository_impl.dart';
 import 'package:vendo/features/products/domain/entities/category.dart';
 import 'package:vendo/features/products/domain/entities/product.dart';
+import 'package:vendo/features/products/domain/entities/product_detail.dart';
 import 'package:vendo/features/products/domain/entities/product_page.dart';
 
 import '../../../helpers/mocks.dart';
@@ -127,6 +128,57 @@ void main() {
     );
 
     expect(result, const Result<ProductPage>.failure(Failure.server('down')));
+  });
+
+  test('getById maps a DTO to ProductDetail', () async {
+    when(() => dataSource.getById('headphones')).thenAnswer(
+      (_) async => const ProductDto(
+        id: 'headphones',
+        name: 'Premium Headphones',
+        priceCents: 12900,
+        imageUrls: ['https://img/a.jpg'],
+        description: 'Wireless ANC',
+        variants: [
+          ProductVariantDto(id: 'hp-black', color: 'Black', stockQty: 18),
+        ],
+      ),
+    );
+
+    final result = await repo.getById('headphones');
+
+    result.when(
+      success: (detail) {
+        expect(
+          detail,
+          const ProductDetail(
+            id: 'headphones',
+            name: 'Premium Headphones',
+            description: 'Wireless ANC',
+            priceCents: 12900,
+            imageUrls: ['https://img/a.jpg'],
+            variants: [
+              ProductVariant(id: 'hp-black', color: 'Black', stockQty: 18),
+            ],
+          ),
+        );
+      },
+      failure: (_) => fail('expected success'),
+    );
+  });
+
+  test('getById maps NotFoundException to Failure.notFound', () async {
+    when(
+      () => dataSource.getById('missing'),
+    ).thenThrow(const NotFoundException('Product not found'));
+
+    final result = await repo.getById('missing');
+
+    expect(
+      result,
+      const Result<ProductDetail>.failure(
+        Failure.notFound('Product not found'),
+      ),
+    );
   });
 
   test('getCategories maps DTOs to entities', () async {

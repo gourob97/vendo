@@ -3,270 +3,361 @@
     "id": "premium-headphones",
     "name": "Premium Headphones",
     "priceCents": 12900,
+    "compareAtPriceCents": 15900,
+    "description": "Swipe the photos to inspect the finish. Pick Black, White, or Navy — Navy is sold out, and White is down to the last few.",
     "imageUrls": [
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&h=800&fit=crop"
+      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&h=800&fit=crop",
+      "https://images.unsplash.com/photo-1484704849700-f032a568e944?w=800&h=800&fit=crop",
+      "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=800&h=800&fit=crop"
     ],
     "isFeatured": true,
-    "categoryId": "electronics"
+    "featuredSortOrder": 1,
+    "categoryId": "electronics",
+    "stockQty": 0,
+    "variants": [
+      { "id": "hp-black", "color": "Black", "stockQty": 18 },
+      { "id": "hp-white", "color": "White", "stockQty": 4 },
+      { "id": "hp-navy", "color": "Navy", "stockQty": 0 }
+    ]
   },
   {
     "id": "classic-watch",
     "name": "Classic Watch",
     "priceCents": 8500,
+    "description": "Pick a case color and a strap size. Gold / S is sold out. Switching to Gold updates the price.",
     "imageUrls": [
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&h=800&fit=crop"
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&h=800&fit=crop",
+      "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=800&h=800&fit=crop"
     ],
     "isFeatured": true,
-    "categoryId": "fashion"
+    "featuredSortOrder": 2,
+    "categoryId": "fashion",
+    "stockQty": 0,
+    "variants": [
+      { "id": "watch-silver-s", "color": "Silver", "size": "S", "stockQty": 6 },
+      { "id": "watch-silver-m", "color": "Silver", "size": "M", "stockQty": 12 },
+      { "id": "watch-gold-s", "color": "Gold", "size": "S", "stockQty": 0, "priceCents": 9900 },
+      { "id": "watch-gold-m", "color": "Gold", "size": "M", "stockQty": 3, "priceCents": 9900 }
+    ]
   },
   {
     "id": "smart-speaker",
     "name": "Smart Speaker Gen 2",
     "priceCents": 4500,
+    "description": "One version, plenty in stock. No color or size to pick — just set a quantity and add to cart.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1589492477829-5e65395b66cc?w=800&h=800&fit=crop"
     ],
     "isFeatured": true,
-    "categoryId": "electronics"
+    "featuredSortOrder": 4,
+    "categoryId": "electronics",
+    "stockQty": 22
   },
   {
     "id": "wireless-earbuds",
     "name": "Wireless Earbuds",
     "priceCents": 7900,
+    "description": "Compact true-wireless earbuds with IPX4 water resistance, USB-C charging case, and six hours of playback.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=800&h=800&fit=crop"
     ],
-    "isFeatured": true,
-    "categoryId": "electronics"
+    "isFeatured": false,
+    "categoryId": "electronics",
+    "stockQty": 15
   },
   {
     "id": "usb-c-hub",
     "name": "USB-C Hub",
     "priceCents": 3900,
+    "description": "Seven-port USB-C hub with HDMI 4K, SD card reader, and 100W pass-through charging.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1625948515291-69613efd103f?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 40
   },
   {
     "id": "mechanical-keyboard",
     "name": "Mechanical Keyboard",
     "priceCents": 11900,
+    "description": "Hot-swap mechanical keyboard with RGB lighting, gasket mount, and included extra keycaps.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 9
   },
   {
     "id": "4k-webcam",
     "name": "4K Webcam",
     "priceCents": 9900,
+    "description": "Plug-and-play 4K webcam with auto-framing, dual mics, and a privacy shutter.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1587826080692-f439cd0b70da?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 11
   },
   {
     "id": "portable-ssd",
     "name": "Portable SSD 1TB",
     "priceCents": 10900,
+    "description": "Pocket-sized 1TB NVMe SSD with USB-C, up to 1050MB/s reads, and a shock-resistant shell.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 17
   },
   {
     "id": "bluetooth-mouse",
     "name": "Bluetooth Mouse",
     "priceCents": 2900,
+    "description": "Quiet-click Bluetooth mouse with a rechargeable battery and a compact travel-friendly shape.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 28
   },
   {
     "id": "laptop-stand",
     "name": "Aluminum Laptop Stand",
     "priceCents": 4900,
+    "description": "Folding aluminum stand that raises your laptop to eye level and improves airflow.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 14
   },
   {
     "id": "led-desk-lamp",
     "name": "LED Desk Lamp",
     "priceCents": 3500,
+    "description": "Dimmable LED lamp with three color temperatures and a USB charging port on the base.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1507473885805-3e108d4266e2?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 20
   },
   {
     "id": "phone-tripod",
     "name": "Phone Tripod",
     "priceCents": 2400,
+    "description": "Flexible phone tripod with a Bluetooth shutter remote and a universal clamp.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 33
   },
   {
     "id": "hdmi-cable",
     "name": "HDMI Cable 2m",
     "priceCents": 1200,
+    "description": "Braided 2m HDMI 2.1 cable rated for 4K/120Hz and 8K/60Hz.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1555617117-08fbfe2042e3?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 50
   },
   {
     "id": "power-bank",
     "name": "Power Bank 20,000mAh",
     "priceCents": 4500,
+    "description": "20,000mAh power bank with dual USB-A, USB-C PD, and a digital charge display.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 19
   },
   {
     "id": "noise-cancelling-earbuds",
     "name": "Noise Cancelling Earbuds",
     "priceCents": 14900,
+    "compareAtPriceCents": 17900,
+    "description": "In-ear ANC earbuds with transparency mode, wireless charging, and adaptive EQ.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 8
   },
   {
     "id": "charging-dock",
     "name": "3-in-1 Charging Dock",
     "priceCents": 5900,
+    "description": "MagSafe-compatible dock that charges a phone, watch, and earbuds from one cable.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 13
   },
   {
     "id": "tablet-stylus",
     "name": "Tablet Stylus",
     "priceCents": 6900,
+    "description": "Pressure-sensitive stylus with palm rejection, magnetic attach, and a replaceable tip.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 16
   },
   {
     "id": "wifi-router",
     "name": "Wi-Fi 6 Router",
     "priceCents": 15900,
+    "description": "Dual-band Wi-Fi 6 router with gigabit ports, parental controls, and easy mesh expansion.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1606904825846-647eb07f5be2?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 7
   },
   {
     "id": "action-camera",
     "name": "Action Camera",
     "priceCents": 19900,
+    "description": "Waterproof 4K action camera with image stabilization, a 2-inch screen, and a 64GB card included.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 5
   },
   {
     "id": "studio-mic",
     "name": "USB Studio Mic",
     "priceCents": 8900,
+    "description": "Cardioid USB microphone with a gain knob, mute button, and a shock-mount stand.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1590602846989-e99596d2a6ee?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 10
   },
   {
     "id": "ring-light",
     "name": "LED Ring Light",
     "priceCents": 4200,
+    "description": "10-inch ring light with a phone holder, three brightness modes, and a table tripod.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 21
   },
   {
     "id": "game-controller",
     "name": "Wireless Game Controller",
     "priceCents": 5900,
+    "description": "Bluetooth gamepad with Hall-effect sticks, a USB-C charge port, and a phone clip.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1592840496694-26d015c351b5?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 12
   },
   {
     "id": "vr-headset",
     "name": "VR Headset",
     "priceCents": 29900,
+    "description": "Standalone VR headset with inside-out tracking, adjustable IPD, and a 128GB library slot.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "electronics"
+    "categoryId": "electronics",
+    "stockQty": 4
   },
   {
     "id": "canvas-sneakers",
     "name": "Canvas Sneakers",
     "priceCents": 6500,
+    "compareAtPriceCents": 8900,
+    "description": "On sale versus the old $89.00 price. Sizes 7–11; 10 is sold out and 9 is almost gone.",
     "imageUrls": [
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&h=800&fit=crop"
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&h=800&fit=crop",
+      "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=800&h=800&fit=crop",
+      "https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=800&h=800&fit=crop"
     ],
     "isFeatured": true,
-    "categoryId": "fashion"
+    "featuredSortOrder": 3,
+    "categoryId": "fashion",
+    "stockQty": 0,
+    "variants": [
+      { "id": "sneaker-7", "size": "7", "stockQty": 8 },
+      { "id": "sneaker-8", "size": "8", "stockQty": 14 },
+      { "id": "sneaker-9", "size": "9", "stockQty": 2 },
+      { "id": "sneaker-10", "size": "10", "stockQty": 0 },
+      { "id": "sneaker-11", "size": "11", "stockQty": 6 }
+    ]
   },
   {
     "id": "leather-belt",
     "name": "Leather Belt",
     "priceCents": 3200,
+    "description": "Full-grain leather belt with a brushed metal buckle and a removable keeper.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1624222247344-550fb60529c0?w=800&h=800&fit=crop"
     ],
     "isFeatured": false,
-    "categoryId": "fashion"
+    "categoryId": "fashion",
+    "stockQty": 18
   },
   {
     "id": "wool-beanie",
     "name": "Wool Beanie",
     "priceCents": 1800,
+    "description": "One size. Only a few left — you should see a low-stock warning.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?w=800&h=800&fit=crop"
     ],
-    "isFeatured": false,
-    "categoryId": "fashion"
+    "isFeatured": true,
+    "featuredSortOrder": 5,
+    "categoryId": "fashion",
+    "stockQty": 3
   },
   {
     "id": "denim-jacket",
     "name": "Denim Jacket",
     "priceCents": 8900,
+    "description": "Out of stock in every size. Add to Cart stays disabled until this restocks.",
     "imageUrls": [
       "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=800&h=800&fit=crop"
     ],
-    "isFeatured": false,
-    "categoryId": "fashion"
+    "isFeatured": true,
+    "featuredSortOrder": 6,
+    "categoryId": "fashion",
+    "stockQty": 0,
+    "variants": [
+      { "id": "jacket-s", "size": "S", "stockQty": 0 },
+      { "id": "jacket-m", "size": "M", "stockQty": 0 },
+      { "id": "jacket-l", "size": "L", "stockQty": 0 }
+    ]
   }
 ]

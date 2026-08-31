@@ -115,7 +115,7 @@ Map<String, dynamic> _productFields(Map<String, dynamic> product) {
   final imageUrls = (product['imageUrls'] as List<dynamic>)
       .map((url) => {'stringValue': url as String})
       .toList();
-  return {
+  final fields = <String, dynamic>{
     'name': {'stringValue': product['name']},
     'priceCents': {'integerValue': '${product['priceCents']}'},
     'isFeatured': {'booleanValue': product['isFeatured'] == true},
@@ -123,7 +123,53 @@ Map<String, dynamic> _productFields(Map<String, dynamic> product) {
     'imageUrls': {
       'arrayValue': {'values': imageUrls},
     },
+    'description': {'stringValue': product['description'] as String? ?? ''},
+    'stockQty': {'integerValue': '${product['stockQty'] ?? 0}'},
   };
+  final featuredSort = product['featuredSortOrder'];
+  if (featuredSort is int) {
+    fields['featuredSortOrder'] = {'integerValue': '$featuredSort'};
+  }
+  final compareAt = product['compareAtPriceCents'];
+  if (compareAt is int && compareAt > 0) {
+    fields['compareAtPriceCents'] = {'integerValue': '$compareAt'};
+  }
+  final variants = product['variants'];
+  if (variants is List && variants.isNotEmpty) {
+    fields['variants'] = {
+      'arrayValue': {
+        'values': [
+          for (final raw in variants)
+            {
+              'mapValue': {
+                'fields': _variantFields(raw as Map<String, dynamic>),
+              },
+            },
+        ],
+      },
+    };
+  }
+  return fields;
+}
+
+Map<String, dynamic> _variantFields(Map<String, dynamic> variant) {
+  final fields = <String, dynamic>{
+    'id': {'stringValue': variant['id'] as String},
+    'stockQty': {'integerValue': '${variant['stockQty'] ?? 0}'},
+  };
+  final color = variant['color'];
+  if (color is String && color.isNotEmpty) {
+    fields['color'] = {'stringValue': color};
+  }
+  final size = variant['size'];
+  if (size is String && size.isNotEmpty) {
+    fields['size'] = {'stringValue': size};
+  }
+  final priceCents = variant['priceCents'];
+  if (priceCents is int && priceCents > 0) {
+    fields['priceCents'] = {'integerValue': '$priceCents'};
+  }
+  return fields;
 }
 
 Map<String, dynamic> _categoryFields(Map<String, dynamic> category) {

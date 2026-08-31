@@ -19,8 +19,9 @@ import '../../features/orders/presentation/pages/orders_placeholder_page.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
 import '../../features/products/presentation/bloc/product_list_bloc.dart';
 import '../../features/products/presentation/cubit/categories_cubit.dart';
+import '../../features/products/presentation/cubit/product_detail_cubit.dart';
 import '../../features/products/presentation/pages/categories_page.dart';
-import '../../features/products/presentation/pages/product_detail_placeholder_page.dart';
+import '../../features/products/presentation/pages/product_detail_page.dart';
 import '../../features/products/presentation/pages/product_list_page.dart';
 import '../../features/profile/presentation/pages/profile_placeholder_page.dart';
 import '../../features/shell/presentation/pages/main_shell_page.dart';
@@ -164,13 +165,12 @@ GoRouter createAppRouter({
         path: '${AppRoutes.productsPrefix}/:id',
         builder: (context, state) {
           final productId = state.pathParameters['id'] ?? '';
-          final extra = state.extra;
-          final productName = extra is String && extra.isNotEmpty
-              ? extra
-              : productId;
-          return ProductDetailPlaceholderPage(
-            productId: productId,
-            productName: productName,
+          return BlocProvider(
+            create: (_) => ProductDetailCubit(
+              productRepository: injector.resolve<ProductRepository>(),
+              productId: productId,
+            )..load(),
+            child: const ProductDetailPage(),
           );
         },
       ),

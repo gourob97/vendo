@@ -25,7 +25,8 @@ class FirestoreProductDataSource {
           .get();
       return snap.docs
           .map((doc) => ProductDto.fromJson(doc.id, doc.data()))
-          .toList();
+          .toList()
+        ..sort((a, b) => a.featuredSortOrder.compareTo(b.featuredSortOrder));
     } on FirebaseException catch (e) {
       throw _mapFirebaseException(e);
     } catch (e) {
@@ -65,6 +66,31 @@ class FirestoreProductDataSource {
         ],
         nextCursor: hasMore ? pageDocs.last.id : null,
       );
+    } on FirebaseException catch (e) {
+      throw _mapFirebaseException(e);
+    } catch (e) {
+      throw UnknownException(e.toString());
+    }
+  }
+
+  Future<ProductDto> getById(String id) async {
+    final db = firestore;
+    if (db == null) {
+      throw const ServerException('Firebase not configured');
+    }
+
+    try {
+      final doc = await db
+          .collection(AppConstants.productsCollection)
+          .doc(id)
+          .get();
+      final data = doc.data();
+      if (!doc.exists || data == null) {
+        throw const NotFoundException('Product not found');
+      }
+      return ProductDto.fromJson(doc.id, data);
+    } on NotFoundException {
+      rethrow;
     } on FirebaseException catch (e) {
       throw _mapFirebaseException(e);
     } catch (e) {

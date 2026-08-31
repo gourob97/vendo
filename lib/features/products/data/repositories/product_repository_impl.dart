@@ -3,6 +3,7 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/error/result.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/entities/product_detail.dart';
 import '../../domain/entities/product_page.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../datasources/firestore_product_datasource.dart';
@@ -48,6 +49,26 @@ class ProductRepositoryImpl implements ProductRepository {
           nextCursor: page.nextCursor,
         ),
       );
+    } on NetworkException catch (e) {
+      return Result.failure(Failure.network(e.message));
+    } on PermissionException catch (e) {
+      return Result.failure(Failure.permission(e.message));
+    } on ServerException catch (e) {
+      return Result.failure(Failure.server(e.message));
+    } on AppException catch (e) {
+      return Result.failure(Failure.unknown(e.message));
+    } catch (e) {
+      return Result.failure(Failure.unknown(e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<ProductDetail>> getById(String id) async {
+    try {
+      final dto = await _dataSource.getById(id);
+      return Result.success(ProductMapper.toDetail(dto));
+    } on NotFoundException catch (e) {
+      return Result.failure(Failure.notFound(e.message));
     } on NetworkException catch (e) {
       return Result.failure(Failure.network(e.message));
     } on PermissionException catch (e) {
