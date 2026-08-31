@@ -6,11 +6,16 @@ import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/product_card.dart';
 import '../../../products/domain/entities/product.dart';
 
-/// Home "Featured Products" row (2.1). Tap is a no-op until product detail.
+/// Home "Featured Products" row (2.1).
 class FeaturedProductsSection extends StatelessWidget {
-  const FeaturedProductsSection({super.key, required this.products});
+  const FeaturedProductsSection({
+    super.key,
+    required this.products,
+    this.onProductTap,
+  });
 
   final List<Product> products;
+  final ValueChanged<Product>? onProductTap;
 
   @override
   Widget build(BuildContext context) {
@@ -54,10 +59,12 @@ class FeaturedProductsSection extends StatelessWidget {
                   const SizedBox(width: AppSpacing.stackMd),
               itemBuilder: (context, index) {
                 final product = products[index];
+                final onTap = onProductTap;
                 return ProductCard(
                   name: product.name,
                   priceCents: product.priceCents,
                   imageUrl: product.imageUrl,
+                  onTap: onTap == null ? null : () => onTap(product),
                 );
               },
             ),

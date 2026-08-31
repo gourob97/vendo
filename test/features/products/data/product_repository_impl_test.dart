@@ -8,6 +8,7 @@ import 'package:vendo/features/products/data/models/product_dto.dart';
 import 'package:vendo/features/products/data/repositories/product_repository_impl.dart';
 import 'package:vendo/features/products/domain/entities/category.dart';
 import 'package:vendo/features/products/domain/entities/product.dart';
+import 'package:vendo/features/products/domain/entities/product_page.dart';
 
 import '../../../helpers/mocks.dart';
 
@@ -75,6 +76,57 @@ void main() {
       result,
       const Result<List<Product>>.failure(Failure.permission('denied')),
     );
+  });
+
+  test('getByCategory maps a page of DTOs to entities', () async {
+    when(() => dataSource.getByCategory('electronics')).thenAnswer(
+      (_) async => const ProductDtoPage(
+        items: [
+          ProductDto(
+            id: 'headphones',
+            name: 'Premium Headphones',
+            priceCents: 12900,
+            imageUrls: ['https://img/a.jpg'],
+          ),
+        ],
+        nextCursor: 'headphones',
+      ),
+    );
+
+    final result = await repo.getByCategory('electronics');
+
+    result.when(
+      success: (page) {
+        expect(
+          page,
+          const ProductPage(
+            items: [
+              Product(
+                id: 'headphones',
+                name: 'Premium Headphones',
+                priceCents: 12900,
+                imageUrl: 'https://img/a.jpg',
+              ),
+            ],
+            nextCursor: 'headphones',
+          ),
+        );
+      },
+      failure: (_) => fail('expected success'),
+    );
+  });
+
+  test('getByCategory maps ServerException to Failure.server', () async {
+    when(
+      () => dataSource.getByCategory('electronics', startAfterId: 'cursor'),
+    ).thenThrow(const ServerException('down'));
+
+    final result = await repo.getByCategory(
+      'electronics',
+      startAfterId: 'cursor',
+    );
+
+    expect(result, const Result<ProductPage>.failure(Failure.server('down')));
   });
 
   test('getCategories maps DTOs to entities', () async {

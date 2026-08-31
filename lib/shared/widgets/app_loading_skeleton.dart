@@ -6,10 +6,7 @@ import '../theme/app_spacing.dart';
 
 /// Shimmer placeholders matching a product-card grid (UI_SPECS §16.1).
 class AppProductGridSkeleton extends StatelessWidget {
-  const AppProductGridSkeleton({
-    super.key,
-    this.itemCount = 4,
-  });
+  const AppProductGridSkeleton({super.key, this.itemCount = 4});
 
   final int itemCount;
 
@@ -34,11 +31,7 @@ class AppProductGridSkeleton extends StatelessWidget {
 
 /// Compact single-line / block skeleton for lists and forms.
 class AppBlockSkeleton extends StatelessWidget {
-  const AppBlockSkeleton({
-    super.key,
-    this.height = 16,
-    this.width,
-  });
+  const AppBlockSkeleton({super.key, this.height = 16, this.width});
 
   final double height;
   final double? width;
@@ -54,10 +47,7 @@ class AppBlockSkeleton extends StatelessWidget {
       child: Container(
         height: height,
         width: width ?? double.infinity,
-        decoration: BoxDecoration(
-          color: base,
-          borderRadius: AppRadii.borderSm,
-        ),
+        decoration: BoxDecoration(color: base, borderRadius: AppRadii.borderSm),
       ),
     );
   }
@@ -65,12 +55,12 @@ class AppBlockSkeleton extends StatelessWidget {
 
 class SpecGridDelegate extends SliverGridDelegateWithFixedCrossAxisCount {
   const SpecGridDelegate()
-      : super(
-          crossAxisCount: 2,
-          mainAxisSpacing: AppSpacing.gutterMobile,
-          crossAxisSpacing: AppSpacing.gutterMobile,
-          childAspectRatio: 0.72,
-        );
+    : super(
+        crossAxisCount: 2,
+        mainAxisSpacing: AppSpacing.gutterMobile,
+        crossAxisSpacing: AppSpacing.gutterMobile,
+        mainAxisExtent: 268,
+      );
 }
 
 class _SkeletonCard extends StatelessWidget {

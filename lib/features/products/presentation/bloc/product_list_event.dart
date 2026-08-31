@@ -1,0 +1,11 @@
+part of 'product_list_bloc.dart';
+
+@freezed
+sealed class ProductListEvent with _$ProductListEvent {
+  const factory ProductListEvent.started() = ProductListStarted;
+
+  const factory ProductListEvent.loadMoreRequested() =
+      ProductListLoadMoreRequested;
+
+  const factory ProductListEvent.retried() = ProductListRetried;
+}

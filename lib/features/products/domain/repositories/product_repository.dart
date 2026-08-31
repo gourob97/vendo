@@ -1,6 +1,7 @@
 import '../../../../core/error/result.dart';
 import '../entities/category.dart';
 import '../entities/product.dart';
+import '../entities/product_page.dart';
 
 /// Catalog reads. Writes stay server-side / console (Firestore rules deny client writes).
 abstract class ProductRepository {
@@ -10,4 +11,11 @@ abstract class ProductRepository {
   /// Active categories for Home shortcuts (2.2) and the Categories tab (3.1).
   /// Empty list is success, not an error. Order is [sortOrder] from Firestore.
   Future<Result<List<Category>>> getCategories();
+
+  /// Products in [categoryId], ordered by document id, 20 per page.
+  /// Empty [items] is success. Pass [startAfterId] from the previous [ProductPage.nextCursor].
+  Future<Result<ProductPage>> getByCategory(
+    String categoryId, {
+    String? startAfterId,
+  });
 }

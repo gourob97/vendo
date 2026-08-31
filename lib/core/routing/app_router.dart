@@ -17,9 +17,11 @@ import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/orders/presentation/pages/orders_placeholder_page.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
+import '../../features/products/presentation/bloc/product_list_bloc.dart';
 import '../../features/products/presentation/cubit/categories_cubit.dart';
 import '../../features/products/presentation/pages/categories_page.dart';
-import '../../features/products/presentation/pages/product_list_placeholder_page.dart';
+import '../../features/products/presentation/pages/product_detail_placeholder_page.dart';
+import '../../features/products/presentation/pages/product_list_page.dart';
 import '../../features/profile/presentation/pages/profile_placeholder_page.dart';
 import '../../features/shell/presentation/pages/main_shell_page.dart';
 import '../di/injector.dart';
@@ -117,9 +119,13 @@ GoRouter createAppRouter({
                       final categoryName = extra is String && extra.isNotEmpty
                           ? extra
                           : categoryId;
-                      return ProductListPlaceholderPage(
-                        categoryId: categoryId,
-                        categoryName: categoryName,
+                      return BlocProvider(
+                        create: (_) => ProductListBloc(
+                          productRepository: injector
+                              .resolve<ProductRepository>(),
+                          categoryId: categoryId,
+                        )..add(const ProductListEvent.started()),
+                        child: ProductListPage(categoryName: categoryName),
                       );
                     },
                   ),
@@ -153,6 +159,20 @@ GoRouter createAppRouter({
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '${AppRoutes.productsPrefix}/:id',
+        builder: (context, state) {
+          final productId = state.pathParameters['id'] ?? '';
+          final extra = state.extra;
+          final productName = extra is String && extra.isNotEmpty
+              ? extra
+              : productId;
+          return ProductDetailPlaceholderPage(
+            productId: productId,
+            productName: productName,
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.themeGallery,

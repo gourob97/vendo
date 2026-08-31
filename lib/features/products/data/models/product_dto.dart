@@ -1,3 +1,11 @@
+/// One Firestore page of product DTOs. [nextCursor] stays a document id.
+class ProductDtoPage {
+  const ProductDtoPage({required this.items, this.nextCursor});
+
+  final List<ProductDto> items;
+  final String? nextCursor;
+}
+
 /// Firestore shape for `products/{id}`.
 class ProductDto {
   const ProductDto({

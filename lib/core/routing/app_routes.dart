@@ -15,6 +15,11 @@ abstract final class AppRoutes {
   static String categoryProducts(String categoryId) =>
       '$categories/$categoryId';
 
+  /// Product detail — `/products/:id`.
+  static const String productsPrefix = '/products';
+
+  static String product(String productId) => '$productsPrefix/$productId';
+
   /// Dev-only styleguide (not a product feature).
   static const String themeGallery = '/dev/theme-gallery';
 
@@ -54,7 +59,7 @@ abstract final class AppRoutes {
     if (path.startsWith('$orders/') ||
         path.startsWith('$categories/') ||
         path.startsWith('$profile/') ||
-        path.startsWith('/products/')) {
+        path.startsWith('$productsPrefix/')) {
       return path;
     }
     return null;

@@ -33,6 +33,45 @@ class FirestoreProductDataSource {
     }
   }
 
+  Future<ProductDtoPage> getByCategory(
+    String categoryId, {
+    String? startAfterId,
+  }) async {
+    final db = firestore;
+    if (db == null) {
+      throw const ServerException('Firebase not configured');
+    }
+
+    try {
+      Query<Map<String, dynamic>> query = db
+          .collection(AppConstants.productsCollection)
+          .where('categoryId', isEqualTo: categoryId)
+          .orderBy(FieldPath.documentId)
+          .limit(AppConstants.productPageSize + 1);
+
+      if (startAfterId != null && startAfterId.isNotEmpty) {
+        query = query.startAfter([startAfterId]);
+      }
+
+      final snap = await query.get();
+      final docs = snap.docs;
+      final hasMore = docs.length > AppConstants.productPageSize;
+      final pageDocs = hasMore
+          ? docs.sublist(0, AppConstants.productPageSize)
+          : docs;
+      return ProductDtoPage(
+        items: [
+          for (final doc in pageDocs) ProductDto.fromJson(doc.id, doc.data()),
+        ],
+        nextCursor: hasMore ? pageDocs.last.id : null,
+      );
+    } on FirebaseException catch (e) {
+      throw _mapFirebaseException(e);
+    } catch (e) {
+      throw UnknownException(e.toString());
+    }
+  }
+
   Future<List<CategoryDto>> getCategories() async {
     final db = firestore;
     if (db == null) {

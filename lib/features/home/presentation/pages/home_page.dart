@@ -52,7 +52,13 @@ class HomePage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.stackLg),
-                FeaturedProductsSection(products: featured),
+                FeaturedProductsSection(
+                  products: featured,
+                  onProductTap: (product) => context.push(
+                    AppRoutes.product(product.id),
+                    extra: product.name,
+                  ),
+                ),
               ],
             ),
             error: (failure) => AppErrorView(

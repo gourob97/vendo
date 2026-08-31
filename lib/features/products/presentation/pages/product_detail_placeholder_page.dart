@@ -4,30 +4,30 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../shared/theme/app_spacing.dart';
 
-/// Product grid destination until 3.2 lands.
-class ProductListPlaceholderPage extends StatelessWidget {
-  const ProductListPlaceholderPage({
+/// Product detail destination until 4.x lands.
+class ProductDetailPlaceholderPage extends StatelessWidget {
+  const ProductDetailPlaceholderPage({
     super.key,
-    required this.categoryId,
-    required this.categoryName,
+    required this.productId,
+    required this.productName,
   });
 
-  final String categoryId;
-  final String categoryName;
+  final String productId;
+  final String productName;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: ValueKey(categoryId),
+      key: ValueKey(productId),
       appBar: AppBar(
-        title: Text(categoryName),
+        title: Text(productName),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
             } else {
-              context.go(AppRoutes.categories);
+              context.go(AppRoutes.home);
             }
           },
         ),
@@ -36,7 +36,7 @@ class ProductListPlaceholderPage extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.marginMobile),
           child: Text(
-            'Product grid for $categoryName lands next.',
+            'Product detail for $productName lands next.',
             textAlign: TextAlign.center,
           ),
         ),

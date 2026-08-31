@@ -28,5 +28,245 @@
     ],
     "isFeatured": true,
     "categoryId": "electronics"
+  },
+  {
+    "id": "wireless-earbuds",
+    "name": "Wireless Earbuds",
+    "priceCents": 7900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": true,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "usb-c-hub",
+    "name": "USB-C Hub",
+    "priceCents": 3900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1625948515291-69613efd103f?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "mechanical-keyboard",
+    "name": "Mechanical Keyboard",
+    "priceCents": 11900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "4k-webcam",
+    "name": "4K Webcam",
+    "priceCents": 9900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1587826080692-f439cd0b70da?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "portable-ssd",
+    "name": "Portable SSD 1TB",
+    "priceCents": 10900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "bluetooth-mouse",
+    "name": "Bluetooth Mouse",
+    "priceCents": 2900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "laptop-stand",
+    "name": "Aluminum Laptop Stand",
+    "priceCents": 4900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "led-desk-lamp",
+    "name": "LED Desk Lamp",
+    "priceCents": 3500,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1507473885805-3e108d4266e2?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "phone-tripod",
+    "name": "Phone Tripod",
+    "priceCents": 2400,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "hdmi-cable",
+    "name": "HDMI Cable 2m",
+    "priceCents": 1200,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1555617117-08fbfe2042e3?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "power-bank",
+    "name": "Power Bank 20,000mAh",
+    "priceCents": 4500,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "noise-cancelling-earbuds",
+    "name": "Noise Cancelling Earbuds",
+    "priceCents": 14900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "charging-dock",
+    "name": "3-in-1 Charging Dock",
+    "priceCents": 5900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "tablet-stylus",
+    "name": "Tablet Stylus",
+    "priceCents": 6900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "wifi-router",
+    "name": "Wi-Fi 6 Router",
+    "priceCents": 15900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1606904825846-647eb07f5be2?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "action-camera",
+    "name": "Action Camera",
+    "priceCents": 19900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "studio-mic",
+    "name": "USB Studio Mic",
+    "priceCents": 8900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1590602846989-e99596d2a6ee?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "ring-light",
+    "name": "LED Ring Light",
+    "priceCents": 4200,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "game-controller",
+    "name": "Wireless Game Controller",
+    "priceCents": 5900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1592840496694-26d015c351b5?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "vr-headset",
+    "name": "VR Headset",
+    "priceCents": 29900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "canvas-sneakers",
+    "name": "Canvas Sneakers",
+    "priceCents": 6500,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": true,
+    "categoryId": "fashion"
+  },
+  {
+    "id": "leather-belt",
+    "name": "Leather Belt",
+    "priceCents": 3200,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1624222247344-550fb60529c0?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "fashion"
+  },
+  {
+    "id": "wool-beanie",
+    "name": "Wool Beanie",
+    "priceCents": 1800,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "fashion"
+  },
+  {
+    "id": "denim-jacket",
+    "name": "Denim Jacket",
+    "priceCents": 8900,
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "fashion"
   }
 ]

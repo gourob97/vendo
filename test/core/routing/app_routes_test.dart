@@ -11,6 +11,10 @@ void main() {
         AppRoutes.safeReturnPath('/categories/electronics'),
         '/categories/electronics',
       );
+      expect(
+        AppRoutes.safeReturnPath('/products/headphones'),
+        '/products/headphones',
+      );
     });
 
     test('rejects splash, public auth, and external URLs', () {
@@ -27,6 +31,10 @@ void main() {
       AppRoutes.categoryProducts('electronics'),
       '/categories/electronics',
     );
+  });
+
+  test('product builds the detail path', () {
+    expect(AppRoutes.product('headphones'), '/products/headphones');
   });
 
   group('AppRoutes.loginWithReturn', () {

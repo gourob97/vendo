@@ -13,6 +13,7 @@ class ProductCard extends StatelessWidget {
     required this.priceCents,
     required this.imageUrl,
     this.onTap,
+    this.expand = false,
   });
 
   static const double width = 160;
@@ -23,35 +24,39 @@ class ProductCard extends StatelessWidget {
   final String imageUrl;
   final VoidCallback? onTap;
 
+  /// When true, fills the parent (category grid) instead of a 160px tile.
+  final bool expand;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
+    final image = ClipRRect(
+      borderRadius: AppRadii.borderMd,
+      child: ColoredBox(
+        color: colors.surfaceContainer,
+        child: imageUrl.isEmpty
+            ? Icon(Icons.image_outlined, color: colors.onSurfaceVariant)
+            : Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+                errorBuilder: (context, error, stackTrace) =>
+                    Icon(Icons.image_outlined, color: colors.onSurfaceVariant),
+              ),
+      ),
+    );
+
     final content = SizedBox(
-      width: width,
+      width: expand ? null : width,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AspectRatio(
-            aspectRatio: 1,
-            child: ClipRRect(
-              borderRadius: AppRadii.borderMd,
-              child: ColoredBox(
-                color: colors.surfaceContainer,
-                child: imageUrl.isEmpty
-                    ? Icon(Icons.image_outlined, color: colors.onSurfaceVariant)
-                    : Image.network(
-                        imageUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Icon(
-                          Icons.image_outlined,
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-              ),
-            ),
-          ),
+          expand
+              ? Expanded(child: image)
+              : AspectRatio(aspectRatio: 1, child: image),
           const SizedBox(height: AppSpacing.stackSm),
           Text(
             name,
@@ -73,7 +78,11 @@ class ProductCard extends StatelessWidget {
 
     if (onTap == null) return content;
 
-    return GestureDetector(onTap: onTap, child: content);
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: content,
+    );
   }
 }
 
