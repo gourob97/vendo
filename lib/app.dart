@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/di/injector.dart';
 import 'core/routing/app_router.dart';
+import 'core/routing/app_routes.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/pages/splash_page.dart';
@@ -27,27 +28,44 @@ class _VendoAppState extends State<VendoApp> {
   late final AuthBloc _authBloc;
   late final CartBloc _cartBloc;
   late final GoRouter _router;
+  final GlobalKey<ScaffoldMessengerState> _messengerKey =
+      GlobalKey<ScaffoldMessengerState>();
+  late String _routeLocation;
 
   @override
   void initState() {
     super.initState();
-    _authBloc = AuthBloc(
-      authRepository: injector.resolve<AuthRepository>(),
-    )..add(const AuthEvent.started());
-    _cartBloc = CartBloc(
-      cartRepository: injector.resolve<CartRepository>(),
-    )..add(const CartEvent.started());
+    _authBloc = AuthBloc(authRepository: injector.resolve<AuthRepository>())
+      ..add(const AuthEvent.started());
+    _cartBloc = CartBloc(cartRepository: injector.resolve<CartRepository>())
+      ..add(const CartEvent.started());
     _router = createAppRouter(
       onToggleTheme: _toggleThemeMode,
       authBloc: _authBloc,
     );
+    // Router state is empty until the first frame; match createAppRouter.
+    _routeLocation = AppRoutes.splash;
+    _router.routerDelegate.addListener(_clearSnackBarOnRouteChange);
   }
 
   @override
   void dispose() {
+    _router.routerDelegate.removeListener(_clearSnackBarOnRouteChange);
     _cartBloc.close();
     _authBloc.close();
     super.dispose();
+  }
+
+  /// SnackBars live on the root messenger, so they otherwise follow the user
+  /// onto the next screen (e.g. cart Undo on product detail).
+  void _clearSnackBarOnRouteChange() {
+    if (_router.routerDelegate.currentConfiguration.isEmpty) return;
+    final location = _router.state.matchedLocation;
+    if (location == _routeLocation) return;
+    _routeLocation = location;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _messengerKey.currentState?.removeCurrentSnackBar();
+    });
   }
 
   void _toggleThemeMode() {
@@ -71,6 +89,7 @@ class _VendoAppState extends State<VendoApp> {
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: _themeMode,
+        scaffoldMessengerKey: _messengerKey,
         routerConfig: _router,
         builder: (context, child) {
           return BlocBuilder<AuthBloc, AuthState>(
