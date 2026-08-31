@@ -3,7 +3,7 @@
 > **Purpose:** Build sequence for MVP + Should-Have features.  
 > **Companion docs:** [FEATURE_BREAKDOWN.md](./FEATURE_BREAKDOWN.md) (user stories & AC) · [UI_SPECS.md](./UI_SPECS.md) (layouts & AI prompts) · [ARCHITECTURE.md](./ARCHITECTURE.md) (code structure)  
 > **Stack:** Flutter · Bloc · Kiwi · Dio · GoRouter · Firebase  
-> **Progress:** Phase 0 and Phase 1 complete in code. Next: [Phase 2 — Catalog](#phase-2--catalog-vertical-slice).
+> **Progress:** Phases 0–2 complete in code. Next: [Phase 3 — Cart](#phase-3--cart).
 
 ---
 
@@ -116,7 +116,7 @@ App launches → bottom nav visible → no crashes → Firebase connected.
 ### Exit criteria
 Full auth loop works on device; Firestore `users/{uid}` created on first sign-up; session persists after kill + relaunch.
 
-**Status:** Complete in code (1.1–1.6). Firestore rules deployed. Device loop still recommended before catalog.
+**Status:** Complete in code (1.1–1.6). Firestore rules deployed. Device loop still recommended.
 
 ---
 
@@ -161,6 +161,8 @@ Full auth loop works on device; Firestore `users/{uid}` created on first sign-up
 
 ### Exit criteria
 User can: Home → category → product grid → product detail. Add-to-cart button fires event (cart screen can still be stub). Pagination loads next page.
+
+**Status:** Complete in code (2.1, 2.2, 3.1–3.5, 4.1–4.6 UI-only add-to-cart, Home & Categories tabs). Cart / Orders / Profile tabs remain placeholders. Device loop still recommended.
 
 ---
 
@@ -636,7 +638,7 @@ Phase 0 (Scaffold)
 
 | Field | Value |
 |---|---|
-| Version | 1.1 |
-| Last updated | 2026-08-28 |
+| Version | 1.2 |
+| Last updated | 2026-08-31 |
 | Related | `FEATURE_BREAKDOWN.md`, `UI_SPECS.md`, `ARCHITECTURE.md` |
 | Feature items | 83 (see Phase ↔ Feature Matrix) |
