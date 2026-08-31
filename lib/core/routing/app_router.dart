@@ -14,6 +14,7 @@ import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/checkout/domain/repositories/address_repository.dart';
+import '../../features/checkout/domain/repositories/checkout_config_repository.dart';
 import '../../features/checkout/presentation/bloc/checkout_bloc.dart';
 import '../../features/checkout/presentation/cubit/address_form_cubit.dart';
 import '../../features/checkout/presentation/pages/address_form_page.dart';
@@ -184,6 +185,8 @@ GoRouter createAppRouter({
         builder: (context, state) => BlocProvider(
           create: (_) => CheckoutBloc(
             addressRepository: injector.resolve<AddressRepository>(),
+            checkoutConfigRepository: injector
+                .resolve<CheckoutConfigRepository>(),
           )..add(const CheckoutEvent.started()),
           child: const CheckoutPage(),
         ),

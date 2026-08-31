@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:vendo/core/error/failures.dart';
 import 'package:vendo/core/error/result.dart';
 import 'package:vendo/features/checkout/domain/entities/address.dart';
+import 'package:vendo/features/checkout/domain/entities/checkout_config.dart';
 import 'package:vendo/features/checkout/presentation/bloc/checkout_bloc.dart';
 
 import '../../../../helpers/mocks.dart';
@@ -32,55 +33,82 @@ void main() {
     state: 'Dhaka',
     postalCode: '1212',
   );
+  const config = CheckoutConfig(shippingCents: 500, taxBps: 500);
 
   late MockAddressRepository repo;
+  late MockCheckoutConfigRepository configRepo;
   late StreamController<Result<List<Address>>> addressStream;
+  late StreamController<Result<CheckoutConfig>> configStream;
 
   setUp(() {
     repo = MockAddressRepository();
+    configRepo = MockCheckoutConfigRepository();
     addressStream = StreamController<Result<List<Address>>>.broadcast();
+    configStream = StreamController<Result<CheckoutConfig>>.broadcast();
     when(() => repo.watchAddresses()).thenAnswer((_) => addressStream.stream);
+    when(() => configRepo.watchConfig()).thenAnswer((_) => configStream.stream);
   });
 
   tearDown(() async {
     await addressStream.close();
+    await configStream.close();
   });
 
-  CheckoutBloc buildBloc() => CheckoutBloc(addressRepository: repo);
+  CheckoutBloc buildBloc() => CheckoutBloc(
+    addressRepository: repo,
+    checkoutConfigRepository: configRepo,
+  );
+
+  void stubLoaded({
+    List<Address> addresses = const [home],
+    CheckoutConfig checkoutConfig = config,
+  }) {
+    when(() => repo.watchAddresses()).thenAnswer(
+      (_) => Stream.value(Result.success(addresses)),
+    );
+    when(() => configRepo.watchConfig()).thenAnswer(
+      (_) => Stream.value(Result.success(checkoutConfig)),
+    );
+  }
 
   test('starts in loading', () {
     expect(buildBloc().state, const CheckoutState.loading());
   });
 
   blocTest<CheckoutBloc, CheckoutState>(
-    'preselects the default address',
+    'preselects the default address once config arrives',
     build: () {
+      when(() => repo.watchAddresses()).thenAnswer(
+        (_) => Stream.value(const Result.success([work, home])),
+      );
       when(
-        () => repo.watchAddresses(),
-      ).thenAnswer((_) => Stream.value(const Result.success([work, home])));
+        () => configRepo.watchConfig(),
+      ).thenAnswer((_) => Stream.value(const Result.success(config)));
       return buildBloc();
     },
     act: (bloc) => bloc.add(const CheckoutEvent.started()),
     wait: const Duration(milliseconds: 20),
     expect: () => [
       const CheckoutState.loading(),
-      const CheckoutState.loaded(addresses: [work, home], selectedId: 'a1'),
+      const CheckoutState.loaded(
+        addresses: [work, home],
+        config: config,
+        selectedId: 'a1',
+      ),
     ],
   );
 
   blocTest<CheckoutBloc, CheckoutState>(
     'empty list is loaded with no selection',
     build: () {
-      when(
-        () => repo.watchAddresses(),
-      ).thenAnswer((_) => Stream.value(const Result.success([])));
+      stubLoaded(addresses: const []);
       return buildBloc();
     },
     act: (bloc) => bloc.add(const CheckoutEvent.started()),
     wait: const Duration(milliseconds: 20),
     expect: () => [
       const CheckoutState.loading(),
-      const CheckoutState.loaded(addresses: []),
+      const CheckoutState.loaded(addresses: [], config: config),
     ],
   );
 
@@ -90,6 +118,9 @@ void main() {
       when(() => repo.watchAddresses()).thenAnswer(
         (_) => Stream.value(const Result.failure(Failure.permission('denied'))),
       );
+      when(
+        () => configRepo.watchConfig(),
+      ).thenAnswer((_) => Stream.value(const Result.success(config)));
       return buildBloc();
     },
     act: (bloc) => bloc.add(const CheckoutEvent.started()),
@@ -100,10 +131,37 @@ void main() {
     ],
   );
 
+  blocTest<CheckoutBloc, CheckoutState>(
+    'missing config emits error',
+    build: () {
+      when(() => repo.watchAddresses()).thenAnswer(
+        (_) => Stream.value(const Result.success([home])),
+      );
+      when(() => configRepo.watchConfig()).thenAnswer(
+        (_) => Stream.value(
+          const Result.failure(Failure.notFound('Checkout config not found')),
+        ),
+      );
+      return buildBloc();
+    },
+    act: (bloc) => bloc.add(const CheckoutEvent.started()),
+    wait: const Duration(milliseconds: 20),
+    expect: () => [
+      const CheckoutState.loading(),
+      const CheckoutState.error(
+        Failure.notFound('Checkout config not found'),
+      ),
+    ],
+  );
+
   test('continue without a selection sets actionFailure', () async {
     when(() => repo.watchAddresses()).thenAnswer((_) async* {
       yield const Result.success(<Address>[]);
       yield* addressStream.stream;
+    });
+    when(() => configRepo.watchConfig()).thenAnswer((_) async* {
+      yield const Result.success(config);
+      yield* configStream.stream;
     });
 
     final bloc = buildBloc()..add(const CheckoutEvent.started());
@@ -115,6 +173,7 @@ void main() {
       bloc.state,
       const CheckoutState.loaded(
         addresses: [],
+        config: config,
         actionFailure: Failure.unknown('Select an address'),
       ),
     );
@@ -126,6 +185,10 @@ void main() {
       yield const Result.success([home]);
       yield* addressStream.stream;
     });
+    when(() => configRepo.watchConfig()).thenAnswer((_) async* {
+      yield const Result.success(config);
+      yield* configStream.stream;
+    });
 
     final bloc = buildBloc()..add(const CheckoutEvent.started());
     await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -136,8 +199,38 @@ void main() {
       bloc.state,
       const CheckoutState.loaded(
         addresses: [home],
+        config: config,
         selectedId: 'a1',
         step: CheckoutStep.review,
+      ),
+    );
+    await bloc.close();
+  });
+
+  test('continue from review moves to payment', () async {
+    when(() => repo.watchAddresses()).thenAnswer((_) async* {
+      yield const Result.success([home]);
+      yield* addressStream.stream;
+    });
+    when(() => configRepo.watchConfig()).thenAnswer((_) async* {
+      yield const Result.success(config);
+      yield* configStream.stream;
+    });
+
+    final bloc = buildBloc()..add(const CheckoutEvent.started());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    bloc.add(const CheckoutEvent.continueRequested());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    bloc.add(const CheckoutEvent.continueRequested());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(
+      bloc.state,
+      const CheckoutState.loaded(
+        addresses: [home],
+        config: config,
+        selectedId: 'a1',
+        step: CheckoutStep.payment,
       ),
     );
     await bloc.close();

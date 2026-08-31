@@ -1,4 +1,4 @@
-// Seeds `products/{id}` and `categories/{id}` in Firestore
+// Seeds `products/{id}`, `categories/{id}`, and `config/checkout`
 // (client writes are denied by rules).
 //
 // dart run tool/seed_products.dart
@@ -37,7 +37,14 @@ Future<void> main() async {
       seedPath: 'tool/seed/categories.json',
       toFields: _categoryFields,
     );
-    if (!productsOk || !categoriesOk) exit(1);
+    final configOk = await _seedCollection(
+      client: client,
+      token: token,
+      collection: 'config',
+      seedPath: 'tool/seed/checkout_config.json',
+      toFields: _checkoutConfigFields,
+    );
+    if (!productsOk || !categoriesOk || !configOk) exit(1);
   } finally {
     client.close(force: true);
   }
@@ -178,5 +185,15 @@ Map<String, dynamic> _categoryFields(Map<String, dynamic> category) {
     'imageUrl': {'stringValue': category['imageUrl']},
     'productCount': {'integerValue': '${category['productCount']}'},
     'sortOrder': {'integerValue': '${category['sortOrder']}'},
+  };
+}
+
+Map<String, dynamic> _checkoutConfigFields(Map<String, dynamic> config) {
+  return {
+    'shippingCents': {'integerValue': '${config['shippingCents']}'},
+    'taxBps': {'integerValue': '${config['taxBps']}'},
+    'taxAppliesToShipping': {
+      'booleanValue': config['taxAppliesToShipping'] == true,
+    },
   };
 }

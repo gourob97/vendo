@@ -12,8 +12,11 @@ import '../../features/cart/data/datasources/firestore_cart_datasource.dart';
 import '../../features/cart/data/repositories/cart_repository_impl.dart';
 import '../../features/cart/domain/repositories/cart_repository.dart';
 import '../../features/checkout/data/datasources/firestore_address_datasource.dart';
+import '../../features/checkout/data/datasources/firestore_checkout_config_datasource.dart';
 import '../../features/checkout/data/repositories/address_repository_impl.dart';
+import '../../features/checkout/data/repositories/checkout_config_repository_impl.dart';
 import '../../features/checkout/domain/repositories/address_repository.dart';
+import '../../features/checkout/domain/repositories/checkout_config_repository.dart';
 import '../../features/products/data/datasources/firestore_product_datasource.dart';
 import '../../features/products/data/repositories/product_repository_impl.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
@@ -92,5 +95,18 @@ void configureDependencies() {
   );
   injector.registerSingleton<AddressRepository>(
     (c) => AddressRepositoryImpl(c.resolve<FirestoreAddressDataSource>()),
+  );
+
+  injector.registerSingleton<FirestoreCheckoutConfigDataSource>(
+    (c) => FirestoreCheckoutConfigDataSource(
+      firestore: FirebaseBootstrap.isReady
+          ? c.resolve<FirebaseFirestore>()
+          : null,
+    ),
+  );
+  injector.registerSingleton<CheckoutConfigRepository>(
+    (c) => CheckoutConfigRepositoryImpl(
+      c.resolve<FirestoreCheckoutConfigDataSource>(),
+    ),
   );
 }

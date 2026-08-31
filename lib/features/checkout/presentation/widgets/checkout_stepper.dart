@@ -5,13 +5,22 @@ import '../bloc/checkout_bloc.dart';
 
 /// Address → Review → Payment indicator (UI_SPECS 7.1).
 class CheckoutStepper extends StatelessWidget {
-  const CheckoutStepper({super.key, required this.current, this.onAddressTap});
+  const CheckoutStepper({
+    super.key,
+    required this.current,
+    this.onAddressTap,
+    this.onReviewTap,
+  });
 
   final CheckoutStep current;
   final VoidCallback? onAddressTap;
+  final VoidCallback? onReviewTap;
 
   @override
   Widget build(BuildContext context) {
+    final pastAddress = current != CheckoutStep.address;
+    final onPayment = current == CheckoutStep.payment;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.marginMobile,
@@ -26,21 +35,22 @@ class CheckoutStepper extends StatelessWidget {
             label: 'Address',
             isActive: true,
             isCurrent: current == CheckoutStep.address,
-            onTap: current == CheckoutStep.review ? onAddressTap : null,
+            onTap: pastAddress ? onAddressTap : null,
           ),
-          const _Connector(isComplete: true),
+          _Connector(isComplete: pastAddress),
           _Step(
             index: 2,
             label: 'Review',
-            isActive: current != CheckoutStep.address,
+            isActive: pastAddress,
             isCurrent: current == CheckoutStep.review,
+            onTap: onPayment ? onReviewTap : null,
           ),
-          const _Connector(isComplete: false),
-          const _Step(
+          _Connector(isComplete: onPayment),
+          _Step(
             index: 3,
             label: 'Payment',
-            isActive: false,
-            isCurrent: false,
+            isActive: onPayment,
+            isCurrent: onPayment,
           ),
         ],
       ),

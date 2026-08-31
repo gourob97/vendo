@@ -234,7 +234,7 @@ Add from detail → cart reflects item; qty update/remove syncs to `carts/{uid}`
 ### Exit criteria
 Cart → select/add address → review → mock pay → order doc in Firestore → cart cleared → confirmation screen with order number. Offline blocks payment.
 
-**Status:** In progress — 7.1–7.2 address step in code (Bangladesh default). Review, payment, and order creation next.
+**Status:** In progress — 7.1–7.3 in code (address + review; tax/shipping from `config/checkout`). Payment and order creation next.
 
 ---
 

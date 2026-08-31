@@ -7,19 +7,23 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/error/result.dart';
 import '../../domain/entities/address.dart';
+import '../../domain/entities/checkout_config.dart';
 import '../../domain/repositories/address_repository.dart';
+import '../../domain/repositories/checkout_config_repository.dart';
 
 part 'checkout_bloc.freezed.dart';
 part 'checkout_event.dart';
 part 'checkout_state.dart';
 
-/// Checkout stepper. Review/payment are stubs until later Phase 4 slices.
+/// Checkout stepper. Payment UI is a stub until 7.4.
 enum CheckoutStep { address, review, payment }
 
-/// Route-scoped checkout (7.1). Address CRUD is [AddressFormCubit].
+/// Route-scoped checkout (7.1–7.3). Address CRUD is [AddressFormCubit].
 class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
-  CheckoutBloc({required this.addressRepository})
-    : super(const CheckoutState.loading()) {
+  CheckoutBloc({
+    required this.addressRepository,
+    required this.checkoutConfigRepository,
+  }) : super(const CheckoutState.loading()) {
     on<CheckoutStarted>(_onStarted, transformer: restartable());
     on<CheckoutAddressSelected>(_onAddressSelected);
     on<CheckoutContinueRequested>(_onContinueRequested);
@@ -28,13 +32,18 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   }
 
   final AddressRepository addressRepository;
+  final CheckoutConfigRepository checkoutConfigRepository;
 
   final StreamController<_CheckoutFeedback> _feedback =
       StreamController<_CheckoutFeedback>.broadcast();
 
   List<Address> _addresses = const [];
+  CheckoutConfig? _config;
   String? _selectedId;
   CheckoutStep _step = CheckoutStep.address;
+  var _addressesReady = false;
+  var _configReady = false;
+  Failure? _fatal;
 
   @override
   Future<void> close() async {
@@ -47,7 +56,13 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     Emitter<CheckoutState> emit,
   ) async {
     emit(const CheckoutState.loading());
+    _addresses = const [];
+    _config = null;
+    _selectedId = null;
     _step = CheckoutStep.address;
+    _addressesReady = false;
+    _configReady = false;
+    _fatal = null;
     await emit.forEach<Object>(
       _checkoutEvents(),
       onData: _onCheckoutEvent,
@@ -61,9 +76,26 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
         success: (addresses) {
           _addresses = addresses;
           _selectedId = _pickSelected(addresses, _selectedId);
-          return _loaded();
+          _addressesReady = true;
+          return _afterData();
         },
-        failure: CheckoutState.error,
+        failure: (failure) {
+          _fatal = failure;
+          return CheckoutState.error(failure);
+        },
+      );
+    }
+    if (event is _ResultConfig) {
+      return event.result.when(
+        success: (config) {
+          _config = config;
+          _configReady = true;
+          return _afterData();
+        },
+        failure: (failure) {
+          _fatal = failure;
+          return CheckoutState.error(failure);
+        },
       );
     }
     if (event is _CheckoutSelected) {
@@ -71,18 +103,20 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       return _loaded();
     }
     if (event is _CheckoutContinue) {
-      if (_selectedId == null ||
-          !_addresses.any((address) => address.id == _selectedId)) {
+      if (!_hasValidSelection) {
         return _loaded(
           actionFailure: const Failure.unknown('Select an address'),
         );
       }
-      _step = CheckoutStep.review;
+      if (_step == CheckoutStep.address) {
+        _step = CheckoutStep.review;
+      } else if (_step == CheckoutStep.review) {
+        _step = CheckoutStep.payment;
+      }
       return _loaded();
     }
     if (event is _CheckoutStepChange) {
-      if (event.step == CheckoutStep.payment) return state;
-      if (event.step == CheckoutStep.review && _selectedId == null) {
+      if (event.step != CheckoutStep.address && !_hasValidSelection) {
         return _loaded(
           actionFailure: const Failure.unknown('Select an address'),
         );
@@ -96,24 +130,44 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     return state;
   }
 
+  bool get _hasValidSelection =>
+      _selectedId != null &&
+      _addresses.any((address) => address.id == _selectedId);
+
+  CheckoutState _afterData() {
+    final fatal = _fatal;
+    if (fatal != null) return CheckoutState.error(fatal);
+    if (!_addressesReady || !_configReady) {
+      return const CheckoutState.loading();
+    }
+    return _loaded();
+  }
+
   Stream<Object> _checkoutEvents() {
     return Stream<Object>.multi((listener) {
       final addressSub = addressRepository.watchAddresses().listen(
         (result) => listener.add(_ResultAddresses(result)),
         onError: listener.addError,
       );
+      final configSub = checkoutConfigRepository.watchConfig().listen(
+        (result) => listener.add(_ResultConfig(result)),
+        onError: listener.addError,
+      );
       final feedSub = _feedback.stream.listen(listener.add);
       listener
         ..onPause = () {
           addressSub.pause();
+          configSub.pause();
           feedSub.pause();
         }
         ..onResume = () {
           addressSub.resume();
+          configSub.resume();
           feedSub.resume();
         }
         ..onCancel = () {
           unawaited(addressSub.cancel());
+          unawaited(configSub.cancel());
           unawaited(feedSub.cancel());
         };
     });
@@ -153,8 +207,11 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   }
 
   CheckoutState _loaded({Failure? actionFailure}) {
+    final config = _config;
+    if (config == null) return const CheckoutState.loading();
     return CheckoutState.loaded(
       addresses: _addresses,
+      config: config,
       selectedId: _selectedId,
       step: _step,
       actionFailure: actionFailure,
@@ -176,6 +233,12 @@ final class _ResultAddresses {
   const _ResultAddresses(this.result);
 
   final Result<List<Address>> result;
+}
+
+final class _ResultConfig {
+  const _ResultConfig(this.result);
+
+  final Result<CheckoutConfig> result;
 }
 
 sealed class _CheckoutFeedback {

@@ -528,11 +528,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Address> addresses,  String? selectedId,  CheckoutStep step,  Failure? actionFailure)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Address> addresses,  CheckoutConfig config,  String? selectedId,  CheckoutStep step,  Failure? actionFailure)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CheckoutLoading() when loading != null:
 return loading();case CheckoutLoaded() when loaded != null:
-return loaded(_that.addresses,_that.selectedId,_that.step,_that.actionFailure);case CheckoutError() when error != null:
+return loaded(_that.addresses,_that.config,_that.selectedId,_that.step,_that.actionFailure);case CheckoutError() when error != null:
 return error(_that.failure);case _:
   return orElse();
 
@@ -551,11 +551,11 @@ return error(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Address> addresses,  String? selectedId,  CheckoutStep step,  Failure? actionFailure)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Address> addresses,  CheckoutConfig config,  String? selectedId,  CheckoutStep step,  Failure? actionFailure)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
 switch (_that) {
 case CheckoutLoading():
 return loading();case CheckoutLoaded():
-return loaded(_that.addresses,_that.selectedId,_that.step,_that.actionFailure);case CheckoutError():
+return loaded(_that.addresses,_that.config,_that.selectedId,_that.step,_that.actionFailure);case CheckoutError():
 return error(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -570,11 +570,11 @@ return error(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Address> addresses,  String? selectedId,  CheckoutStep step,  Failure? actionFailure)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Address> addresses,  CheckoutConfig config,  String? selectedId,  CheckoutStep step,  Failure? actionFailure)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
 switch (_that) {
 case CheckoutLoading() when loading != null:
 return loading();case CheckoutLoaded() when loaded != null:
-return loaded(_that.addresses,_that.selectedId,_that.step,_that.actionFailure);case CheckoutError() when error != null:
+return loaded(_that.addresses,_that.config,_that.selectedId,_that.step,_that.actionFailure);case CheckoutError() when error != null:
 return error(_that.failure);case _:
   return null;
 
@@ -619,7 +619,7 @@ String toString() {
 
 
 class CheckoutLoaded implements CheckoutState {
-  const CheckoutLoaded({required final  List<Address> addresses, this.selectedId, this.step = CheckoutStep.address, this.actionFailure}): _addresses = addresses;
+  const CheckoutLoaded({required final  List<Address> addresses, required this.config, this.selectedId, this.step = CheckoutStep.address, this.actionFailure}): _addresses = addresses;
   
 
  final  List<Address> _addresses;
@@ -629,6 +629,7 @@ class CheckoutLoaded implements CheckoutState {
   return EqualUnmodifiableListView(_addresses);
 }
 
+ final  CheckoutConfig config;
  final  String? selectedId;
 @JsonKey() final  CheckoutStep step;
  final  Failure? actionFailure;
@@ -643,16 +644,16 @@ $CheckoutLoadedCopyWith<CheckoutLoaded> get copyWith => _$CheckoutLoadedCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutLoaded&&const DeepCollectionEquality().equals(other._addresses, _addresses)&&(identical(other.selectedId, selectedId) || other.selectedId == selectedId)&&(identical(other.step, step) || other.step == step)&&(identical(other.actionFailure, actionFailure) || other.actionFailure == actionFailure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutLoaded&&const DeepCollectionEquality().equals(other._addresses, _addresses)&&(identical(other.config, config) || other.config == config)&&(identical(other.selectedId, selectedId) || other.selectedId == selectedId)&&(identical(other.step, step) || other.step == step)&&(identical(other.actionFailure, actionFailure) || other.actionFailure == actionFailure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_addresses),selectedId,step,actionFailure);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_addresses),config,selectedId,step,actionFailure);
 
 @override
 String toString() {
-  return 'CheckoutState.loaded(addresses: $addresses, selectedId: $selectedId, step: $step, actionFailure: $actionFailure)';
+  return 'CheckoutState.loaded(addresses: $addresses, config: $config, selectedId: $selectedId, step: $step, actionFailure: $actionFailure)';
 }
 
 
@@ -663,11 +664,11 @@ abstract mixin class $CheckoutLoadedCopyWith<$Res> implements $CheckoutStateCopy
   factory $CheckoutLoadedCopyWith(CheckoutLoaded value, $Res Function(CheckoutLoaded) _then) = _$CheckoutLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<Address> addresses, String? selectedId, CheckoutStep step, Failure? actionFailure
+ List<Address> addresses, CheckoutConfig config, String? selectedId, CheckoutStep step, Failure? actionFailure
 });
 
 
-$FailureCopyWith<$Res>? get actionFailure;
+$CheckoutConfigCopyWith<$Res> get config;$FailureCopyWith<$Res>? get actionFailure;
 
 }
 /// @nodoc
@@ -680,10 +681,11 @@ class _$CheckoutLoadedCopyWithImpl<$Res>
 
 /// Create a copy of CheckoutState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? addresses = null,Object? selectedId = freezed,Object? step = null,Object? actionFailure = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? addresses = null,Object? config = null,Object? selectedId = freezed,Object? step = null,Object? actionFailure = freezed,}) {
   return _then(CheckoutLoaded(
 addresses: null == addresses ? _self._addresses : addresses // ignore: cast_nullable_to_non_nullable
-as List<Address>,selectedId: freezed == selectedId ? _self.selectedId : selectedId // ignore: cast_nullable_to_non_nullable
+as List<Address>,config: null == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
+as CheckoutConfig,selectedId: freezed == selectedId ? _self.selectedId : selectedId // ignore: cast_nullable_to_non_nullable
 as String?,step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as CheckoutStep,actionFailure: freezed == actionFailure ? _self.actionFailure : actionFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,
@@ -691,6 +693,15 @@ as Failure?,
 }
 
 /// Create a copy of CheckoutState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CheckoutConfigCopyWith<$Res> get config {
+  
+  return $CheckoutConfigCopyWith<$Res>(_self.config, (value) {
+    return _then(_self.copyWith(config: value));
+  });
+}/// Create a copy of CheckoutState
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')

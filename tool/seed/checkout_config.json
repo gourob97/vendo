@@ -1,0 +1,8 @@
+[
+  {
+    "id": "checkout",
+    "shippingCents": 500,
+    "taxBps": 500,
+    "taxAppliesToShipping": false
+  }
+]

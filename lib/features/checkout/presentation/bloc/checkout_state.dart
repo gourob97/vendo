@@ -6,6 +6,7 @@ sealed class CheckoutState with _$CheckoutState {
 
   const factory CheckoutState.loaded({
     required List<Address> addresses,
+    required CheckoutConfig config,
     String? selectedId,
     @Default(CheckoutStep.address) CheckoutStep step,
     Failure? actionFailure,

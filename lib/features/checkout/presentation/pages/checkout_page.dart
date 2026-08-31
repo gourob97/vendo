@@ -8,12 +8,17 @@ import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/app_error_view.dart';
 import '../../../../shared/widgets/app_loading_skeleton.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
+import '../../../cart/presentation/bloc/cart_bloc.dart';
 import '../../domain/entities/address.dart';
+import '../../domain/entities/checkout_config.dart';
 import '../bloc/checkout_bloc.dart';
 import '../widgets/address_select_card.dart';
 import '../widgets/checkout_stepper.dart';
+import '../widgets/review_address_section.dart';
+import '../widgets/review_line_item.dart';
+import '../widgets/review_totals.dart';
 
-/// Checkout (7.1). Review/payment are stubs until later Phase 4 slices.
+/// Checkout stepper: address (7.1) → review (7.3) → payment stub (7.4).
 class CheckoutPage extends StatelessWidget {
   const CheckoutPage({super.key});
 
@@ -52,7 +57,7 @@ class CheckoutPage extends StatelessWidget {
           ),
           body: state.when(
             loading: () => const _CheckoutSkeleton(),
-            loaded: (addresses, selectedId, step, _) {
+            loaded: (addresses, config, selectedId, step, _) {
               return Column(
                 children: [
                   CheckoutStepper(
@@ -60,14 +65,23 @@ class CheckoutPage extends StatelessWidget {
                     onAddressTap: () => context.read<CheckoutBloc>().add(
                       const CheckoutEvent.stepRequested(CheckoutStep.address),
                     ),
+                    onReviewTap: () => context.read<CheckoutBloc>().add(
+                      const CheckoutEvent.stepRequested(CheckoutStep.review),
+                    ),
                   ),
                   Expanded(
-                    child: step == CheckoutStep.address
-                        ? _AddressStep(
-                            addresses: addresses,
-                            selectedId: selectedId,
-                          )
-                        : const _ReviewStub(),
+                    child: switch (step) {
+                      CheckoutStep.address => _AddressStep(
+                        addresses: addresses,
+                        selectedId: selectedId,
+                      ),
+                      CheckoutStep.review => _ReviewStep(
+                        addresses: addresses,
+                        selectedId: selectedId,
+                        config: config,
+                      ),
+                      CheckoutStep.payment => const _PaymentStub(),
+                    },
                   ),
                 ],
               );
@@ -80,16 +94,55 @@ class CheckoutPage extends StatelessWidget {
             ),
           ),
           bottomNavigationBar: state.maybeWhen(
-            loaded: (addresses, selectedId, step, _) {
-              if (step != CheckoutStep.address) return null;
-              return _ContinueBar(
-                enabled: selectedId != null && addresses.isNotEmpty,
-                onContinue: () => context.read<CheckoutBloc>().add(
-                  const CheckoutEvent.continueRequested(),
-                ),
+            loaded: (addresses, _, selectedId, step, _) {
+              return _CheckoutBottomBar(
+                addresses: addresses,
+                selectedId: selectedId,
+                step: step,
               );
             },
             orElse: () => null,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CheckoutBottomBar extends StatelessWidget {
+  const _CheckoutBottomBar({
+    required this.addresses,
+    required this.selectedId,
+    required this.step,
+  });
+
+  final List<Address> addresses;
+  final String? selectedId;
+  final CheckoutStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    if (step == CheckoutStep.payment) return const SizedBox.shrink();
+
+    if (step == CheckoutStep.address) {
+      return _ContinueBar(
+        label: 'Continue',
+        enabled: selectedId != null && addresses.isNotEmpty,
+        onContinue: () => context.read<CheckoutBloc>().add(
+          const CheckoutEvent.continueRequested(),
+        ),
+      );
+    }
+
+    return BlocBuilder<CartBloc, CartState>(
+      builder: (context, cartState) {
+        final cart = cartState is CartLoaded ? cartState.cart : null;
+        final hasItems = cart != null && cart.items.isNotEmpty;
+        return _ContinueBar(
+          label: 'Continue to Payment',
+          enabled: selectedId != null && hasItems,
+          onContinue: () => context.read<CheckoutBloc>().add(
+            const CheckoutEvent.continueRequested(),
           ),
         );
       },
@@ -140,6 +193,161 @@ class _AddressStep extends StatelessWidget {
   }
 }
 
+class _ReviewStep extends StatelessWidget {
+  const _ReviewStep({
+    required this.addresses,
+    required this.selectedId,
+    required this.config,
+  });
+
+  final List<Address> addresses;
+  final String? selectedId;
+  final CheckoutConfig config;
+
+  @override
+  Widget build(BuildContext context) {
+    Address? selected;
+    for (final item in addresses) {
+      if (item.id == selectedId) {
+        selected = item;
+        break;
+      }
+    }
+    if (selected == null) {
+      return _ReviewMissingAddress(
+        onBack: () => context.read<CheckoutBloc>().add(
+          const CheckoutEvent.stepRequested(CheckoutStep.address),
+        ),
+      );
+    }
+    final Address address = selected;
+
+    return BlocBuilder<CartBloc, CartState>(
+      builder: (context, cartState) {
+        return cartState.when(
+          loading: () => const _CheckoutSkeleton(),
+          loaded: (cart, _, _, _) {
+            if (cart.items.isEmpty) {
+              return _ReviewEmptyCart(
+                onBackToCart: () => context.go(AppRoutes.cart),
+              );
+            }
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.marginMobile,
+                AppSpacing.stackSm,
+                AppSpacing.marginMobile,
+                AppSpacing.stackLg,
+              ),
+              children: [
+                ReviewAddressSection(
+                  address: address,
+                  onEdit: () => context.read<CheckoutBloc>().add(
+                    const CheckoutEvent.stepRequested(CheckoutStep.address),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.stackLg),
+                Text(
+                  'Order Items',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.stackSm),
+                for (final item in cart.items)
+                  ReviewLineItem(
+                    name: item.name,
+                    imageUrl: item.imageUrl,
+                    quantity: item.quantity,
+                    unitPriceCents: item.unitPriceCents,
+                    variantLabel: item.variantLabel,
+                  ),
+                const SizedBox(height: AppSpacing.stackLg),
+                ReviewTotals(
+                  subtotalCents: cart.subtotalCents,
+                  config: config,
+                ),
+              ],
+            );
+          },
+          error: (failure) => AppErrorView(
+            message: failure.message,
+            onRetry: () => context.read<CartBloc>().add(
+              const CartEvent.started(),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ReviewMissingAddress extends StatelessWidget {
+  const _ReviewMissingAddress({required this.onBack});
+
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.marginMobile),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Select an address to continue.',
+              style: theme.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.stackLg),
+            AppSecondaryButton(label: 'Back to address', onPressed: onBack),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReviewEmptyCart extends StatelessWidget {
+  const _ReviewEmptyCart({required this.onBackToCart});
+
+  final VoidCallback onBackToCart;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.marginMobile),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.shopping_bag_outlined,
+              size: 72,
+              color: colors.onSurfaceVariant,
+            ),
+            const SizedBox(height: AppSpacing.stackMd),
+            Text(
+              'Your cart is empty',
+              style: theme.textTheme.headlineSmall,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.stackLg),
+            AppPrimaryButton(label: 'Back to cart', onPressed: onBackToCart),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _EmptyAddresses extends StatelessWidget {
   const _EmptyAddresses();
 
@@ -186,8 +394,8 @@ class _EmptyAddresses extends StatelessWidget {
   }
 }
 
-class _ReviewStub extends StatelessWidget {
-  const _ReviewStub();
+class _PaymentStub extends StatelessWidget {
+  const _PaymentStub();
 
   @override
   Widget build(BuildContext context) {
@@ -202,21 +410,21 @@ class _ReviewStub extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.receipt_long_outlined,
+              Icons.credit_card_outlined,
               size: 72,
               color: colors.onSurfaceVariant,
             ),
             const SizedBox(height: AppSpacing.stackMd),
             Text(
-              'Review lands in the next slice.',
+              'Payment lands in the next slice.',
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.stackLg),
             AppSecondaryButton(
-              label: 'Back to address',
+              label: 'Back to review',
               onPressed: () => context.read<CheckoutBloc>().add(
-                const CheckoutEvent.stepRequested(CheckoutStep.address),
+                const CheckoutEvent.stepRequested(CheckoutStep.review),
               ),
             ),
           ],
@@ -227,8 +435,13 @@ class _ReviewStub extends StatelessWidget {
 }
 
 class _ContinueBar extends StatelessWidget {
-  const _ContinueBar({required this.enabled, required this.onContinue});
+  const _ContinueBar({
+    required this.label,
+    required this.enabled,
+    required this.onContinue,
+  });
 
+  final String label;
   final bool enabled;
   final VoidCallback onContinue;
 
@@ -252,7 +465,7 @@ class _ContinueBar extends StatelessWidget {
             height: AppSpacing.minTouchTarget,
             width: double.infinity,
             child: AppPrimaryButton(
-              label: 'Continue',
+              label: label,
               onPressed: enabled ? onContinue : null,
             ),
           ),
