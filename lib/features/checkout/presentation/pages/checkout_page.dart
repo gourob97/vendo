@@ -9,16 +9,20 @@ import '../../../../shared/widgets/app_error_view.dart';
 import '../../../../shared/widgets/app_loading_skeleton.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../cart/presentation/bloc/cart_bloc.dart';
+import '../../domain/checkout_pricing.dart';
 import '../../domain/entities/address.dart';
 import '../../domain/entities/checkout_config.dart';
 import '../bloc/checkout_bloc.dart';
+import '../money_format.dart';
 import '../widgets/address_select_card.dart';
+import '../widgets/checkout_error_dialog.dart';
 import '../widgets/checkout_stepper.dart';
+import '../widgets/payment_step.dart';
 import '../widgets/review_address_section.dart';
 import '../widgets/review_line_item.dart';
 import '../widgets/review_totals.dart';
 
-/// Checkout stepper: address (7.1) → review (7.3) → payment stub (7.4).
+/// Checkout stepper: address → review → payment (7.1–7.8).
 class CheckoutPage extends StatelessWidget {
   const CheckoutPage({super.key});
 
@@ -28,11 +32,40 @@ class CheckoutPage extends StatelessWidget {
       listenWhen: (previous, current) {
         final prev = previous is CheckoutLoaded ? previous : null;
         final curr = current is CheckoutLoaded ? current : null;
-        return curr?.actionFailure != null &&
-            curr?.actionFailure != prev?.actionFailure;
+        if (curr == null) return false;
+        final actionChanged =
+            curr.actionFailure != null &&
+            curr.actionFailure != prev?.actionFailure;
+        final payFailed =
+            curr.paymentFailure != null &&
+            curr.paymentFailure != prev?.paymentFailure;
+        final placed =
+            curr.placedOrderId != null &&
+            curr.placedOrderId != prev?.placedOrderId;
+        return actionChanged || payFailed || placed;
       },
-      listener: (context, state) {
+      listener: (context, state) async {
         if (state is! CheckoutLoaded) return;
+        final orderId = state.placedOrderId;
+        if (orderId != null && orderId.isNotEmpty) {
+          context.go(AppRoutes.checkoutSuccess(orderId));
+          return;
+        }
+        if (state.paymentFailure != null) {
+          final retry = await showCheckoutErrorDialog(context);
+          if (!context.mounted) return;
+          context.read<CheckoutBloc>().add(
+            const CheckoutEvent.payFailureCleared(),
+          );
+          if (retry) {
+            context.read<CheckoutBloc>().add(
+              const CheckoutEvent.payRequested(),
+            );
+          } else {
+            context.go(AppRoutes.cart);
+          }
+          return;
+        }
         final failure = state.actionFailure;
         if (failure == null) return;
         AppSnackBar.error(context, message: failure.message);
@@ -41,93 +74,142 @@ class CheckoutPage extends StatelessWidget {
         );
       },
       builder: (context, state) {
+        final loaded = state is CheckoutLoaded ? state : null;
         return Scaffold(
           appBar: AppBar(
             title: const Text('Checkout'),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
-              onPressed: () {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go(AppRoutes.cart);
-                }
-              },
-            ),
-          ),
-          body: state.when(
-            loading: () => const _CheckoutSkeleton(),
-            loaded: (addresses, config, selectedId, step, _) {
-              return Column(
-                children: [
-                  CheckoutStepper(
-                    current: step,
-                    onAddressTap: () => context.read<CheckoutBloc>().add(
-                      const CheckoutEvent.stepRequested(CheckoutStep.address),
-                    ),
-                    onReviewTap: () => context.read<CheckoutBloc>().add(
-                      const CheckoutEvent.stepRequested(CheckoutStep.review),
-                    ),
-                  ),
-                  Expanded(
-                    child: switch (step) {
-                      CheckoutStep.address => _AddressStep(
-                        addresses: addresses,
-                        selectedId: selectedId,
-                      ),
-                      CheckoutStep.review => _ReviewStep(
-                        addresses: addresses,
-                        selectedId: selectedId,
-                        config: config,
-                      ),
-                      CheckoutStep.payment => const _PaymentStub(),
+              onPressed: loaded?.isPlacingOrder == true
+                  ? null
+                  : () {
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go(AppRoutes.cart);
+                      }
                     },
-                  ),
-                ],
-              );
-            },
-            error: (failure) => AppErrorView(
-              message: failure.message,
-              onRetry: () => context.read<CheckoutBloc>().add(
-                const CheckoutEvent.started(),
-              ),
             ),
           ),
-          bottomNavigationBar: state.maybeWhen(
-            loaded: (addresses, _, selectedId, step, _) {
-              return _CheckoutBottomBar(
-                addresses: addresses,
-                selectedId: selectedId,
-                step: step,
-              );
-            },
-            orElse: () => null,
+          body: Stack(
+            children: [
+              state.when(
+                loading: () => const _CheckoutSkeleton(),
+                loaded:
+                    (
+                      addresses,
+                      config,
+                      selectedId,
+                      step,
+                      _,
+                      isOnline,
+                      isPlacingOrder,
+                      _,
+                      _,
+                    ) {
+                      return Column(
+                        children: [
+                          CheckoutStepper(
+                            current: step,
+                            onAddressTap: isPlacingOrder
+                                ? null
+                                : () => context.read<CheckoutBloc>().add(
+                                    const CheckoutEvent.stepRequested(
+                                      CheckoutStep.address,
+                                    ),
+                                  ),
+                            onReviewTap: isPlacingOrder
+                                ? null
+                                : () => context.read<CheckoutBloc>().add(
+                                    const CheckoutEvent.stepRequested(
+                                      CheckoutStep.review,
+                                    ),
+                                  ),
+                          ),
+                          Expanded(
+                            child: switch (step) {
+                              CheckoutStep.address => _AddressStep(
+                                addresses: addresses,
+                                selectedId: selectedId,
+                              ),
+                              CheckoutStep.review => _ReviewStep(
+                                addresses: addresses,
+                                selectedId: selectedId,
+                                config: config,
+                              ),
+                              CheckoutStep.payment => PaymentStep(
+                                isOnline: isOnline,
+                                isPlacingOrder: isPlacingOrder,
+                              ),
+                            },
+                          ),
+                        ],
+                      );
+                    },
+                error: (failure) => AppErrorView(
+                  message: failure.message,
+                  onRetry: () => context.read<CheckoutBloc>().add(
+                    const CheckoutEvent.started(),
+                  ),
+                ),
+              ),
+              if (loaded?.isPlacingOrder == true) const _PlacingOverlay(),
+            ],
           ),
+          bottomNavigationBar: loaded == null
+              ? null
+              : _CheckoutBottomBar(state: loaded),
         );
       },
     );
   }
 }
 
-class _CheckoutBottomBar extends StatelessWidget {
-  const _CheckoutBottomBar({
-    required this.addresses,
-    required this.selectedId,
-    required this.step,
-  });
-
-  final List<Address> addresses;
-  final String? selectedId;
-  final CheckoutStep step;
+class _PlacingOverlay extends StatelessWidget {
+  const _PlacingOverlay();
 
   @override
   Widget build(BuildContext context) {
-    if (step == CheckoutStep.payment) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return ColoredBox(
+      color: colors.surface.withValues(alpha: 0.72),
+      child: Center(
+        child: Material(
+          color: colors.surface,
+          elevation: 4,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.stackLg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: AppSpacing.stackMd),
+                Text(
+                  'Placing your order...',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
-    if (step == CheckoutStep.address) {
+class _CheckoutBottomBar extends StatelessWidget {
+  const _CheckoutBottomBar({required this.state});
+
+  final CheckoutLoaded state;
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.step == CheckoutStep.address) {
       return _ContinueBar(
         label: 'Continue',
-        enabled: selectedId != null && addresses.isNotEmpty,
+        enabled: state.selectedId != null && state.addresses.isNotEmpty,
         onContinue: () => context.read<CheckoutBloc>().add(
           const CheckoutEvent.continueRequested(),
         ),
@@ -138,11 +220,36 @@ class _CheckoutBottomBar extends StatelessWidget {
       builder: (context, cartState) {
         final cart = cartState is CartLoaded ? cartState.cart : null;
         final hasItems = cart != null && cart.items.isNotEmpty;
+
+        if (state.step == CheckoutStep.review) {
+          return _ContinueBar(
+            label: 'Continue to Payment',
+            enabled: state.selectedId != null && hasItems,
+            onContinue: () => context.read<CheckoutBloc>().add(
+              const CheckoutEvent.continueRequested(),
+            ),
+          );
+        }
+
+        final total = cart == null
+            ? 0
+            : CheckoutPricing.totalCents(
+                subtotalCents: cart.subtotalCents,
+                config: state.config,
+              );
+        final canPay =
+            state.isOnline &&
+            !state.isPlacingOrder &&
+            hasItems &&
+            state.selectedId != null;
         return _ContinueBar(
-          label: 'Continue to Payment',
-          enabled: selectedId != null && hasItems,
+          label: state.isPlacingOrder
+              ? 'Processing...'
+              : 'Pay ${formatUsdCents(total)}',
+          enabled: canPay,
+          isLoading: state.isPlacingOrder,
           onContinue: () => context.read<CheckoutBloc>().add(
-            const CheckoutEvent.continueRequested(),
+            const CheckoutEvent.payRequested(),
           ),
         );
       },
@@ -394,56 +501,18 @@ class _EmptyAddresses extends StatelessWidget {
   }
 }
 
-class _PaymentStub extends StatelessWidget {
-  const _PaymentStub();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.marginMobile),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.credit_card_outlined,
-              size: 72,
-              color: colors.onSurfaceVariant,
-            ),
-            const SizedBox(height: AppSpacing.stackMd),
-            Text(
-              'Payment lands in the next slice.',
-              style: theme.textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.stackLg),
-            AppSecondaryButton(
-              label: 'Back to review',
-              onPressed: () => context.read<CheckoutBloc>().add(
-                const CheckoutEvent.stepRequested(CheckoutStep.review),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _ContinueBar extends StatelessWidget {
   const _ContinueBar({
     required this.label,
     required this.enabled,
     required this.onContinue,
+    this.isLoading = false,
   });
 
   final String label;
   final bool enabled;
   final VoidCallback onContinue;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -466,6 +535,7 @@ class _ContinueBar extends StatelessWidget {
             width: double.infinity,
             child: AppPrimaryButton(
               label: label,
+              isLoading: isLoading,
               onPressed: enabled ? onContinue : null,
             ),
           ),

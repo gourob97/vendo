@@ -8,6 +8,7 @@ import 'package:vendo/core/error/result.dart';
 import 'package:vendo/features/checkout/domain/entities/address.dart';
 import 'package:vendo/features/checkout/domain/entities/checkout_config.dart';
 import 'package:vendo/features/checkout/presentation/bloc/checkout_bloc.dart';
+import 'package:vendo/features/orders/domain/entities/order.dart';
 
 import '../../../../helpers/mocks.dart';
 
@@ -37,12 +38,19 @@ void main() {
 
   late MockAddressRepository repo;
   late MockCheckoutConfigRepository configRepo;
+  late MockPlaceOrderUseCase placeOrder;
   late StreamController<Result<List<Address>>> addressStream;
   late StreamController<Result<CheckoutConfig>> configStream;
+
+  setUpAll(() {
+    registerFallbackValue(home);
+    registerFallbackValue(config);
+  });
 
   setUp(() {
     repo = MockAddressRepository();
     configRepo = MockCheckoutConfigRepository();
+    placeOrder = MockPlaceOrderUseCase();
     addressStream = StreamController<Result<List<Address>>>.broadcast();
     configStream = StreamController<Result<CheckoutConfig>>.broadcast();
     when(() => repo.watchAddresses()).thenAnswer((_) => addressStream.stream);
@@ -57,6 +65,7 @@ void main() {
   CheckoutBloc buildBloc() => CheckoutBloc(
     addressRepository: repo,
     checkoutConfigRepository: configRepo,
+    placeOrderUseCase: placeOrder,
   );
 
   void stubLoaded({
@@ -231,6 +240,85 @@ void main() {
         config: config,
         selectedId: 'a1',
         step: CheckoutStep.payment,
+      ),
+    );
+    await bloc.close();
+  });
+
+  Future<CheckoutBloc> toPayment() async {
+    when(() => repo.watchAddresses()).thenAnswer((_) async* {
+      yield const Result.success([home]);
+      yield* addressStream.stream;
+    });
+    when(() => configRepo.watchConfig()).thenAnswer((_) async* {
+      yield const Result.success(config);
+      yield* configStream.stream;
+    });
+    final bloc = buildBloc()..add(const CheckoutEvent.started());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    bloc.add(const CheckoutEvent.continueRequested());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    bloc.add(const CheckoutEvent.continueRequested());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    return bloc;
+  }
+
+  test('payRequested sets placedOrderId on success', () async {
+    const placed = Order(
+      id: 'oid',
+      orderNumber: 'ORD-1',
+      userId: 'u1',
+      address: OrderAddress(recipientName: 'Ada', line1: 'House 12'),
+      subtotalCents: 10000,
+      shippingCents: 500,
+      taxCents: 500,
+      totalCents: 11000,
+      paymentId: 'pay_1',
+    );
+    when(
+      () => placeOrder.execute(
+        address: any(named: 'address'),
+        config: any(named: 'config'),
+      ),
+    ).thenAnswer((_) async => const Result.success(placed));
+
+    final bloc = await toPayment();
+    bloc.add(const CheckoutEvent.payRequested());
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+
+    expect(
+      bloc.state,
+      const CheckoutState.loaded(
+        addresses: [home],
+        config: config,
+        selectedId: 'a1',
+        step: CheckoutStep.payment,
+        placedOrderId: 'oid',
+      ),
+    );
+    await bloc.close();
+  });
+
+  test('payRequested sets paymentFailure on use case failure', () async {
+    when(
+      () => placeOrder.execute(
+        address: any(named: 'address'),
+        config: any(named: 'config'),
+      ),
+    ).thenAnswer((_) async => const Result.failure(Failure.payment()));
+
+    final bloc = await toPayment();
+    bloc.add(const CheckoutEvent.payRequested());
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+
+    expect(
+      bloc.state,
+      const CheckoutState.loaded(
+        addresses: [home],
+        config: config,
+        selectedId: 'a1',
+        step: CheckoutStep.payment,
+        paymentFailure: Failure.payment(),
       ),
     );
     await bloc.close();

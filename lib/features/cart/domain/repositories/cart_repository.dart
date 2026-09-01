@@ -14,4 +14,10 @@ abstract class CartRepository {
   Future<Result<Unit>> setQuantity(String lineId, int quantity);
 
   Future<Result<Unit>> removeItem(String lineId);
+
+  /// One-shot read of `carts/{uid}`. Missing doc / signed out is empty.
+  Future<Result<Cart>> getCart();
+
+  /// Replaces `items` with `{}`. No-op if the cart doc is already empty.
+  Future<Result<Unit>> clearCart();
 }

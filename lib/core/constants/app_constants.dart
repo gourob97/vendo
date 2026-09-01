@@ -12,6 +12,12 @@ abstract final class AppConstants {
   static const String addressesSubcollection = 'addresses';
   static const String configCollection = 'config';
   static const String checkoutConfigDocId = 'checkout';
+  static const String ordersCollection = 'orders';
+
+  /// Never contacted — [MockPaymentInterceptor] answers locally (Spark).
+  static const String mockPaymentBaseUrl = 'https://mock.vendo.local';
+
+  static const String processPaymentPath = '/processPayment';
 
   /// Max featured products loaded on Home (2.1).
   static const int featuredProductsLimit = 10;

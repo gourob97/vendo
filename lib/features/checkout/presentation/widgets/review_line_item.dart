@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../shared/theme/app_radii.dart';
 import '../../../../shared/theme/app_spacing.dart';
+import '../money_format.dart';
 
 /// Compact read-only line on review (UI_SPECS 7.3).
 class ReviewLineItem extends StatelessWidget {
@@ -54,7 +55,7 @@ class ReviewLineItem extends StatelessWidget {
                 ],
                 const SizedBox(height: 4),
                 Text(
-                  '$quantity × ${_formatUsdCents(unitPriceCents)}',
+                  '$quantity × ${formatUsdCents(unitPriceCents)}',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
@@ -63,7 +64,7 @@ class ReviewLineItem extends StatelessWidget {
             ),
           ),
           Text(
-            _formatUsdCents(unitPriceCents * quantity),
+            formatUsdCents(unitPriceCents * quantity),
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -101,10 +102,4 @@ class _Thumb extends StatelessWidget {
       ),
     );
   }
-}
-
-String _formatUsdCents(int cents) {
-  final sign = cents < 0 ? '-' : '';
-  final abs = cents.abs();
-  return '$sign\$${abs ~/ 100}.${(abs % 100).toString().padLeft(2, '0')}';
 }

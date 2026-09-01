@@ -15,12 +15,16 @@ import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/checkout/domain/repositories/address_repository.dart';
 import '../../features/checkout/domain/repositories/checkout_config_repository.dart';
+import '../../features/checkout/domain/usecases/place_order_use_case.dart';
 import '../../features/checkout/presentation/bloc/checkout_bloc.dart';
 import '../../features/checkout/presentation/cubit/address_form_cubit.dart';
+import '../../features/checkout/presentation/cubit/order_confirmation_cubit.dart';
 import '../../features/checkout/presentation/pages/address_form_page.dart';
 import '../../features/checkout/presentation/pages/checkout_page.dart';
+import '../../features/checkout/presentation/pages/order_confirmation_page.dart';
 import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/orders/domain/repositories/order_repository.dart';
 import '../../features/orders/presentation/pages/orders_placeholder_page.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
 import '../../features/products/presentation/bloc/product_list_bloc.dart';
@@ -32,6 +36,7 @@ import '../../features/products/presentation/pages/product_list_page.dart';
 import '../../features/profile/presentation/pages/profile_placeholder_page.dart';
 import '../../features/shell/presentation/pages/main_shell_page.dart';
 import '../di/injector.dart';
+import '../network/connectivity_observer.dart';
 import 'app_routes.dart';
 import 'auth_redirect.dart';
 import 'go_router_refresh_stream.dart';
@@ -187,6 +192,8 @@ GoRouter createAppRouter({
             addressRepository: injector.resolve<AddressRepository>(),
             checkoutConfigRepository: injector
                 .resolve<CheckoutConfigRepository>(),
+            placeOrderUseCase: injector.resolve<PlaceOrderUseCase>(),
+            connectivityObserver: injector.resolve<ConnectivityObserver>(),
           )..add(const CheckoutEvent.started()),
           child: const CheckoutPage(),
         ),
@@ -207,6 +214,19 @@ GoRouter createAppRouter({
                   initialRecipientName: name,
                 )..load(),
                 child: const AddressFormPage(),
+              );
+            },
+          ),
+          GoRoute(
+            path: 'success/:orderId',
+            builder: (context, state) {
+              final orderId = state.pathParameters['orderId'] ?? '';
+              return BlocProvider(
+                create: (_) => OrderConfirmationCubit(
+                  orderRepository: injector.resolve<OrderRepository>(),
+                  orderId: orderId,
+                )..load(),
+                child: const OrderConfirmationPage(),
               );
             },
           ),

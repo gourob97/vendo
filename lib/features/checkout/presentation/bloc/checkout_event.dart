@@ -14,4 +14,8 @@ sealed class CheckoutEvent with _$CheckoutEvent {
 
   const factory CheckoutEvent.actionFailureCleared() =
       CheckoutActionFailureCleared;
+
+  const factory CheckoutEvent.payRequested() = CheckoutPayRequested;
+
+  const factory CheckoutEvent.payFailureCleared() = CheckoutPayFailureCleared;
 }

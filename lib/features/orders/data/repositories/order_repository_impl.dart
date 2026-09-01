@@ -1,0 +1,46 @@
+import '../../../../core/error/exceptions.dart';
+import '../../../../core/error/failures.dart';
+import '../../../../core/error/result.dart';
+import '../../domain/entities/order.dart';
+import '../../domain/repositories/order_repository.dart';
+import '../datasources/firestore_order_datasource.dart';
+import '../mappers/order_mapper.dart';
+
+class OrderRepositoryImpl implements OrderRepository {
+  OrderRepositoryImpl(this._dataSource);
+
+  final FirestoreOrderDataSource _dataSource;
+
+  @override
+  Future<Result<Order>> create(Order draft) {
+    return _guard(() async {
+      final dto = await _dataSource.create(OrderMapper.toDto(draft));
+      return OrderMapper.toEntity(dto);
+    });
+  }
+
+  @override
+  Future<Result<Order>> getById(String id) {
+    return _guard(() => _dataSource.getById(id).then(OrderMapper.toEntity));
+  }
+
+  Future<Result<Order>> _guard(Future<Order> Function() action) async {
+    try {
+      return Result.success(await action());
+    } on NetworkException catch (e) {
+      return Result.failure(Failure.network(e.message));
+    } on PermissionException catch (e) {
+      return Result.failure(Failure.permission(e.message));
+    } on AuthException catch (e) {
+      return Result.failure(Failure.auth(e.message));
+    } on NotFoundException catch (e) {
+      return Result.failure(Failure.notFound(e.message));
+    } on ServerException catch (e) {
+      return Result.failure(Failure.server(e.message));
+    } on AppException catch (e) {
+      return Result.failure(Failure.unknown(e.message));
+    } catch (e) {
+      return Result.failure(Failure.unknown(e.toString()));
+    }
+  }
+}

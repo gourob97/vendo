@@ -13,14 +13,22 @@ import '../../features/cart/data/repositories/cart_repository_impl.dart';
 import '../../features/cart/domain/repositories/cart_repository.dart';
 import '../../features/checkout/data/datasources/firestore_address_datasource.dart';
 import '../../features/checkout/data/datasources/firestore_checkout_config_datasource.dart';
+import '../../features/checkout/data/datasources/payment_api_datasource.dart';
 import '../../features/checkout/data/repositories/address_repository_impl.dart';
 import '../../features/checkout/data/repositories/checkout_config_repository_impl.dart';
+import '../../features/checkout/data/repositories/payment_repository_impl.dart';
 import '../../features/checkout/domain/repositories/address_repository.dart';
 import '../../features/checkout/domain/repositories/checkout_config_repository.dart';
+import '../../features/checkout/domain/repositories/payment_repository.dart';
+import '../../features/checkout/domain/usecases/place_order_use_case.dart';
+import '../../features/orders/data/datasources/firestore_order_datasource.dart';
+import '../../features/orders/data/repositories/order_repository_impl.dart';
+import '../../features/orders/domain/repositories/order_repository.dart';
 import '../../features/products/data/datasources/firestore_product_datasource.dart';
 import '../../features/products/data/repositories/product_repository_impl.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
 import '../firebase/firebase_bootstrap.dart';
+import '../network/connectivity_observer.dart';
 import '../network/dio_client.dart';
 import 'firestore_smoke_tester.dart';
 
@@ -31,7 +39,17 @@ final KiwiContainer injector = KiwiContainer();
 
 /// Registers app-wide dependencies. Call once after [FirebaseBootstrap.init].
 void configureDependencies() {
-  injector.registerSingleton<Dio>((_) => createDioClient());
+  injector.registerSingleton<ConnectivityObserver>(
+    (_) => ConnectivityPlusObserver(),
+  );
+
+  injector.registerSingleton<Dio>((c) {
+    FirebaseAuth? auth;
+    if (FirebaseBootstrap.isReady) {
+      auth = c.resolve<FirebaseAuth>();
+    }
+    return createDioClient(firebaseAuth: auth);
+  });
 
   if (FirebaseBootstrap.isReady) {
     injector.registerInstance<FirebaseAuth>(FirebaseAuth.instance);
@@ -107,6 +125,35 @@ void configureDependencies() {
   injector.registerSingleton<CheckoutConfigRepository>(
     (c) => CheckoutConfigRepositoryImpl(
       c.resolve<FirestoreCheckoutConfigDataSource>(),
+    ),
+  );
+
+  injector.registerSingleton<PaymentApiDataSource>(
+    (c) => PaymentApiDataSource(c.resolve<Dio>()),
+  );
+  injector.registerSingleton<PaymentRepository>(
+    (c) => PaymentRepositoryImpl(c.resolve<PaymentApiDataSource>()),
+  );
+
+  injector.registerSingleton<FirestoreOrderDataSource>(
+    (c) => FirestoreOrderDataSource(
+      firestore: FirebaseBootstrap.isReady
+          ? c.resolve<FirebaseFirestore>()
+          : null,
+      firebaseAuth: FirebaseBootstrap.isReady
+          ? c.resolve<FirebaseAuth>()
+          : null,
+    ),
+  );
+  injector.registerSingleton<OrderRepository>(
+    (c) => OrderRepositoryImpl(c.resolve<FirestoreOrderDataSource>()),
+  );
+
+  injector.registerSingleton<PlaceOrderUseCase>(
+    (c) => PlaceOrderUseCase(
+      cartRepository: c.resolve<CartRepository>(),
+      paymentRepository: c.resolve<PaymentRepository>(),
+      orderRepository: c.resolve<OrderRepository>(),
     ),
   );
 }

@@ -96,6 +96,45 @@ class FirestoreCartDataSource {
     );
   }
 
+  Future<CartDto> getCart() async {
+    final db = firestore;
+    final uid = _requireUid();
+    try {
+      final snap = await db!
+          .collection(AppConstants.cartsCollection)
+          .doc(uid)
+          .get();
+      final data = snap.data();
+      if (!snap.exists || data == null) return const CartDto();
+      return CartDto.fromJson(data);
+    } on AppException {
+      rethrow;
+    } on FirebaseException catch (e) {
+      throw _mapFirebaseException(e);
+    } catch (e) {
+      throw UnknownException(e.toString());
+    }
+  }
+
+  Future<void> clearCart() async {
+    final db = firestore;
+    final uid = _requireUid();
+    final cartRef = db!.collection(AppConstants.cartsCollection).doc(uid);
+
+    try {
+      await db.runTransaction((transaction) async {
+        final cartSnap = await transaction.get(cartRef);
+        _commitItems(transaction, cartRef, cartSnap, <String, dynamic>{});
+      });
+    } on AppException {
+      rethrow;
+    } on FirebaseException catch (e) {
+      throw _mapFirebaseException(e);
+    } catch (e) {
+      throw UnknownException(e.toString());
+    }
+  }
+
   Future<void> removeItem(String lineId) async {
     final db = firestore;
     final uid = _requireUid();

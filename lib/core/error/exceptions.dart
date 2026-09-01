@@ -39,6 +39,10 @@ final class PermissionException extends AppException {
   const PermissionException([super.message = 'Permission denied']);
 }
 
+final class PaymentException extends AppException {
+  const PaymentException([super.message = 'Payment failed']);
+}
+
 final class UnknownException extends AppException {
   const UnknownException([super.message = 'Unknown error']);
 }

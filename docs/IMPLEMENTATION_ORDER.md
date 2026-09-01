@@ -3,7 +3,7 @@
 > **Purpose:** Build sequence for MVP + Should-Have features.  
 > **Companion docs:** [FEATURE_BREAKDOWN.md](./FEATURE_BREAKDOWN.md) (user stories & AC) · [UI_SPECS.md](./UI_SPECS.md) (layouts & AI prompts) · [ARCHITECTURE.md](./ARCHITECTURE.md) (code structure)  
 > **Stack:** Flutter · Bloc · Kiwi · Dio · GoRouter · Firebase  
-> **Progress:** Phases 0–3 complete in code. Next: [Phase 4 — Checkout & Addresses](#phase-4--checkout--addresses).
+> **Progress:** Phases 0–3 complete in code. Phase 4 checkout is in code (7.1–7.8); mock pay is in-app (Spark). Deploy Firestore rules, then device loop. Next: [Phase 5 — Orders & Real-Time Status](#phase-5--orders--real-time-status).
 
 ---
 
@@ -211,7 +211,7 @@ Add from detail → cart reflects item; qty update/remove syncs to `carts/{uid}`
 | 7.1 | Address selection |
 | 7.2 | Add / edit address |
 | 7.3 | Order review |
-| 7.4 | Mock payment (Dio → Cloud Function) |
+| 7.4 | Mock payment (Dio → in-app mock; Spark) |
 | 7.5 | Create order |
 | 7.6 | Order confirmation |
 | 7.7 | Checkout error handling |
@@ -234,7 +234,7 @@ Add from detail → cart reflects item; qty update/remove syncs to `carts/{uid}`
 ### Exit criteria
 Cart → select/add address → review → mock pay → order doc in Firestore → cart cleared → confirmation screen with order number. Offline blocks payment.
 
-**Status:** In progress — 7.1–7.3 in code (address + review; tax/shipping from `config/checkout`). Payment and order creation next.
+**Status:** Complete in code (7.1–7.8). Mock pay is a Dio interceptor (Spark — no Cloud Functions). Deploy Firestore rules before the device loop. View Order on confirmation still opens the Phase 5 placeholder.
 
 ---
 
@@ -643,6 +643,6 @@ Phase 0 (Scaffold)
 | Field | Value |
 |---|---|
 | Version | 1.2 |
-| Last updated | 2026-08-31 |
+| Last updated | 2026-09-01 |
 | Related | `FEATURE_BREAKDOWN.md`, `UI_SPECS.md`, `ARCHITECTURE.md` |
 | Feature items | 83 (see Phase ↔ Feature Matrix) |

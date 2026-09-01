@@ -47,6 +47,41 @@ class CartRepositoryImpl implements CartRepository {
     return _guard(() => _dataSource.removeItem(lineId));
   }
 
+  @override
+  Future<Result<Cart>> getCart() {
+    return _guardValue(() async {
+      final dto = await _dataSource.getCart();
+      return CartMapper.toEntity(dto);
+    });
+  }
+
+  @override
+  Future<Result<Unit>> clearCart() {
+    return _guard(() => _dataSource.clearCart());
+  }
+
+  Future<Result<T>> _guardValue<T>(Future<T> Function() action) async {
+    try {
+      return Result.success(await action());
+    } on NetworkException catch (e) {
+      return Result.failure(Failure.network(e.message));
+    } on PermissionException catch (e) {
+      return Result.failure(Failure.permission(e.message));
+    } on AuthException catch (e) {
+      return Result.failure(Failure.auth(e.message));
+    } on StockException catch (e) {
+      return Result.failure(Failure.stock(e.message));
+    } on NotFoundException catch (e) {
+      return Result.failure(Failure.notFound(e.message));
+    } on ServerException catch (e) {
+      return Result.failure(Failure.server(e.message));
+    } on AppException catch (e) {
+      return Result.failure(Failure.unknown(e.message));
+    } catch (e) {
+      return Result.failure(Failure.unknown(e.toString()));
+    }
+  }
+
   Future<Result<Unit>> _guard(Future<void> Function() action) async {
     try {
       await action();

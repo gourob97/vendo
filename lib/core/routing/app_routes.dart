@@ -10,6 +10,7 @@ abstract final class AppRoutes {
   static const String cart = '/cart';
   static const String checkout = '/checkout';
   static const String checkoutAddress = '/checkout/address';
+  static const String checkoutSuccessPrefix = '/checkout/success';
   static const String orders = '/orders';
   static const String profile = '/profile';
 
@@ -25,6 +26,10 @@ abstract final class AppRoutes {
   /// Edit address during checkout — `/checkout/address?id=`.
   static String checkoutAddressEdit(String addressId) =>
       Uri(path: checkoutAddress, queryParameters: {'id': addressId}).toString();
+
+  /// Order confirmation — `/checkout/success/:orderId`.
+  static String checkoutSuccess(String orderId) =>
+      '$checkoutSuccessPrefix/$orderId';
 
   /// Dev-only styleguide (not a product feature).
   static const String themeGallery = '/dev/theme-gallery';

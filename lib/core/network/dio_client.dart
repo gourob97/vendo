@@ -1,12 +1,21 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-/// Shared Dio client for Cloud Functions / mock payment only.
+import '../constants/app_constants.dart';
+import 'firebase_auth_interceptor.dart';
+import 'mock_payment_interceptor.dart';
+
+/// Shared Dio client for mock payment only (Spark — no Cloud Functions).
 ///
 /// Do **not** use Dio for Firestore — use the Firebase SDK.
-Dio createDioClient({String? baseUrl}) {
+Dio createDioClient({
+  String? baseUrl,
+  FirebaseAuth? firebaseAuth,
+  Duration mockPaymentDelay = const Duration(milliseconds: 500),
+}) {
   final dio = Dio(
     BaseOptions(
-      baseUrl: baseUrl ?? '',
+      baseUrl: baseUrl ?? AppConstants.mockPaymentBaseUrl,
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 15),
       headers: const {
@@ -16,6 +25,9 @@ Dio createDioClient({String? baseUrl}) {
     ),
   );
 
-  // Auth interceptor (Firebase ID token) lands in Phase 1+.
+  if (firebaseAuth != null) {
+    dio.interceptors.add(FirebaseAuthInterceptor(firebaseAuth));
+  }
+  dio.interceptors.add(MockPaymentInterceptor(delay: mockPaymentDelay));
   return dio;
 }

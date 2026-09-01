@@ -117,4 +117,16 @@ void main() {
 
     expect(await repo.removeItem('line'), const Result<Unit>.success(Unit()));
   });
+
+  test('getCart maps DTO to entity', () async {
+    when(() => dataSource.getCart()).thenAnswer((_) async => const CartDto());
+
+    expect(await repo.getCart(), const Result<Cart>.success(Cart()));
+  });
+
+  test('clearCart succeeds', () async {
+    when(() => dataSource.clearCart()).thenAnswer((_) async {});
+
+    expect(await repo.clearCart(), const Result<Unit>.success(Unit()));
+  });
 }

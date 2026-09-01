@@ -55,7 +55,7 @@ extension CheckoutEventPatterns on CheckoutEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CheckoutStarted value)?  started,TResult Function( CheckoutAddressSelected value)?  addressSelected,TResult Function( CheckoutContinueRequested value)?  continueRequested,TResult Function( CheckoutStepRequested value)?  stepRequested,TResult Function( CheckoutActionFailureCleared value)?  actionFailureCleared,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CheckoutStarted value)?  started,TResult Function( CheckoutAddressSelected value)?  addressSelected,TResult Function( CheckoutContinueRequested value)?  continueRequested,TResult Function( CheckoutStepRequested value)?  stepRequested,TResult Function( CheckoutActionFailureCleared value)?  actionFailureCleared,TResult Function( CheckoutPayRequested value)?  payRequested,TResult Function( CheckoutPayFailureCleared value)?  payFailureCleared,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case CheckoutStarted() when started != null:
@@ -63,7 +63,9 @@ return started(_that);case CheckoutAddressSelected() when addressSelected != nul
 return addressSelected(_that);case CheckoutContinueRequested() when continueRequested != null:
 return continueRequested(_that);case CheckoutStepRequested() when stepRequested != null:
 return stepRequested(_that);case CheckoutActionFailureCleared() when actionFailureCleared != null:
-return actionFailureCleared(_that);case _:
+return actionFailureCleared(_that);case CheckoutPayRequested() when payRequested != null:
+return payRequested(_that);case CheckoutPayFailureCleared() when payFailureCleared != null:
+return payFailureCleared(_that);case _:
   return orElse();
 
 }
@@ -81,7 +83,7 @@ return actionFailureCleared(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CheckoutStarted value)  started,required TResult Function( CheckoutAddressSelected value)  addressSelected,required TResult Function( CheckoutContinueRequested value)  continueRequested,required TResult Function( CheckoutStepRequested value)  stepRequested,required TResult Function( CheckoutActionFailureCleared value)  actionFailureCleared,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CheckoutStarted value)  started,required TResult Function( CheckoutAddressSelected value)  addressSelected,required TResult Function( CheckoutContinueRequested value)  continueRequested,required TResult Function( CheckoutStepRequested value)  stepRequested,required TResult Function( CheckoutActionFailureCleared value)  actionFailureCleared,required TResult Function( CheckoutPayRequested value)  payRequested,required TResult Function( CheckoutPayFailureCleared value)  payFailureCleared,}){
 final _that = this;
 switch (_that) {
 case CheckoutStarted():
@@ -89,7 +91,9 @@ return started(_that);case CheckoutAddressSelected():
 return addressSelected(_that);case CheckoutContinueRequested():
 return continueRequested(_that);case CheckoutStepRequested():
 return stepRequested(_that);case CheckoutActionFailureCleared():
-return actionFailureCleared(_that);}
+return actionFailureCleared(_that);case CheckoutPayRequested():
+return payRequested(_that);case CheckoutPayFailureCleared():
+return payFailureCleared(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -103,7 +107,7 @@ return actionFailureCleared(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CheckoutStarted value)?  started,TResult? Function( CheckoutAddressSelected value)?  addressSelected,TResult? Function( CheckoutContinueRequested value)?  continueRequested,TResult? Function( CheckoutStepRequested value)?  stepRequested,TResult? Function( CheckoutActionFailureCleared value)?  actionFailureCleared,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CheckoutStarted value)?  started,TResult? Function( CheckoutAddressSelected value)?  addressSelected,TResult? Function( CheckoutContinueRequested value)?  continueRequested,TResult? Function( CheckoutStepRequested value)?  stepRequested,TResult? Function( CheckoutActionFailureCleared value)?  actionFailureCleared,TResult? Function( CheckoutPayRequested value)?  payRequested,TResult? Function( CheckoutPayFailureCleared value)?  payFailureCleared,}){
 final _that = this;
 switch (_that) {
 case CheckoutStarted() when started != null:
@@ -111,7 +115,9 @@ return started(_that);case CheckoutAddressSelected() when addressSelected != nul
 return addressSelected(_that);case CheckoutContinueRequested() when continueRequested != null:
 return continueRequested(_that);case CheckoutStepRequested() when stepRequested != null:
 return stepRequested(_that);case CheckoutActionFailureCleared() when actionFailureCleared != null:
-return actionFailureCleared(_that);case _:
+return actionFailureCleared(_that);case CheckoutPayRequested() when payRequested != null:
+return payRequested(_that);case CheckoutPayFailureCleared() when payFailureCleared != null:
+return payFailureCleared(_that);case _:
   return null;
 
 }
@@ -128,14 +134,16 @@ return actionFailureCleared(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( String id)?  addressSelected,TResult Function()?  continueRequested,TResult Function( CheckoutStep step)?  stepRequested,TResult Function()?  actionFailureCleared,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( String id)?  addressSelected,TResult Function()?  continueRequested,TResult Function( CheckoutStep step)?  stepRequested,TResult Function()?  actionFailureCleared,TResult Function()?  payRequested,TResult Function()?  payFailureCleared,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CheckoutStarted() when started != null:
 return started();case CheckoutAddressSelected() when addressSelected != null:
 return addressSelected(_that.id);case CheckoutContinueRequested() when continueRequested != null:
 return continueRequested();case CheckoutStepRequested() when stepRequested != null:
 return stepRequested(_that.step);case CheckoutActionFailureCleared() when actionFailureCleared != null:
-return actionFailureCleared();case _:
+return actionFailureCleared();case CheckoutPayRequested() when payRequested != null:
+return payRequested();case CheckoutPayFailureCleared() when payFailureCleared != null:
+return payFailureCleared();case _:
   return orElse();
 
 }
@@ -153,14 +161,16 @@ return actionFailureCleared();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( String id)  addressSelected,required TResult Function()  continueRequested,required TResult Function( CheckoutStep step)  stepRequested,required TResult Function()  actionFailureCleared,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( String id)  addressSelected,required TResult Function()  continueRequested,required TResult Function( CheckoutStep step)  stepRequested,required TResult Function()  actionFailureCleared,required TResult Function()  payRequested,required TResult Function()  payFailureCleared,}) {final _that = this;
 switch (_that) {
 case CheckoutStarted():
 return started();case CheckoutAddressSelected():
 return addressSelected(_that.id);case CheckoutContinueRequested():
 return continueRequested();case CheckoutStepRequested():
 return stepRequested(_that.step);case CheckoutActionFailureCleared():
-return actionFailureCleared();}
+return actionFailureCleared();case CheckoutPayRequested():
+return payRequested();case CheckoutPayFailureCleared():
+return payFailureCleared();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -174,14 +184,16 @@ return actionFailureCleared();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( String id)?  addressSelected,TResult? Function()?  continueRequested,TResult? Function( CheckoutStep step)?  stepRequested,TResult? Function()?  actionFailureCleared,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( String id)?  addressSelected,TResult? Function()?  continueRequested,TResult? Function( CheckoutStep step)?  stepRequested,TResult? Function()?  actionFailureCleared,TResult? Function()?  payRequested,TResult? Function()?  payFailureCleared,}) {final _that = this;
 switch (_that) {
 case CheckoutStarted() when started != null:
 return started();case CheckoutAddressSelected() when addressSelected != null:
 return addressSelected(_that.id);case CheckoutContinueRequested() when continueRequested != null:
 return continueRequested();case CheckoutStepRequested() when stepRequested != null:
 return stepRequested(_that.step);case CheckoutActionFailureCleared() when actionFailureCleared != null:
-return actionFailureCleared();case _:
+return actionFailureCleared();case CheckoutPayRequested() when payRequested != null:
+return payRequested();case CheckoutPayFailureCleared() when payFailureCleared != null:
+return payFailureCleared();case _:
   return null;
 
 }
@@ -418,6 +430,70 @@ String toString() {
 
 
 /// @nodoc
+
+
+class CheckoutPayRequested implements CheckoutEvent {
+  const CheckoutPayRequested();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutPayRequested);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'CheckoutEvent.payRequested()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class CheckoutPayFailureCleared implements CheckoutEvent {
+  const CheckoutPayFailureCleared();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutPayFailureCleared);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'CheckoutEvent.payFailureCleared()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
 mixin _$CheckoutState {
 
 
@@ -528,11 +604,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Address> addresses,  CheckoutConfig config,  String? selectedId,  CheckoutStep step,  Failure? actionFailure)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Address> addresses,  CheckoutConfig config,  String? selectedId,  CheckoutStep step,  Failure? actionFailure,  bool isOnline,  bool isPlacingOrder,  String? placedOrderId,  Failure? paymentFailure)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CheckoutLoading() when loading != null:
 return loading();case CheckoutLoaded() when loaded != null:
-return loaded(_that.addresses,_that.config,_that.selectedId,_that.step,_that.actionFailure);case CheckoutError() when error != null:
+return loaded(_that.addresses,_that.config,_that.selectedId,_that.step,_that.actionFailure,_that.isOnline,_that.isPlacingOrder,_that.placedOrderId,_that.paymentFailure);case CheckoutError() when error != null:
 return error(_that.failure);case _:
   return orElse();
 
@@ -551,11 +627,11 @@ return error(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Address> addresses,  CheckoutConfig config,  String? selectedId,  CheckoutStep step,  Failure? actionFailure)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Address> addresses,  CheckoutConfig config,  String? selectedId,  CheckoutStep step,  Failure? actionFailure,  bool isOnline,  bool isPlacingOrder,  String? placedOrderId,  Failure? paymentFailure)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
 switch (_that) {
 case CheckoutLoading():
 return loading();case CheckoutLoaded():
-return loaded(_that.addresses,_that.config,_that.selectedId,_that.step,_that.actionFailure);case CheckoutError():
+return loaded(_that.addresses,_that.config,_that.selectedId,_that.step,_that.actionFailure,_that.isOnline,_that.isPlacingOrder,_that.placedOrderId,_that.paymentFailure);case CheckoutError():
 return error(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -570,11 +646,11 @@ return error(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Address> addresses,  CheckoutConfig config,  String? selectedId,  CheckoutStep step,  Failure? actionFailure)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Address> addresses,  CheckoutConfig config,  String? selectedId,  CheckoutStep step,  Failure? actionFailure,  bool isOnline,  bool isPlacingOrder,  String? placedOrderId,  Failure? paymentFailure)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
 switch (_that) {
 case CheckoutLoading() when loading != null:
 return loading();case CheckoutLoaded() when loaded != null:
-return loaded(_that.addresses,_that.config,_that.selectedId,_that.step,_that.actionFailure);case CheckoutError() when error != null:
+return loaded(_that.addresses,_that.config,_that.selectedId,_that.step,_that.actionFailure,_that.isOnline,_that.isPlacingOrder,_that.placedOrderId,_that.paymentFailure);case CheckoutError() when error != null:
 return error(_that.failure);case _:
   return null;
 
@@ -619,7 +695,7 @@ String toString() {
 
 
 class CheckoutLoaded implements CheckoutState {
-  const CheckoutLoaded({required final  List<Address> addresses, required this.config, this.selectedId, this.step = CheckoutStep.address, this.actionFailure}): _addresses = addresses;
+  const CheckoutLoaded({required final  List<Address> addresses, required this.config, this.selectedId, this.step = CheckoutStep.address, this.actionFailure, this.isOnline = true, this.isPlacingOrder = false, this.placedOrderId, this.paymentFailure}): _addresses = addresses;
   
 
  final  List<Address> _addresses;
@@ -633,6 +709,10 @@ class CheckoutLoaded implements CheckoutState {
  final  String? selectedId;
 @JsonKey() final  CheckoutStep step;
  final  Failure? actionFailure;
+@JsonKey() final  bool isOnline;
+@JsonKey() final  bool isPlacingOrder;
+ final  String? placedOrderId;
+ final  Failure? paymentFailure;
 
 /// Create a copy of CheckoutState
 /// with the given fields replaced by the non-null parameter values.
@@ -644,16 +724,16 @@ $CheckoutLoadedCopyWith<CheckoutLoaded> get copyWith => _$CheckoutLoadedCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutLoaded&&const DeepCollectionEquality().equals(other._addresses, _addresses)&&(identical(other.config, config) || other.config == config)&&(identical(other.selectedId, selectedId) || other.selectedId == selectedId)&&(identical(other.step, step) || other.step == step)&&(identical(other.actionFailure, actionFailure) || other.actionFailure == actionFailure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutLoaded&&const DeepCollectionEquality().equals(other._addresses, _addresses)&&(identical(other.config, config) || other.config == config)&&(identical(other.selectedId, selectedId) || other.selectedId == selectedId)&&(identical(other.step, step) || other.step == step)&&(identical(other.actionFailure, actionFailure) || other.actionFailure == actionFailure)&&(identical(other.isOnline, isOnline) || other.isOnline == isOnline)&&(identical(other.isPlacingOrder, isPlacingOrder) || other.isPlacingOrder == isPlacingOrder)&&(identical(other.placedOrderId, placedOrderId) || other.placedOrderId == placedOrderId)&&(identical(other.paymentFailure, paymentFailure) || other.paymentFailure == paymentFailure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_addresses),config,selectedId,step,actionFailure);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_addresses),config,selectedId,step,actionFailure,isOnline,isPlacingOrder,placedOrderId,paymentFailure);
 
 @override
 String toString() {
-  return 'CheckoutState.loaded(addresses: $addresses, config: $config, selectedId: $selectedId, step: $step, actionFailure: $actionFailure)';
+  return 'CheckoutState.loaded(addresses: $addresses, config: $config, selectedId: $selectedId, step: $step, actionFailure: $actionFailure, isOnline: $isOnline, isPlacingOrder: $isPlacingOrder, placedOrderId: $placedOrderId, paymentFailure: $paymentFailure)';
 }
 
 
@@ -664,11 +744,11 @@ abstract mixin class $CheckoutLoadedCopyWith<$Res> implements $CheckoutStateCopy
   factory $CheckoutLoadedCopyWith(CheckoutLoaded value, $Res Function(CheckoutLoaded) _then) = _$CheckoutLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<Address> addresses, CheckoutConfig config, String? selectedId, CheckoutStep step, Failure? actionFailure
+ List<Address> addresses, CheckoutConfig config, String? selectedId, CheckoutStep step, Failure? actionFailure, bool isOnline, bool isPlacingOrder, String? placedOrderId, Failure? paymentFailure
 });
 
 
-$CheckoutConfigCopyWith<$Res> get config;$FailureCopyWith<$Res>? get actionFailure;
+$CheckoutConfigCopyWith<$Res> get config;$FailureCopyWith<$Res>? get actionFailure;$FailureCopyWith<$Res>? get paymentFailure;
 
 }
 /// @nodoc
@@ -681,13 +761,17 @@ class _$CheckoutLoadedCopyWithImpl<$Res>
 
 /// Create a copy of CheckoutState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? addresses = null,Object? config = null,Object? selectedId = freezed,Object? step = null,Object? actionFailure = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? addresses = null,Object? config = null,Object? selectedId = freezed,Object? step = null,Object? actionFailure = freezed,Object? isOnline = null,Object? isPlacingOrder = null,Object? placedOrderId = freezed,Object? paymentFailure = freezed,}) {
   return _then(CheckoutLoaded(
 addresses: null == addresses ? _self._addresses : addresses // ignore: cast_nullable_to_non_nullable
 as List<Address>,config: null == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
 as CheckoutConfig,selectedId: freezed == selectedId ? _self.selectedId : selectedId // ignore: cast_nullable_to_non_nullable
 as String?,step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as CheckoutStep,actionFailure: freezed == actionFailure ? _self.actionFailure : actionFailure // ignore: cast_nullable_to_non_nullable
+as Failure?,isOnline: null == isOnline ? _self.isOnline : isOnline // ignore: cast_nullable_to_non_nullable
+as bool,isPlacingOrder: null == isPlacingOrder ? _self.isPlacingOrder : isPlacingOrder // ignore: cast_nullable_to_non_nullable
+as bool,placedOrderId: freezed == placedOrderId ? _self.placedOrderId : placedOrderId // ignore: cast_nullable_to_non_nullable
+as String?,paymentFailure: freezed == paymentFailure ? _self.paymentFailure : paymentFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,
   ));
 }
@@ -712,6 +796,18 @@ $FailureCopyWith<$Res>? get actionFailure {
 
   return $FailureCopyWith<$Res>(_self.actionFailure!, (value) {
     return _then(_self.copyWith(actionFailure: value));
+  });
+}/// Create a copy of CheckoutState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$FailureCopyWith<$Res>? get paymentFailure {
+    if (_self.paymentFailure == null) {
+    return null;
+  }
+
+  return $FailureCopyWith<$Res>(_self.paymentFailure!, (value) {
+    return _then(_self.copyWith(paymentFailure: value));
   });
 }
 }

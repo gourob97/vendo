@@ -6,33 +6,42 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../core/error/failures.dart';
 import '../../../../core/error/result.dart';
+import '../../../../core/network/connectivity_observer.dart';
+import '../../../orders/domain/entities/order.dart';
 import '../../domain/entities/address.dart';
 import '../../domain/entities/checkout_config.dart';
 import '../../domain/repositories/address_repository.dart';
 import '../../domain/repositories/checkout_config_repository.dart';
+import '../../domain/usecases/place_order_use_case.dart';
 
 part 'checkout_bloc.freezed.dart';
 part 'checkout_event.dart';
 part 'checkout_state.dart';
 
-/// Checkout stepper. Payment UI is a stub until 7.4.
+/// Checkout stepper: address → review → payment (7.1–7.8).
 enum CheckoutStep { address, review, payment }
 
-/// Route-scoped checkout (7.1–7.3). Address CRUD is [AddressFormCubit].
+/// Route-scoped checkout. Address CRUD is [AddressFormCubit].
 class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   CheckoutBloc({
     required this.addressRepository,
     required this.checkoutConfigRepository,
+    required this.placeOrderUseCase,
+    this.connectivityObserver = const AlwaysOnlineObserver(),
   }) : super(const CheckoutState.loading()) {
     on<CheckoutStarted>(_onStarted, transformer: restartable());
     on<CheckoutAddressSelected>(_onAddressSelected);
     on<CheckoutContinueRequested>(_onContinueRequested);
     on<CheckoutStepRequested>(_onStepRequested);
     on<CheckoutActionFailureCleared>(_onActionFailureCleared);
+    on<CheckoutPayRequested>(_onPayRequested, transformer: droppable());
+    on<CheckoutPayFailureCleared>(_onPayFailureCleared);
   }
 
   final AddressRepository addressRepository;
   final CheckoutConfigRepository checkoutConfigRepository;
+  final PlaceOrderUseCase placeOrderUseCase;
+  final ConnectivityObserver connectivityObserver;
 
   final StreamController<_CheckoutFeedback> _feedback =
       StreamController<_CheckoutFeedback>.broadcast();
@@ -44,6 +53,10 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   var _addressesReady = false;
   var _configReady = false;
   Failure? _fatal;
+  var _isOnline = true;
+  var _isPlacingOrder = false;
+  String? _placedOrderId;
+  Failure? _paymentFailure;
 
   @override
   Future<void> close() async {
@@ -63,6 +76,10 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     _addressesReady = false;
     _configReady = false;
     _fatal = null;
+    _isOnline = true;
+    _isPlacingOrder = false;
+    _placedOrderId = null;
+    _paymentFailure = null;
     await emit.forEach<Object>(
       _checkoutEvents(),
       onData: _onCheckoutEvent,
@@ -98,6 +115,11 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
         },
       );
     }
+    if (event is _OnlineChanged) {
+      if (_isOnline == event.isOnline) return state;
+      _isOnline = event.isOnline;
+      return _afterData();
+    }
     if (event is _CheckoutSelected) {
       _selectedId = event.id;
       return _loaded();
@@ -121,10 +143,36 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
           actionFailure: const Failure.unknown('Select an address'),
         );
       }
+      if (_isPlacingOrder) return _loaded();
       _step = event.step;
       return _loaded();
     }
     if (event is _CheckoutActionCleared) {
+      return _loaded();
+    }
+    if (event is _PayStarted) {
+      _isPlacingOrder = true;
+      _paymentFailure = null;
+      _placedOrderId = null;
+      return _loaded();
+    }
+    if (event is _PayFinished) {
+      _isPlacingOrder = false;
+      return event.result.when(
+        success: (order) {
+          _placedOrderId = order.id;
+          _paymentFailure = null;
+          return _loaded();
+        },
+        failure: (failure) {
+          _placedOrderId = null;
+          _paymentFailure = failure;
+          return _loaded();
+        },
+      );
+    }
+    if (event is _PayFailureCleared) {
+      _paymentFailure = null;
       return _loaded();
     }
     return state;
@@ -153,21 +201,28 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
         (result) => listener.add(_ResultConfig(result)),
         onError: listener.addError,
       );
+      final onlineSub = connectivityObserver.watchOnline().listen(
+        (isOnline) => listener.add(_OnlineChanged(isOnline)),
+        onError: listener.addError,
+      );
       final feedSub = _feedback.stream.listen(listener.add);
       listener
         ..onPause = () {
           addressSub.pause();
           configSub.pause();
+          onlineSub.pause();
           feedSub.pause();
         }
         ..onResume = () {
           addressSub.resume();
           configSub.resume();
+          onlineSub.resume();
           feedSub.resume();
         }
         ..onCancel = () {
           unawaited(addressSub.cancel());
           unawaited(configSub.cancel());
+          unawaited(onlineSub.cancel());
           unawaited(feedSub.cancel());
         };
     });
@@ -206,6 +261,64 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     }
   }
 
+  Future<void> _onPayRequested(
+    CheckoutPayRequested event,
+    Emitter<CheckoutState> _,
+  ) async {
+    if (_isPlacingOrder || _feedback.isClosed) return;
+    if (_step != CheckoutStep.payment || !_hasValidSelection) {
+      _feedback.add(
+        const _PayFinished(
+          Result.failure(Failure.unknown('Select an address')),
+        ),
+      );
+      return;
+    }
+    if (!_isOnline) {
+      _feedback.add(
+        const _PayFinished(
+          Result.failure(
+            Failure.network("You're offline. Connect to complete your order."),
+          ),
+        ),
+      );
+      return;
+    }
+    Address? address;
+    for (final item in _addresses) {
+      if (item.id == _selectedId) {
+        address = item;
+        break;
+      }
+    }
+    final config = _config;
+    if (address == null || config == null) {
+      _feedback.add(
+        const _PayFinished(
+          Result.failure(Failure.unknown('Select an address')),
+        ),
+      );
+      return;
+    }
+
+    _feedback.add(const _PayStarted());
+    final result = await placeOrderUseCase.execute(
+      address: address,
+      config: config,
+    );
+    if (_feedback.isClosed) return;
+    _feedback.add(_PayFinished(result));
+  }
+
+  void _onPayFailureCleared(
+    CheckoutPayFailureCleared event,
+    Emitter<CheckoutState> _,
+  ) {
+    if (!_feedback.isClosed) {
+      _feedback.add(const _PayFailureCleared());
+    }
+  }
+
   CheckoutState _loaded({Failure? actionFailure}) {
     final config = _config;
     if (config == null) return const CheckoutState.loading();
@@ -215,6 +328,10 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       selectedId: _selectedId,
       step: _step,
       actionFailure: actionFailure,
+      isOnline: _isOnline,
+      isPlacingOrder: _isPlacingOrder,
+      placedOrderId: _placedOrderId,
+      paymentFailure: _paymentFailure,
     );
   }
 
@@ -241,6 +358,12 @@ final class _ResultConfig {
   final Result<CheckoutConfig> result;
 }
 
+final class _OnlineChanged {
+  const _OnlineChanged(this.isOnline);
+
+  final bool isOnline;
+}
+
 sealed class _CheckoutFeedback {
   const _CheckoutFeedback();
 }
@@ -263,4 +386,18 @@ final class _CheckoutStepChange extends _CheckoutFeedback {
 
 final class _CheckoutActionCleared extends _CheckoutFeedback {
   const _CheckoutActionCleared();
+}
+
+final class _PayStarted extends _CheckoutFeedback {
+  const _PayStarted();
+}
+
+final class _PayFinished extends _CheckoutFeedback {
+  const _PayFinished(this.result);
+
+  final Result<Order> result;
+}
+
+final class _PayFailureCleared extends _CheckoutFeedback {
+  const _PayFailureCleared();
 }

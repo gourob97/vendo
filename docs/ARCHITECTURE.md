@@ -41,7 +41,7 @@
 | Framework | Flutter (latest stable) | iOS + Android |
 | State | `flutter_bloc`, `bloc_concurrency` | Bloc for flows; Cubit for simple screens |
 | DI | Kiwi | Registration in `core/di/` |
-| HTTP | Dio | Cloud Functions / mock payment only |
+| HTTP | Dio | Mock payment only (Spark interceptor; no Cloud Functions) |
 | Routing | GoRouter | Central config in `core/routing/` |
 | Backend | Firebase | Auth, Firestore, Storage, FCM — no custom server |
 | Models | `freezed`, `json_serializable` | DTOs, entities, states, failures |
@@ -263,7 +263,7 @@ Repositories are the **only** bridge between domain and external systems.
 | `FirestoreCartDataSource` | `cloud_firestore` |
 | `FirestoreOrderDataSource` | `cloud_firestore` |
 | `StorageDataSource` | `firebase_storage` |
-| `PaymentApiDataSource` | **Dio** → Cloud Function |
+| `PaymentApiDataSource` | **Dio** → mock `processPayment` interceptor |
 | `FcmDataSource` | `firebase_messaging` |
 
 ### Rules
@@ -368,8 +368,8 @@ Full list: [IMPLEMENTATION_ORDER.md § Screen Inventory](./IMPLEMENTATION_ORDER.
 
 ### Dio (secondary)
 
-- Mock payment: `POST` to Cloud Function
-- Future: promo validation, admin triggers
+- Mock payment: `POST /processPayment` answered locally by `MockPaymentInterceptor` (Spark; Cloud Functions need Blaze)
+- Future: promo validation, admin triggers (Blaze Functions if you ever upgrade)
 - Auth interceptor attaches Firebase ID token
 - **Do not** use Dio for Firestore reads
 
@@ -462,7 +462,7 @@ CheckoutPage
   → CheckoutBloc.add(SubmitOrder)
     → PlaceOrderUseCase
       → OrderRepository.createOrder()
-      → PaymentRepository.processPayment()   // Dio
+      → PaymentRepository.processPayment()   // Dio (Spark mock interceptor)
       → CartRepository.clearCart()
     → emit CheckoutSuccess(orderId)
 ```

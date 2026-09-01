@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../domain/checkout_pricing.dart';
 import '../../domain/entities/checkout_config.dart';
+import '../money_format.dart';
 
 /// Subtotal, shipping, tax, total (UI_SPECS 7.3).
 class ReviewTotals extends StatelessWidget {
@@ -42,19 +43,19 @@ class ReviewTotals extends StatelessWidget {
         const SizedBox(height: AppSpacing.stackMd),
         _Row(
           label: 'Subtotal',
-          value: _formatUsdCents(subtotalCents),
+          value: formatUsdCents(subtotalCents),
           style: rowStyle(),
         ),
         const SizedBox(height: AppSpacing.stackSm),
         _Row(
           label: 'Shipping',
-          value: _formatUsdCents(config.shippingCents),
+          value: formatUsdCents(config.shippingCents),
           style: rowStyle(),
         ),
         const SizedBox(height: AppSpacing.stackSm),
         _Row(
           label: 'Tax',
-          value: _formatUsdCents(tax),
+          value: formatUsdCents(tax),
           style: rowStyle(),
         ),
         const SizedBox(height: AppSpacing.stackMd),
@@ -62,7 +63,7 @@ class ReviewTotals extends StatelessWidget {
         const SizedBox(height: AppSpacing.stackMd),
         _Row(
           label: 'Total',
-          value: _formatUsdCents(total),
+          value: formatUsdCents(total),
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
           ),
@@ -93,10 +94,4 @@ class _Row extends StatelessWidget {
       ],
     );
   }
-}
-
-String _formatUsdCents(int cents) {
-  final sign = cents < 0 ? '-' : '';
-  final abs = cents.abs();
-  return '$sign\$${abs ~/ 100}.${(abs % 100).toString().padLeft(2, '0')}';
 }
