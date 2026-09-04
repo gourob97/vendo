@@ -44,6 +44,11 @@ class OrderStatusBadge extends StatefulWidget {
         const Color(0xFF15803D),
         const Color(0xFF15803D).withValues(alpha: 0.12),
       ),
+      OrderStatus.unknown => (
+        'Unknown',
+        colors.onSurfaceVariant,
+        colors.surfaceContainerHighest,
+      ),
     };
   }
 }

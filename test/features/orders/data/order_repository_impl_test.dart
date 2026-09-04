@@ -83,6 +83,17 @@ void main() {
     );
   });
 
+  test('getById maps PermissionException to notFound', () async {
+    when(
+      () => dataSource.getById('foreign'),
+    ).thenThrow(const PermissionException('Permission denied'));
+
+    expect(
+      await repo.getById('foreign'),
+      const Result<Order>.failure(Failure.notFound('Order not found')),
+    );
+  });
+
   test('findByPaymentId maps a hit', () async {
     when(() => dataSource.findByPaymentId('pay_1')).thenAnswer((_) async => dto);
 
@@ -162,6 +173,17 @@ void main() {
 
     expect(
       await repo.watchOrder('missing').first,
+      const Result<Order>.failure(Failure.notFound('Order not found')),
+    );
+  });
+
+  test('watchOrder maps PermissionException to Failure.notFound', () async {
+    when(() => dataSource.watchById('foreign')).thenAnswer(
+      (_) => Stream.error(const PermissionException('Permission denied')),
+    );
+
+    expect(
+      await repo.watchOrder('foreign').first,
       const Result<Order>.failure(Failure.notFound('Order not found')),
     );
   });

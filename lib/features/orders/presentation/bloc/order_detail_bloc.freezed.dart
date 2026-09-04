@@ -346,11 +346,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( Order order)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( Order order,  Failure? streamFailure)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case OrderDetailLoading() when loading != null:
 return loading();case OrderDetailLoaded() when loaded != null:
-return loaded(_that.order);case OrderDetailError() when error != null:
+return loaded(_that.order,_that.streamFailure);case OrderDetailError() when error != null:
 return error(_that.failure);case _:
   return orElse();
 
@@ -369,11 +369,11 @@ return error(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( Order order)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( Order order,  Failure? streamFailure)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
 switch (_that) {
 case OrderDetailLoading():
 return loading();case OrderDetailLoaded():
-return loaded(_that.order);case OrderDetailError():
+return loaded(_that.order,_that.streamFailure);case OrderDetailError():
 return error(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -388,11 +388,11 @@ return error(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( Order order)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( Order order,  Failure? streamFailure)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
 switch (_that) {
 case OrderDetailLoading() when loading != null:
 return loading();case OrderDetailLoaded() when loaded != null:
-return loaded(_that.order);case OrderDetailError() when error != null:
+return loaded(_that.order,_that.streamFailure);case OrderDetailError() when error != null:
 return error(_that.failure);case _:
   return null;
 
@@ -437,10 +437,11 @@ String toString() {
 
 
 class OrderDetailLoaded implements OrderDetailState {
-  const OrderDetailLoaded(this.order);
+  const OrderDetailLoaded(this.order, {this.streamFailure});
   
 
  final  Order order;
+ final  Failure? streamFailure;
 
 /// Create a copy of OrderDetailState
 /// with the given fields replaced by the non-null parameter values.
@@ -452,16 +453,16 @@ $OrderDetailLoadedCopyWith<OrderDetailLoaded> get copyWith => _$OrderDetailLoade
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderDetailLoaded&&(identical(other.order, order) || other.order == order));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderDetailLoaded&&(identical(other.order, order) || other.order == order)&&(identical(other.streamFailure, streamFailure) || other.streamFailure == streamFailure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,order);
+int get hashCode => Object.hash(runtimeType,order,streamFailure);
 
 @override
 String toString() {
-  return 'OrderDetailState.loaded(order: $order)';
+  return 'OrderDetailState.loaded(order: $order, streamFailure: $streamFailure)';
 }
 
 
@@ -472,11 +473,11 @@ abstract mixin class $OrderDetailLoadedCopyWith<$Res> implements $OrderDetailSta
   factory $OrderDetailLoadedCopyWith(OrderDetailLoaded value, $Res Function(OrderDetailLoaded) _then) = _$OrderDetailLoadedCopyWithImpl;
 @useResult
 $Res call({
- Order order
+ Order order, Failure? streamFailure
 });
 
 
-$OrderCopyWith<$Res> get order;
+$OrderCopyWith<$Res> get order;$FailureCopyWith<$Res>? get streamFailure;
 
 }
 /// @nodoc
@@ -489,10 +490,11 @@ class _$OrderDetailLoadedCopyWithImpl<$Res>
 
 /// Create a copy of OrderDetailState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? order = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? order = null,Object? streamFailure = freezed,}) {
   return _then(OrderDetailLoaded(
 null == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
-as Order,
+as Order,streamFailure: freezed == streamFailure ? _self.streamFailure : streamFailure // ignore: cast_nullable_to_non_nullable
+as Failure?,
   ));
 }
 
@@ -504,6 +506,18 @@ $OrderCopyWith<$Res> get order {
   
   return $OrderCopyWith<$Res>(_self.order, (value) {
     return _then(_self.copyWith(order: value));
+  });
+}/// Create a copy of OrderDetailState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$FailureCopyWith<$Res>? get streamFailure {
+    if (_self.streamFailure == null) {
+    return null;
+  }
+
+  return $FailureCopyWith<$Res>(_self.streamFailure!, (value) {
+    return _then(_self.copyWith(streamFailure: value));
   });
 }
 }

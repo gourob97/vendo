@@ -102,6 +102,7 @@ class _OrdersList extends StatelessWidget {
       onNotification: (notification) {
         if (hasMore &&
             !isLoadingMore &&
+            loadMoreFailure == null &&
             notification.metrics.extentAfter < 240) {
           context.read<OrderListBloc>().add(
             const OrderListEvent.loadMoreRequested(),

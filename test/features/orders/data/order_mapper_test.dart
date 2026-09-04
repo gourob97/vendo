@@ -57,4 +57,24 @@ void main() {
     expect(back.items.single.name, 'Headphones');
     expect(back.address.city, 'Dhaka');
   });
+
+  test('unknown status string maps to OrderStatus.unknown', () {
+    final order = OrderMapper.toEntity(
+      OrderDto(
+        id: dto.id,
+        orderNumber: dto.orderNumber,
+        userId: dto.userId,
+        status: 'shiping',
+        items: dto.items,
+        address: dto.address,
+        subtotalCents: dto.subtotalCents,
+        shippingCents: dto.shippingCents,
+        taxCents: dto.taxCents,
+        totalCents: dto.totalCents,
+        paymentId: dto.paymentId,
+        createdAt: dto.createdAt,
+      ),
+    );
+    expect(order.status, OrderStatus.unknown);
+  });
 }

@@ -92,10 +92,11 @@ abstract final class OrderMapper {
 
   static OrderStatus _statusFromString(String raw) {
     return switch (raw) {
+      'placed' => OrderStatus.placed,
       'confirmed' => OrderStatus.confirmed,
       'shipped' => OrderStatus.shipped,
       'delivered' => OrderStatus.delivered,
-      _ => OrderStatus.placed,
+      _ => OrderStatus.unknown,
     };
   }
 
@@ -105,6 +106,7 @@ abstract final class OrderMapper {
       OrderStatus.confirmed => 'confirmed',
       OrderStatus.shipped => 'shipped',
       OrderStatus.delivered => 'delivered',
+      OrderStatus.unknown => 'unknown',
     };
   }
 }

@@ -22,7 +22,9 @@ class OrderStatusTimeline extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final currentIndex = status.index;
+    // unknown → all steps upcoming (index past none of the four statuses).
+    final currentIndex =
+        status == OrderStatus.unknown ? -1 : status.index;
     final last = _steps.length - 1;
 
     return Row(

@@ -22,7 +22,9 @@ class OrderRepositoryImpl implements OrderRepository {
 
   @override
   Future<Result<Order>> getById(String id) {
-    return _guard(() => _dataSource.getById(id).then(OrderMapper.toEntity));
+    return _guardOrderRead(
+      () => _dataSource.getById(id).then(OrderMapper.toEntity),
+    );
   }
 
   @override
@@ -33,8 +35,9 @@ class OrderRepositoryImpl implements OrderRepository {
       }
     } on NetworkException catch (e) {
       yield Result.failure(Failure.network(e.message));
-    } on PermissionException catch (e) {
-      yield Result.failure(Failure.permission(e.message));
+    } on PermissionException catch (_) {
+      // Missing / foreign docs fail rules before exists==false is visible.
+      yield const Result.failure(Failure.notFound('Order not found'));
     } on AuthException catch (e) {
       yield Result.failure(Failure.auth(e.message));
     } on NotFoundException catch (e) {
@@ -66,6 +69,27 @@ class OrderRepositoryImpl implements OrderRepository {
         nextCursor: page.nextCursor,
       );
     });
+  }
+
+  /// Single-order reads: permission-denied ≈ not found under owner-only rules.
+  Future<Result<Order>> _guardOrderRead(Future<Order> Function() action) async {
+    try {
+      return Result.success(await action());
+    } on NetworkException catch (e) {
+      return Result.failure(Failure.network(e.message));
+    } on PermissionException catch (_) {
+      return const Result.failure(Failure.notFound('Order not found'));
+    } on AuthException catch (e) {
+      return Result.failure(Failure.auth(e.message));
+    } on NotFoundException catch (e) {
+      return Result.failure(Failure.notFound(e.message));
+    } on ServerException catch (e) {
+      return Result.failure(Failure.server(e.message));
+    } on AppException catch (e) {
+      return Result.failure(Failure.unknown(e.message));
+    } catch (e) {
+      return Result.failure(Failure.unknown(e.toString()));
+    }
   }
 
   Future<Result<Order?>> _guardNullable(Future<Order?> Function() action) async {

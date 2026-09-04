@@ -2,7 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'order.freezed.dart';
 
-enum OrderStatus { placed, confirmed, shipped, delivered }
+enum OrderStatus { placed, confirmed, shipped, delivered, unknown }
 
 /// Address frozen onto the order at pay time.
 @freezed

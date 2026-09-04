@@ -8,6 +8,7 @@ import '../../../../core/routing/app_routes.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_error_view.dart';
 import '../../../../shared/widgets/app_loading_skeleton.dart';
+import '../../../../shared/widgets/app_snackbar.dart';
 import '../../domain/entities/order.dart';
 import '../bloc/order_detail_bloc.dart';
 import '../widgets/order_detail_line_item.dart';
@@ -34,7 +35,20 @@ class OrderDetailPage extends StatelessWidget {
           },
         ),
       ),
-      body: BlocBuilder<OrderDetailBloc, OrderDetailState>(
+      body: BlocConsumer<OrderDetailBloc, OrderDetailState>(
+        listenWhen: (previous, current) {
+          final prev = previous is OrderDetailLoaded ? previous : null;
+          final curr = current is OrderDetailLoaded ? current : null;
+          if (curr?.streamFailure == null) return false;
+          return curr!.streamFailure != prev?.streamFailure;
+        },
+        listener: (context, state) {
+          if (state is! OrderDetailLoaded) return;
+          final failure = state.streamFailure;
+          if (failure != null) {
+            AppSnackBar.error(context, message: failure.message);
+          }
+        },
         builder: (context, state) {
           return state.when(
             loading: () => const Padding(
@@ -51,7 +65,7 @@ class OrderDetailPage extends StatelessWidget {
                 ],
               ),
             ),
-            loaded: (order) => _OrderDetailBody(order: order),
+            loaded: (order, _) => _OrderDetailBody(order: order),
             error: (failure) => AppErrorView(
               title: "Couldn't load order",
               message: failure.message,
@@ -65,6 +79,7 @@ class OrderDetailPage extends StatelessWidget {
     );
   }
 }
+
 
 class _OrderDetailBody extends StatefulWidget {
   const _OrderDetailBody({required this.order});

@@ -22,13 +22,18 @@ class OrderListBloc extends Bloc<OrderListEvent, OrderListState> {
 
   final OrderRepository orderRepository;
 
+  /// Bumped on started / retried / refresh so in-flight load-more cannot
+  /// overwrite a newer first-page result.
+  int _generation = 0;
+
   Future<void> _onStarted(
     OrderListStarted event,
     Emitter<OrderListState> emit,
   ) async {
+    final gen = ++_generation;
     emit(const OrderListState.loading());
     final result = await orderRepository.listMine();
-    if (emit.isDone) return;
+    if (emit.isDone || gen != _generation) return;
     result.when(
       success: (page) => emit(
         OrderListState.loaded(
@@ -54,9 +59,10 @@ class OrderListBloc extends Bloc<OrderListEvent, OrderListState> {
     final current = state;
     if (current is! OrderListLoaded) return;
 
+    final gen = ++_generation;
     emit(current.copyWith(isRefreshing: true, refreshFailure: null));
     final result = await orderRepository.listMine();
-    if (emit.isDone) return;
+    if (emit.isDone || gen != _generation) return;
     result.when(
       success: (page) => emit(
         OrderListState.loaded(
@@ -79,9 +85,10 @@ class OrderListBloc extends Bloc<OrderListEvent, OrderListState> {
     final cursor = current.nextCursor;
     if (cursor == null || current.isLoadingMore) return;
 
+    final gen = _generation;
     emit(current.copyWith(isLoadingMore: true, loadMoreFailure: null));
     final result = await orderRepository.listMine(startAfterId: cursor);
-    if (emit.isDone) return;
+    if (emit.isDone || gen != _generation) return;
     result.when(
       success: (page) {
         final existingIds = {for (final o in current.orders) o.id};

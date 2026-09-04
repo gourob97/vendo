@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -11,6 +13,7 @@ import '../../../../helpers/mocks.dart';
 
 void main() {
   late MockOrderRepository repo;
+  late Completer<Result<OrderPage>> loadMoreCompleter;
 
   const address = OrderAddress(
     recipientName: 'Ada',
@@ -42,6 +45,19 @@ void main() {
     totalCents: 2600,
     paymentId: 'pay_2',
     createdAt: DateTime.utc(2026, 9, 2),
+  );
+
+  final third = Order(
+    id: 'o3',
+    orderNumber: 'ORD-20260903-O3',
+    userId: 'u1',
+    address: address,
+    subtotalCents: 3000,
+    shippingCents: 500,
+    taxCents: 150,
+    totalCents: 3650,
+    paymentId: 'pay_3',
+    createdAt: DateTime.utc(2026, 9, 3),
   );
 
   OrderListBloc buildBloc() => OrderListBloc(orderRepository: repo);
@@ -210,5 +226,46 @@ void main() {
     verify: (_) {
       verifyNever(() => repo.listMine());
     },
+  );
+
+  blocTest<OrderListBloc, OrderListState>(
+    'refresh discards in-flight loadMore result',
+    build: () {
+      loadMoreCompleter = Completer<Result<OrderPage>>();
+      when(() => repo.listMine(startAfterId: 'o1')).thenAnswer(
+        (_) => loadMoreCompleter.future,
+      );
+      when(() => repo.listMine()).thenAnswer(
+        (_) async => Result.success(
+          OrderPage(items: [second], nextCursor: 'o2'),
+        ),
+      );
+      return buildBloc();
+    },
+    seed: () => OrderListState.loaded(orders: [first], nextCursor: 'o1'),
+    act: (bloc) async {
+      bloc.add(const OrderListEvent.loadMoreRequested());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const OrderListEvent.refreshRequested());
+      await Future<void>.delayed(Duration.zero);
+      loadMoreCompleter.complete(
+        Result.success(OrderPage(items: [third])),
+      );
+      await Future<void>.delayed(Duration.zero);
+    },
+    expect: () => [
+      OrderListState.loaded(
+        orders: [first],
+        nextCursor: 'o1',
+        isLoadingMore: true,
+      ),
+      OrderListState.loaded(
+        orders: [first],
+        nextCursor: 'o1',
+        isLoadingMore: true,
+        isRefreshing: true,
+      ),
+      OrderListState.loaded(orders: [second], nextCursor: 'o2'),
+    ],
   );
 }

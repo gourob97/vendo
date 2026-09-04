@@ -136,4 +136,26 @@ void main() {
       OrderDetailState.loaded(order),
     ],
   );
+
+  blocTest<OrderDetailBloc, OrderDetailState>(
+    'keeps last order and sets streamFailure when watch fails after load',
+    build: () {
+      when(() => repo.watchOrder('o1')).thenAnswer(
+        (_) async* {
+          yield Result.success(order);
+          yield const Result.failure(Failure.network('offline'));
+        },
+      );
+      return buildBloc();
+    },
+    act: (bloc) => bloc.add(const OrderDetailEvent.started()),
+    expect: () => [
+      const OrderDetailState.loading(),
+      OrderDetailState.loaded(order),
+      OrderDetailState.loaded(
+        order,
+        streamFailure: const Failure.network('offline'),
+      ),
+    ],
+  );
 }

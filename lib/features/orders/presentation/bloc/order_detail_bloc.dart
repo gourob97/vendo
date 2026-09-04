@@ -38,10 +38,28 @@ class OrderDetailBloc extends Bloc<OrderDetailEvent, OrderDetailState> {
     await emit.forEach(
       orderRepository.watchOrder(orderId),
       onData: (result) => result.when(
-        success: OrderDetailState.loaded,
-        failure: OrderDetailState.error,
+        success: (order) => OrderDetailState.loaded(order),
+        failure: (failure) {
+          final previous = state;
+          if (previous is OrderDetailLoaded) {
+            return OrderDetailState.loaded(
+              previous.order,
+              streamFailure: failure,
+            );
+          }
+          return OrderDetailState.error(failure);
+        },
       ),
-      onError: (_, _) => const OrderDetailState.error(Failure.unknown()),
+      onError: (_, _) {
+        final previous = state;
+        if (previous is OrderDetailLoaded) {
+          return OrderDetailState.loaded(
+            previous.order,
+            streamFailure: const Failure.unknown(),
+          );
+        }
+        return const OrderDetailState.error(Failure.unknown());
+      },
     );
   }
 
