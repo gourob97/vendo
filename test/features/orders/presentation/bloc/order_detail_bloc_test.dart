@@ -62,15 +62,17 @@ void main() {
       const OrderDetailState.error(Failure.notFound('Order not found')),
     ],
     verify: (_) {
-      verifyNever(() => repo.getById(any()));
+      verifyNever(() => repo.watchOrder(any()));
     },
   );
 
   blocTest<OrderDetailBloc, OrderDetailState>(
     'started emits loaded on success',
     build: () {
-      when(() => repo.getById('o1')).thenAnswer(
-        (_) async => Result.success(order),
+      when(() => repo.watchOrder('o1')).thenAnswer(
+        (_) async* {
+          yield Result.success(order);
+        },
       );
       return buildBloc();
     },
@@ -82,10 +84,31 @@ void main() {
   );
 
   blocTest<OrderDetailBloc, OrderDetailState>(
+    'started re-emits when the stream status changes',
+    build: () {
+      when(() => repo.watchOrder('o1')).thenAnswer(
+        (_) async* {
+          yield Result.success(order);
+          yield Result.success(order.copyWith(status: OrderStatus.shipped));
+        },
+      );
+      return buildBloc();
+    },
+    act: (bloc) => bloc.add(const OrderDetailEvent.started()),
+    expect: () => [
+      const OrderDetailState.loading(),
+      OrderDetailState.loaded(order),
+      OrderDetailState.loaded(order.copyWith(status: OrderStatus.shipped)),
+    ],
+  );
+
+  blocTest<OrderDetailBloc, OrderDetailState>(
     'started emits error when the repo fails',
     build: () {
-      when(() => repo.getById('o1')).thenAnswer(
-        (_) async => const Result.failure(Failure.server('down')),
+      when(() => repo.watchOrder('o1')).thenAnswer(
+        (_) async* {
+          yield const Result.failure(Failure.server('down'));
+        },
       );
       return buildBloc();
     },
@@ -97,10 +120,12 @@ void main() {
   );
 
   blocTest<OrderDetailBloc, OrderDetailState>(
-    'retried reloads the order',
+    'retried re-subscribes to the order stream',
     build: () {
-      when(() => repo.getById('o1')).thenAnswer(
-        (_) async => Result.success(order),
+      when(() => repo.watchOrder('o1')).thenAnswer(
+        (_) async* {
+          yield Result.success(order);
+        },
       );
       return buildBloc();
     },

@@ -139,4 +139,30 @@ void main() {
       const Result.failure(Failure.notFound('Order cursor not found')),
     );
   });
+
+  test('watchOrder maps DTOs to entities', () async {
+    when(() => dataSource.watchById('oid')).thenAnswer(
+      (_) => Stream.value(dto),
+    );
+
+    final result = await repo.watchOrder('oid').first;
+    result.when(
+      success: (value) {
+        expect(value.id, 'oid');
+        expect(value.status, OrderStatus.placed);
+      },
+      failure: (_) => fail('expected success'),
+    );
+  });
+
+  test('watchOrder maps NotFoundException to Failure.notFound', () async {
+    when(() => dataSource.watchById('missing')).thenAnswer(
+      (_) => Stream.error(const NotFoundException('Order not found')),
+    );
+
+    expect(
+      await repo.watchOrder('missing').first,
+      const Result<Order>.failure(Failure.notFound('Order not found')),
+    );
+  });
 }

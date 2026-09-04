@@ -8,6 +8,9 @@ abstract class OrderRepository {
 
   Future<Result<Order>> getById(String id);
 
+  /// Live snapshots for `orders/{id}` (8.3). Emits [Failure.notFound] if missing.
+  Stream<Result<Order>> watchOrder(String id);
+
   /// Existing order for this mock payment, if any (`null` = none).
   Future<Result<Order?>> findByPaymentId(String paymentId);
 

@@ -101,6 +101,41 @@ class FirestoreOrderDataSource {
     }
   }
 
+  /// Live `orders/{id}` snapshots. Missing docs throw [NotFoundException].
+  Stream<OrderDto> watchById(String id) {
+    final db = firestore;
+    final trimmed = id.trim();
+    if (trimmed.isEmpty) {
+      return Stream.error(const NotFoundException('Order not found'));
+    }
+    try {
+      _requireUid();
+    } on AppException catch (e) {
+      return Stream.error(e);
+    }
+    if (db == null) {
+      return Stream.error(const ServerException('Firebase not configured'));
+    }
+
+    return db
+        .collection(AppConstants.ordersCollection)
+        .doc(trimmed)
+        .snapshots()
+        .map((snap) {
+          final data = snap.data();
+          if (!snap.exists || data == null) {
+            throw const NotFoundException('Order not found');
+          }
+          return OrderDto.fromJson(snap.id, {
+            ...data,
+            'createdAt': _readDateTime(data['createdAt']),
+          });
+        })
+        .handleError((Object error, StackTrace stack) {
+          Error.throwWithStackTrace(_mapStreamError(error), stack);
+        });
+  }
+
   /// Current user's orders, newest first. Pass [startAfterId] for the next page.
   Future<OrderDtoPage> listMine({String? startAfterId}) async {
     final db = firestore;
@@ -164,6 +199,12 @@ class FirestoreOrderDataSource {
     if (value is DateTime) return value;
     if (value is Timestamp) return value.toDate();
     return null;
+  }
+
+  AppException _mapStreamError(Object error) {
+    if (error is AppException) return error;
+    if (error is FirebaseException) return _mapFirebaseException(error);
+    return UnknownException(error.toString());
   }
 
   AppException _mapFirebaseException(FirebaseException e) {

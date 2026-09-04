@@ -26,6 +26,29 @@ class OrderRepositoryImpl implements OrderRepository {
   }
 
   @override
+  Stream<Result<Order>> watchOrder(String id) async* {
+    try {
+      await for (final dto in _dataSource.watchById(id)) {
+        yield Result.success(OrderMapper.toEntity(dto));
+      }
+    } on NetworkException catch (e) {
+      yield Result.failure(Failure.network(e.message));
+    } on PermissionException catch (e) {
+      yield Result.failure(Failure.permission(e.message));
+    } on AuthException catch (e) {
+      yield Result.failure(Failure.auth(e.message));
+    } on NotFoundException catch (e) {
+      yield Result.failure(Failure.notFound(e.message));
+    } on ServerException catch (e) {
+      yield Result.failure(Failure.server(e.message));
+    } on AppException catch (e) {
+      yield Result.failure(Failure.unknown(e.message));
+    } catch (e) {
+      yield Result.failure(Failure.unknown(e.toString()));
+    }
+  }
+
+  @override
   Future<Result<Order?>> findByPaymentId(String paymentId) {
     return _guardNullable(() async {
       final dto = await _dataSource.findByPaymentId(paymentId);

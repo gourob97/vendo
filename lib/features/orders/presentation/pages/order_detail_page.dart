@@ -10,8 +10,9 @@ import '../../domain/entities/order.dart';
 import '../bloc/order_detail_bloc.dart';
 import '../widgets/order_detail_line_item.dart';
 import '../widgets/order_status_badge.dart';
+import '../widgets/order_status_timeline.dart';
 
-/// Full order detail by ID (8.2). Timeline lands in 8.4.
+/// Full order detail by ID with live status stream (8.2–8.4).
 class OrderDetailPage extends StatelessWidget {
   const OrderDetailPage({super.key});
 
@@ -105,6 +106,8 @@ class _OrderDetailBody extends StatelessWidget {
             OrderStatusBadge(status: order.status),
           ],
         ),
+        const SizedBox(height: AppSpacing.stackLg),
+        OrderStatusTimeline(status: order.status),
         const SizedBox(height: AppSpacing.stackLg),
         Text(
           'Items',

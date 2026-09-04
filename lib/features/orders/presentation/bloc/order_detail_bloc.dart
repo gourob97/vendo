@@ -10,8 +10,7 @@ part 'order_detail_bloc.freezed.dart';
 part 'order_detail_event.dart';
 part 'order_detail_state.dart';
 
-/// Route-scoped order detail (8.2). One-shot [getById] for now;
-/// 8.3 will subscribe via [OrderRepository] stream.
+/// Route-scoped order detail with live status (8.2 / 8.3).
 class OrderDetailBloc extends Bloc<OrderDetailEvent, OrderDetailState> {
   OrderDetailBloc({
     required this.orderRepository,
@@ -36,11 +35,13 @@ class OrderDetailBloc extends Bloc<OrderDetailEvent, OrderDetailState> {
     }
 
     emit(const OrderDetailState.loading());
-    final result = await orderRepository.getById(orderId);
-    if (emit.isDone) return;
-    result.when(
-      success: (order) => emit(OrderDetailState.loaded(order)),
-      failure: (failure) => emit(OrderDetailState.error(failure)),
+    await emit.forEach(
+      orderRepository.watchOrder(orderId),
+      onData: (result) => result.when(
+        success: OrderDetailState.loaded,
+        failure: OrderDetailState.error,
+      ),
+      onError: (_, _) => const OrderDetailState.error(Failure.unknown()),
     );
   }
 
