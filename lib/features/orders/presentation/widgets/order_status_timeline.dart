@@ -4,6 +4,8 @@ import '../../../../shared/theme/app_spacing.dart';
 import '../../domain/entities/order.dart';
 
 /// Horizontal fulfillment stepper: Placed → Confirmed → Shipped → Delivered (8.4).
+///
+/// The current step uses a subtle brand-color ring pulse.
 class OrderStatusTimeline extends StatelessWidget {
   const OrderStatusTimeline({super.key, required this.status});
 
@@ -31,7 +33,7 @@ class OrderStatusTimeline extends StatelessWidget {
             child: Column(
               children: [
                 SizedBox(
-                  height: 36,
+                  height: 40,
                   child: Row(
                     children: [
                       Expanded(
@@ -123,7 +125,7 @@ class _StepIcon extends StatelessWidget {
       ),
     };
 
-    return Container(
+    final circle = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -139,6 +141,83 @@ class _StepIcon extends StatelessWidget {
         size: 18,
         color: fg,
       ),
+    );
+
+    if (phase != _StepPhase.current) return circle;
+
+    return _PulsingRing(
+      color: colors.primary,
+      child: circle,
+    );
+  }
+}
+
+/// Soft expanding ring behind the current step (8.4).
+class _PulsingRing extends StatefulWidget {
+  const _PulsingRing({required this.color, required this.child});
+
+  final Color color;
+  final Widget child;
+
+  @override
+  State<_PulsingRing> createState() => _PulsingRingState();
+}
+
+class _PulsingRingState extends State<_PulsingRing>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _scale;
+  late final Animation<double> _opacity;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
+    _scale = Tween<double>(begin: 1, end: 1.22).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+    _opacity = Tween<double>(begin: 0.35, end: 0.08).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Stack(
+          alignment: Alignment.center,
+          clipBehavior: Clip.none,
+          children: [
+            Transform.scale(
+              scale: _scale.value,
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: widget.color.withValues(alpha: _opacity.value),
+                    width: 2,
+                  ),
+                ),
+              ),
+            ),
+            child!,
+          ],
+        );
+      },
+      child: widget.child,
     );
   }
 }

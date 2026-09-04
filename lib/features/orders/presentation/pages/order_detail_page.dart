@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -64,15 +66,60 @@ class OrderDetailPage extends StatelessWidget {
   }
 }
 
-class _OrderDetailBody extends StatelessWidget {
+class _OrderDetailBody extends StatefulWidget {
   const _OrderDetailBody({required this.order});
 
   final Order order;
 
   @override
+  State<_OrderDetailBody> createState() => _OrderDetailBodyState();
+}
+
+class _OrderDetailBodyState extends State<_OrderDetailBody> {
+  OrderStatus? _previousStatus;
+  bool _pulseBadge = false;
+  bool _showUpdatedJustNow = false;
+  Timer? _updateHintTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _previousStatus = widget.order.status;
+  }
+
+  @override
+  void didUpdateWidget(covariant _OrderDetailBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final next = widget.order.status;
+    final prev = _previousStatus;
+    if (prev != null && prev != next) {
+      _updateHintTimer?.cancel();
+      setState(() {
+        _pulseBadge = true;
+        _showUpdatedJustNow = true;
+      });
+      _updateHintTimer = Timer(const Duration(milliseconds: 2500), () {
+        if (!mounted) return;
+        setState(() {
+          _pulseBadge = false;
+          _showUpdatedJustNow = false;
+        });
+      });
+    }
+    _previousStatus = next;
+  }
+
+  @override
+  void dispose() {
+    _updateHintTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final order = widget.order;
     final dateLabel = _formatOrderDate(order.createdAt);
 
     return ListView(
@@ -103,11 +150,21 @@ class _OrderDetailBody extends StatelessWidget {
                 ],
               ),
             ),
-            OrderStatusBadge(status: order.status),
+            OrderStatusBadge(status: order.status, pulse: _pulseBadge),
           ],
         ),
         const SizedBox(height: AppSpacing.stackLg),
         OrderStatusTimeline(status: order.status),
+        if (_showUpdatedJustNow) ...[
+          const SizedBox(height: AppSpacing.stackSm),
+          Text(
+            'Updated just now',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.stackLg),
         Text(
           'Items',
