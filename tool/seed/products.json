@@ -359,5 +359,320 @@
       { "id": "jacket-m", "size": "M", "stockQty": 0 },
       { "id": "jacket-l", "size": "L", "stockQty": 0 }
     ]
+  },
+  {
+    "id": "cotton-hoodie",
+    "name": "Cotton Hoodie",
+    "priceCents": 5400,
+    "description": "Midweight fleece hoodie with a kangaroo pocket and ribbed cuffs. Searchable as hoodie.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "fashion",
+    "stockQty": 0,
+    "variants": [
+      { "id": "hoodie-s", "size": "S", "stockQty": 5 },
+      { "id": "hoodie-m", "size": "M", "stockQty": 11 },
+      { "id": "hoodie-l", "size": "L", "stockQty": 7 }
+    ]
+  },
+  {
+    "id": "linen-shirt",
+    "name": "Linen Shirt",
+    "priceCents": 4800,
+    "description": "Breathable linen button-up for warm weather. Pair with sneakers or sandals.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "fashion",
+    "stockQty": 14
+  },
+  {
+    "id": "aviator-sunglasses",
+    "name": "Aviator Sunglasses",
+    "priceCents": 7200,
+    "compareAtPriceCents": 9500,
+    "description": "UV400 aviators with polarized lenses and a slim metal frame.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "fashion",
+    "stockQty": 22
+  },
+  {
+    "id": "crossbody-bag",
+    "name": "Crossbody Bag",
+    "priceCents": 6100,
+    "description": "Compact nylon crossbody with an adjustable strap and RFID pocket.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "fashion",
+    "stockQty": 9
+  },
+  {
+    "id": "crew-socks-pack",
+    "name": "Crew Socks 3-Pack",
+    "priceCents": 1600,
+    "description": "Budget-friendly cotton crew socks. Good for price-range filter demos under $20.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "fashion",
+    "stockQty": 45
+  },
+  {
+    "id": "ceramic-mug-set",
+    "name": "Ceramic Mug Set",
+    "priceCents": 2800,
+    "description": "Set of four 12oz ceramic mugs. Dishwasher and microwave safe.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": true,
+    "featuredSortOrder": 7,
+    "categoryId": "home",
+    "stockQty": 30
+  },
+  {
+    "id": "throw-blanket",
+    "name": "Knit Throw Blanket",
+    "priceCents": 5200,
+    "description": "Soft knit throw for the couch. Machine washable on gentle cycle.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1580301762395-21ce84d00bc6?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "home",
+    "stockQty": 16
+  },
+  {
+    "id": "scented-candle",
+    "name": "Scented Candle",
+    "priceCents": 2200,
+    "description": "Soy wax candle with a 40-hour burn time. Cedar and bergamot scent.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1603006905003-be475563bc59?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "home",
+    "stockQty": 27
+  },
+  {
+    "id": "desk-organizer",
+    "name": "Bamboo Desk Organizer",
+    "priceCents": 3400,
+    "description": "Bamboo tray with compartments for pens, sticky notes, and chargers.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1484480974693-6ca0a06bd675?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "home",
+    "stockQty": 19
+  },
+  {
+    "id": "storage-baskets",
+    "name": "Woven Storage Baskets",
+    "priceCents": 4100,
+    "description": "Pair of woven baskets for blankets, toys, or pantry overflow.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "home",
+    "stockQty": 11
+  },
+  {
+    "id": "kitchen-knife-set",
+    "name": "Kitchen Knife Set",
+    "priceCents": 12900,
+    "compareAtPriceCents": 15900,
+    "description": "Five-piece stainless knife set with a wooden block and honing rod.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1593618998160-e34014e67546?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "home",
+    "stockQty": 8
+  },
+  {
+    "id": "pour-over-kettle",
+    "name": "Pour-Over Kettle",
+    "priceCents": 4600,
+    "description": "Gooseneck kettle with precise pour control for coffee and tea.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "home",
+    "stockQty": 13
+  },
+  {
+    "id": "memory-foam-pillow",
+    "name": "Memory Foam Pillow",
+    "priceCents": 3900,
+    "description": "Contoured memory foam pillow with a removable washable cover.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "home",
+    "stockQty": 24
+  },
+  {
+    "id": "wall-shelf",
+    "name": "Floating Wall Shelf",
+    "priceCents": 3100,
+    "description": "24-inch floating shelf with hidden brackets. Holds up to 25 lb.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "home",
+    "stockQty": 17
+  },
+  {
+    "id": "plant-pot-set",
+    "name": "Ceramic Plant Pot Set",
+    "priceCents": 3600,
+    "description": "Three nested ceramic pots with drainage holes and matching saucers.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1485955900006-10f4d324aa56?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "home",
+    "stockQty": 15
+  },
+  {
+    "id": "table-lamp",
+    "name": "Minimal Table Lamp",
+    "priceCents": 6800,
+    "description": "Matte table lamp with a fabric shade and soft ambient light.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1507473885805-3e108d4266e2?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": true,
+    "featuredSortOrder": 8,
+    "categoryId": "home",
+    "stockQty": 10
+  },
+  {
+    "id": "cutting-board",
+    "name": "Walnut Cutting Board",
+    "priceCents": 4400,
+    "description": "End-grain walnut board with juice groove. Hand wash only.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1593618998160-e34014e67546?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "home",
+    "stockQty": 12
+  },
+  {
+    "id": "yoga-mat",
+    "name": "Yoga Mat",
+    "priceCents": 3500,
+    "description": "Non-slip 6mm yoga mat with a carrying strap. Easy search hit for yoga.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": true,
+    "featuredSortOrder": 9,
+    "categoryId": "sports",
+    "stockQty": 20
+  },
+  {
+    "id": "dumbbell-set",
+    "name": "Adjustable Dumbbell Set",
+    "priceCents": 18900,
+    "description": "Pair of adjustable dumbbells from 5–25 lb with a compact stand.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "sports",
+    "stockQty": 6
+  },
+  {
+    "id": "running-shorts",
+    "name": "Running Shorts",
+    "priceCents": 2900,
+    "description": "Lightweight running shorts with a zip pocket and built-in liner.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "sports",
+    "stockQty": 0,
+    "variants": [
+      { "id": "shorts-s", "size": "S", "stockQty": 4 },
+      { "id": "shorts-m", "size": "M", "stockQty": 9 },
+      { "id": "shorts-l", "size": "L", "stockQty": 6 }
+    ]
+  },
+  {
+    "id": "resistance-bands",
+    "name": "Resistance Bands Set",
+    "priceCents": 2400,
+    "description": "Five-loop resistance bands from light to extra-heavy with a carry bag.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1598289431512-b97b0917affc?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "sports",
+    "stockQty": 28
+  },
+  {
+    "id": "hiking-daypack",
+    "name": "Hiking Daypack",
+    "priceCents": 7900,
+    "description": "25L daypack with a hydration sleeve and rain cover. Searchable as hiking.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "sports",
+    "stockQty": 11
+  },
+  {
+    "id": "water-bottle",
+    "name": "Insulated Water Bottle",
+    "priceCents": 2700,
+    "description": "32oz stainless bottle that keeps drinks cold for 24 hours.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "sports",
+    "stockQty": 35
+  },
+  {
+    "id": "jump-rope",
+    "name": "Speed Jump Rope",
+    "priceCents": 1800,
+    "description": "Weighted handles and adjustable cable for cardio workouts. Cheap end of price filter.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "sports",
+    "stockQty": 40
+  },
+  {
+    "id": "camping-chair",
+    "name": "Camping Chair",
+    "priceCents": 5500,
+    "description": "Folding camping chair with cup holder and carry bag. Mid-range price demo.",
+    "imageUrls": [
+      "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=800&h=800&fit=crop"
+    ],
+    "isFeatured": false,
+    "categoryId": "sports",
+    "stockQty": 9
   }
 ]
