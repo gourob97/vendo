@@ -7,9 +7,11 @@ import 'package:vendo/core/error/failures.dart';
 import 'package:vendo/core/error/result.dart';
 import 'package:vendo/features/checkout/domain/entities/address.dart';
 import 'package:vendo/features/checkout/domain/entities/checkout_config.dart';
+import 'package:vendo/features/checkout/domain/usecases/place_order_outcome.dart';
 import 'package:vendo/features/checkout/presentation/bloc/checkout_bloc.dart';
 import 'package:vendo/features/orders/domain/entities/order.dart';
 
+import '../../../../helpers/fake_connectivity_observer.dart';
 import '../../../../helpers/mocks.dart';
 
 void main() {
@@ -279,8 +281,9 @@ void main() {
       () => placeOrder.execute(
         address: any(named: 'address'),
         config: any(named: 'config'),
+        paymentId: any(named: 'paymentId'),
       ),
-    ).thenAnswer((_) async => const Result.success(placed));
+    ).thenAnswer((_) async => PlaceOrderSuccess(placed));
 
     final bloc = await toPayment();
     bloc.add(const CheckoutEvent.payRequested());
@@ -293,6 +296,7 @@ void main() {
         config: config,
         selectedId: 'a1',
         step: CheckoutStep.payment,
+        isPlacingOrder: true,
         placedOrderId: 'oid',
       ),
     );
@@ -304,8 +308,9 @@ void main() {
       () => placeOrder.execute(
         address: any(named: 'address'),
         config: any(named: 'config'),
+        paymentId: any(named: 'paymentId'),
       ),
-    ).thenAnswer((_) async => const Result.failure(Failure.payment()));
+    ).thenAnswer((_) async => const PlaceOrderFailure(Failure.payment()));
 
     final bloc = await toPayment();
     bloc.add(const CheckoutEvent.payRequested());
@@ -321,6 +326,117 @@ void main() {
         paymentFailure: Failure.payment(),
       ),
     );
+    await bloc.close();
+  });
+
+  test('second payRequested after success does not call the use case', () async {
+    const placed = Order(
+      id: 'oid',
+      orderNumber: 'ORD-1',
+      userId: 'u1',
+      address: OrderAddress(recipientName: 'Ada', line1: 'House 12'),
+      subtotalCents: 10000,
+      shippingCents: 500,
+      taxCents: 500,
+      totalCents: 11000,
+      paymentId: 'pay_1',
+    );
+    when(
+      () => placeOrder.execute(
+        address: any(named: 'address'),
+        config: any(named: 'config'),
+        paymentId: any(named: 'paymentId'),
+      ),
+    ).thenAnswer((_) async => const PlaceOrderSuccess(placed));
+
+    final bloc = await toPayment();
+    bloc.add(const CheckoutEvent.payRequested());
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    bloc.add(const CheckoutEvent.payRequested());
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+
+    verify(
+      () => placeOrder.execute(
+        address: any(named: 'address'),
+        config: any(named: 'config'),
+        paymentId: any(named: 'paymentId'),
+      ),
+    ).called(1);
+    await bloc.close();
+  });
+
+  test('offline payRequested does not call the use case', () async {
+    when(() => repo.watchAddresses()).thenAnswer(
+      (_) => Stream.value(const Result.success([home])),
+    );
+    when(
+      () => configRepo.watchConfig(),
+    ).thenAnswer((_) => Stream.value(const Result.success(config)));
+
+    final bloc = CheckoutBloc(
+      addressRepository: repo,
+      checkoutConfigRepository: configRepo,
+      placeOrderUseCase: placeOrder,
+      connectivityObserver: FakeConnectivityObserver(Stream.value(false)),
+    )..add(const CheckoutEvent.started());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    bloc.add(const CheckoutEvent.continueRequested());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    bloc.add(const CheckoutEvent.continueRequested());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    bloc.add(const CheckoutEvent.payRequested());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    verifyNever(
+      () => placeOrder.execute(
+        address: any(named: 'address'),
+        config: any(named: 'config'),
+        paymentId: any(named: 'paymentId'),
+      ),
+    );
+    expect(
+      bloc.state,
+      const CheckoutState.loaded(
+        addresses: [home],
+        config: config,
+        selectedId: 'a1',
+        step: CheckoutStep.payment,
+        isOnline: false,
+        paymentFailure: Failure.network(
+          "You're offline. Connect to complete your order.",
+        ),
+      ),
+    );
+    await bloc.close();
+  });
+
+  test('retry passes stored paymentId after a charged failure', () async {
+    when(
+      () => placeOrder.execute(
+        address: any(named: 'address'),
+        config: any(named: 'config'),
+        paymentId: any(named: 'paymentId'),
+      ),
+    ).thenAnswer(
+      (_) async => const PlaceOrderFailure(Failure.server(), paymentId: 'pay_1'),
+    );
+
+    final bloc = await toPayment();
+    bloc.add(const CheckoutEvent.payRequested());
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    bloc.add(const CheckoutEvent.payFailureCleared());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    bloc.add(const CheckoutEvent.payRequested());
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+
+    final captured = verify(
+      () => placeOrder.execute(
+        address: any(named: 'address'),
+        config: any(named: 'config'),
+        paymentId: captureAny(named: 'paymentId'),
+      ),
+    ).captured;
+    expect(captured, [null, 'pay_1']);
     await bloc.close();
   });
 }

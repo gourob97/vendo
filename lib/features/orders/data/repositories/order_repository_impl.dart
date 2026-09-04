@@ -24,6 +24,35 @@ class OrderRepositoryImpl implements OrderRepository {
     return _guard(() => _dataSource.getById(id).then(OrderMapper.toEntity));
   }
 
+  @override
+  Future<Result<Order?>> findByPaymentId(String paymentId) {
+    return _guardNullable(() async {
+      final dto = await _dataSource.findByPaymentId(paymentId);
+      if (dto == null) return null;
+      return OrderMapper.toEntity(dto);
+    });
+  }
+
+  Future<Result<Order?>> _guardNullable(Future<Order?> Function() action) async {
+    try {
+      return Result.success(await action());
+    } on NetworkException catch (e) {
+      return Result.failure(Failure.network(e.message));
+    } on PermissionException catch (e) {
+      return Result.failure(Failure.permission(e.message));
+    } on AuthException catch (e) {
+      return Result.failure(Failure.auth(e.message));
+    } on NotFoundException catch (e) {
+      return Result.failure(Failure.notFound(e.message));
+    } on ServerException catch (e) {
+      return Result.failure(Failure.server(e.message));
+    } on AppException catch (e) {
+      return Result.failure(Failure.unknown(e.message));
+    } catch (e) {
+      return Result.failure(Failure.unknown(e.toString()));
+    }
+  }
+
   Future<Result<Order>> _guard(Future<Order> Function() action) async {
     try {
       return Result.success(await action());

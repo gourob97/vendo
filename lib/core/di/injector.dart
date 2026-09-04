@@ -154,6 +154,7 @@ void configureDependencies() {
       cartRepository: c.resolve<CartRepository>(),
       paymentRepository: c.resolve<PaymentRepository>(),
       orderRepository: c.resolve<OrderRepository>(),
+      productRepository: c.resolve<ProductRepository>(),
     ),
   );
 }

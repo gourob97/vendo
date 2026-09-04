@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 /// Payment / order-write failure (UI_SPECS 7.7).
 ///
 /// Returns `true` for Try Again, `false` for Back to Cart.
-Future<bool> showCheckoutErrorDialog(BuildContext context) async {
+Future<bool> showCheckoutErrorDialog(
+  BuildContext context, {
+  required String message,
+}) async {
   final colors = Theme.of(context).colorScheme;
   final retry = await showDialog<bool>(
     context: context,
@@ -11,10 +14,8 @@ Future<bool> showCheckoutErrorDialog(BuildContext context) async {
     builder: (dialogContext) {
       return AlertDialog(
         icon: Icon(Icons.error_outline, color: colors.error, size: 40),
-        title: const Text('Payment failed'),
-        content: const Text(
-          'Something went wrong. Your cart is saved — please try again.',
-        ),
+        title: const Text("Couldn't complete order"),
+        content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),

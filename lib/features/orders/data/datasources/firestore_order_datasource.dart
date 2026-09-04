@@ -48,6 +48,34 @@ class FirestoreOrderDataSource {
     }
   }
 
+  Future<OrderDto?> findByPaymentId(String paymentId) async {
+    final db = firestore;
+    final uid = _requireUid();
+    final id = paymentId.trim();
+    if (id.isEmpty) return null;
+    try {
+      final snap = await db!
+          .collection(AppConstants.ordersCollection)
+          .where('userId', isEqualTo: uid)
+          .where('paymentId', isEqualTo: id)
+          .limit(1)
+          .get();
+      if (snap.docs.isEmpty) return null;
+      final doc = snap.docs.first;
+      final data = doc.data();
+      return OrderDto.fromJson(doc.id, {
+        ...data,
+        'createdAt': _readDateTime(data['createdAt']),
+      });
+    } on AppException {
+      rethrow;
+    } on FirebaseException catch (e) {
+      throw _mapFirebaseException(e);
+    } catch (e) {
+      throw UnknownException(e.toString());
+    }
+  }
+
   Future<OrderDto> getById(String id) async {
     final db = firestore;
     _requireUid();

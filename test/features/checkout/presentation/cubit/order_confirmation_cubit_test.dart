@@ -21,36 +21,42 @@ void main() {
   );
 
   late MockOrderRepository repo;
+  late MockCartRepository cartRepo;
 
   setUp(() {
     repo = MockOrderRepository();
+    cartRepo = MockCartRepository();
+    when(
+      () => cartRepo.clearCart(),
+    ).thenAnswer((_) async => const Result.success(Unit()));
   });
 
-  test('load emits order on success', () async {
+  OrderConfirmationCubit buildCubit() => OrderConfirmationCubit(
+    orderRepository: repo,
+    cartRepository: cartRepo,
+    orderId: 'oid',
+  );
+
+  test('load emits order on success and clears cart', () async {
     when(() => repo.getById('oid')).thenAnswer((_) async => const Result.success(order));
 
-    final cubit = OrderConfirmationCubit(
-      orderRepository: repo,
-      orderId: 'oid',
-    );
+    final cubit = buildCubit();
     await cubit.load();
 
     expect(
       cubit.state,
       const OrderConfirmationState.loaded(orderId: 'oid', order: order),
     );
+    verify(() => cartRepo.clearCart()).called(1);
     await cubit.close();
   });
 
-  test('load still shows confirmation when fetch fails', () async {
+  test('load keeps confirmation and surfaces fetch failure', () async {
     when(
       () => repo.getById('oid'),
     ).thenAnswer((_) async => const Result.failure(Failure.notFound()));
 
-    final cubit = OrderConfirmationCubit(
-      orderRepository: repo,
-      orderId: 'oid',
-    );
+    final cubit = buildCubit();
     await cubit.load();
 
     expect(
@@ -60,6 +66,7 @@ void main() {
         loadFailure: Failure.notFound(),
       ),
     );
+    verify(() => cartRepo.clearCart()).called(1);
     await cubit.close();
   });
 }

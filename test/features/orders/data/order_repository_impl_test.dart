@@ -81,4 +81,23 @@ void main() {
       const Result<Order>.failure(Failure.notFound('Order not found')),
     );
   });
+
+  test('findByPaymentId maps a hit', () async {
+    when(() => dataSource.findByPaymentId('pay_1')).thenAnswer((_) async => dto);
+
+    final result = await repo.findByPaymentId('pay_1');
+    result.when(
+      success: (value) => expect(value?.id, 'oid'),
+      failure: (_) => fail('expected success'),
+    );
+  });
+
+  test('findByPaymentId maps a miss to null', () async {
+    when(() => dataSource.findByPaymentId('pay_x')).thenAnswer((_) async => null);
+
+    expect(
+      await repo.findByPaymentId('pay_x'),
+      const Result<Order?>.success(null),
+    );
+  });
 }

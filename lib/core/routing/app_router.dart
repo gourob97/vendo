@@ -13,6 +13,7 @@ import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
+import '../../features/cart/domain/repositories/cart_repository.dart';
 import '../../features/checkout/domain/repositories/address_repository.dart';
 import '../../features/checkout/domain/repositories/checkout_config_repository.dart';
 import '../../features/checkout/domain/usecases/place_order_use_case.dart';
@@ -224,6 +225,7 @@ GoRouter createAppRouter({
               return BlocProvider(
                 create: (_) => OrderConfirmationCubit(
                   orderRepository: injector.resolve<OrderRepository>(),
+                  cartRepository: injector.resolve<CartRepository>(),
                   orderId: orderId,
                 )..load(),
                 child: const OrderConfirmationPage(),

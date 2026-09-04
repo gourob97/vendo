@@ -12,6 +12,7 @@ import '../../domain/entities/address.dart';
 import '../../domain/entities/checkout_config.dart';
 import '../../domain/repositories/address_repository.dart';
 import '../../domain/repositories/checkout_config_repository.dart';
+import '../../domain/usecases/place_order_outcome.dart';
 import '../../domain/usecases/place_order_use_case.dart';
 
 part 'checkout_bloc.freezed.dart';
@@ -56,6 +57,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   var _isOnline = true;
   var _isPlacingOrder = false;
   String? _placedOrderId;
+  String? _paymentId;
   Failure? _paymentFailure;
 
   @override
@@ -79,6 +81,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     _isOnline = true;
     _isPlacingOrder = false;
     _placedOrderId = null;
+    _paymentId = null;
     _paymentFailure = null;
     await emit.forEach<Object>(
       _checkoutEvents(),
@@ -153,29 +156,38 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     if (event is _PayStarted) {
       _isPlacingOrder = true;
       _paymentFailure = null;
-      _placedOrderId = null;
       return _loaded();
     }
     if (event is _PayFinished) {
-      _isPlacingOrder = false;
-      return event.result.when(
-        success: (order) {
-          _placedOrderId = order.id;
-          _paymentFailure = null;
-          return _loaded();
-        },
-        failure: (failure) {
-          _placedOrderId = null;
-          _paymentFailure = failure;
-          return _loaded();
-        },
-      );
+      return switch (event.outcome) {
+        PlaceOrderSuccess(:final order) => _onPaySuccess(order),
+        PlaceOrderFailure(:final failure, :final paymentId) =>
+          _onPayFailure(failure, paymentId),
+      };
     }
     if (event is _PayFailureCleared) {
       _paymentFailure = null;
       return _loaded();
     }
     return state;
+  }
+
+  CheckoutState _onPaySuccess(Order order) {
+    _isPlacingOrder = true;
+    _placedOrderId = order.id;
+    _paymentFailure = null;
+    _paymentId = null;
+    return _loaded();
+  }
+
+  CheckoutState _onPayFailure(Failure failure, String? paymentId) {
+    _isPlacingOrder = false;
+    _placedOrderId = null;
+    _paymentFailure = failure;
+    if (paymentId != null && paymentId.isNotEmpty) {
+      _paymentId = paymentId;
+    }
+    return _loaded();
   }
 
   bool get _hasValidSelection =>
@@ -265,11 +277,13 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     CheckoutPayRequested event,
     Emitter<CheckoutState> _,
   ) async {
-    if (_isPlacingOrder || _feedback.isClosed) return;
+    if (_isPlacingOrder || _placedOrderId != null || _feedback.isClosed) {
+      return;
+    }
     if (_step != CheckoutStep.payment || !_hasValidSelection) {
       _feedback.add(
         const _PayFinished(
-          Result.failure(Failure.unknown('Select an address')),
+          PlaceOrderFailure(Failure.unknown('Select an address')),
         ),
       );
       return;
@@ -277,7 +291,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     if (!_isOnline) {
       _feedback.add(
         const _PayFinished(
-          Result.failure(
+          PlaceOrderFailure(
             Failure.network("You're offline. Connect to complete your order."),
           ),
         ),
@@ -295,19 +309,20 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     if (address == null || config == null) {
       _feedback.add(
         const _PayFinished(
-          Result.failure(Failure.unknown('Select an address')),
+          PlaceOrderFailure(Failure.unknown('Select an address')),
         ),
       );
       return;
     }
 
     _feedback.add(const _PayStarted());
-    final result = await placeOrderUseCase.execute(
+    final outcome = await placeOrderUseCase.execute(
       address: address,
       config: config,
+      paymentId: _paymentId,
     );
     if (_feedback.isClosed) return;
-    _feedback.add(_PayFinished(result));
+    _feedback.add(_PayFinished(outcome));
   }
 
   void _onPayFailureCleared(
@@ -393,9 +408,9 @@ final class _PayStarted extends _CheckoutFeedback {
 }
 
 final class _PayFinished extends _CheckoutFeedback {
-  const _PayFinished(this.result);
+  const _PayFinished(this.outcome);
 
-  final Result<Order> result;
+  final PlaceOrderOutcome outcome;
 }
 
 final class _PayFailureCleared extends _CheckoutFeedback {

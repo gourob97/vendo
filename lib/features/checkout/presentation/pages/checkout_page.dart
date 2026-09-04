@@ -52,7 +52,10 @@ class CheckoutPage extends StatelessWidget {
           return;
         }
         if (state.paymentFailure != null) {
-          final retry = await showCheckoutErrorDialog(context);
+          final retry = await showCheckoutErrorDialog(
+            context,
+            message: state.paymentFailure!.message,
+          );
           if (!context.mounted) return;
           context.read<CheckoutBloc>().add(
             const CheckoutEvent.payFailureCleared(),
@@ -240,6 +243,7 @@ class _CheckoutBottomBar extends StatelessWidget {
         final canPay =
             state.isOnline &&
             !state.isPlacingOrder &&
+            state.placedOrderId == null &&
             hasItems &&
             state.selectedId != null;
         return _ContinueBar(

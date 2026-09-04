@@ -6,4 +6,7 @@ abstract class OrderRepository {
   Future<Result<Order>> create(Order draft);
 
   Future<Result<Order>> getById(String id);
+
+  /// Existing order for this mock payment, if any (`null` = none).
+  Future<Result<Order?>> findByPaymentId(String paymentId);
 }

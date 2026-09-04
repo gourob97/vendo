@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/error/failures.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../shared/theme/app_radii.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_buttons.dart';
+import '../../../../shared/widgets/app_error_view.dart';
 import '../../../../shared/widgets/app_loading_skeleton.dart';
 import '../../../orders/domain/entities/order.dart';
 import '../cubit/order_confirmation_cubit.dart';
@@ -35,9 +37,11 @@ class OrderConfirmationPage extends StatelessWidget {
                 ],
               ),
             ),
-            loaded: (orderId, order, _) => _ConfirmationBody(
+            loaded: (orderId, order, loadFailure) => _ConfirmationBody(
               orderId: orderId,
               order: order,
+              loadFailure: loadFailure,
+              onRetry: () => context.read<OrderConfirmationCubit>().load(),
             ),
           );
         },
@@ -47,10 +51,17 @@ class OrderConfirmationPage extends StatelessWidget {
 }
 
 class _ConfirmationBody extends StatelessWidget {
-  const _ConfirmationBody({required this.orderId, this.order});
+  const _ConfirmationBody({
+    required this.orderId,
+    this.order,
+    this.loadFailure,
+    required this.onRetry,
+  });
 
   final String orderId;
   final Order? order;
+  final Failure? loadFailure;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +92,14 @@ class _ConfirmationBody extends StatelessWidget {
           ),
           textAlign: TextAlign.center,
         ),
-        if (order != null) ...[
+        if (loadFailure != null) ...[
+          const SizedBox(height: AppSpacing.stackLg),
+          AppErrorView(
+            title: "Couldn't load order details",
+            message: loadFailure!.message,
+            onRetry: onRetry,
+          ),
+        ] else if (order != null) ...[
           const SizedBox(height: AppSpacing.stackLg),
           _SummaryCard(order: order!),
         ],
