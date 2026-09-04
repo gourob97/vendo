@@ -7,6 +7,7 @@ void main() {
       expect(AppRoutes.safeReturnPath('/orders'), '/orders');
       expect(AppRoutes.safeReturnPath('/home'), '/home');
       expect(AppRoutes.safeReturnPath('/checkout'), '/checkout');
+      expect(AppRoutes.safeReturnPath('/search'), '/search');
       expect(AppRoutes.safeReturnPath('/orders/abc'), '/orders/abc');
       expect(
         AppRoutes.safeReturnPath('/categories/electronics'),

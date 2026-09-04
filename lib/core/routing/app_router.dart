@@ -32,11 +32,13 @@ import '../../features/orders/presentation/pages/order_detail_page.dart';
 import '../../features/orders/presentation/pages/orders_page.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
 import '../../features/products/presentation/bloc/product_list_bloc.dart';
+import '../../features/products/presentation/bloc/search_bloc.dart';
 import '../../features/products/presentation/cubit/categories_cubit.dart';
 import '../../features/products/presentation/cubit/product_detail_cubit.dart';
 import '../../features/products/presentation/pages/categories_page.dart';
 import '../../features/products/presentation/pages/product_detail_page.dart';
 import '../../features/products/presentation/pages/product_list_page.dart';
+import '../../features/products/presentation/pages/search_page.dart';
 import '../../features/profile/presentation/pages/profile_placeholder_page.dart';
 import '../../features/shell/presentation/pages/main_shell_page.dart';
 import '../di/injector.dart';
@@ -195,6 +197,15 @@ GoRouter createAppRouter({
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (context, state) => BlocProvider(
+          create: (_) => SearchBloc(
+            productRepository: injector.resolve<ProductRepository>(),
+          ),
+          child: const SearchPage(),
+        ),
       ),
       GoRoute(
         path: '${AppRoutes.productsPrefix}/:id',

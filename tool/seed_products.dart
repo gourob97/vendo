@@ -156,7 +156,27 @@ Map<String, dynamic> _productFields(Map<String, dynamic> product) {
       },
     };
   }
+  final searchTokens = _searchTokensFromName(product['name'] as String? ?? '');
+  fields['searchTokens'] = {
+    'arrayValue': {
+      'values': [
+        for (final token in searchTokens) {'stringValue': token},
+      ],
+    },
+  };
   return fields;
+}
+
+/// Same rules as app [tokenizeProductSearch]: lower, split non-alphanumeric.
+List<String> _searchTokensFromName(String name) {
+  final lower = name.toLowerCase().trim();
+  if (lower.isEmpty) return const [];
+  final unique = <String>{
+    for (final part in lower.split(RegExp(r'[^a-z0-9]+')))
+      if (part.isNotEmpty) part,
+  };
+  final tokens = unique.toList()..sort();
+  return tokens;
 }
 
 Map<String, dynamic> _variantFields(Map<String, dynamic> variant) {

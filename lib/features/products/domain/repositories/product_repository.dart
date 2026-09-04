@@ -22,4 +22,8 @@ abstract class ProductRepository {
 
   /// One product for detail (4.x). Missing doc is [Failure.notFound].
   Future<Result<ProductDetail>> getById(String id);
+
+  /// Name search via Firestore `searchTokens` (5.1). Empty list is success.
+  /// Blank / token-less [query] returns an empty list without a network call.
+  Future<Result<List<Product>>> search(String query);
 }

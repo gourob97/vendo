@@ -209,4 +209,46 @@ void main() {
       failure: (_) => fail('expected success'),
     );
   });
+
+  test('search maps DTOs to entities', () async {
+    when(() => dataSource.search('earbuds')).thenAnswer(
+      (_) async => [
+        const ProductDto(
+          id: 'wireless-earbuds',
+          name: 'Wireless Earbuds',
+          priceCents: 7900,
+          imageUrls: ['https://img/e.jpg'],
+        ),
+      ],
+    );
+
+    final result = await repo.search('earbuds');
+
+    result.when(
+      success: (products) {
+        expect(products, [
+          const Product(
+            id: 'wireless-earbuds',
+            name: 'Wireless Earbuds',
+            priceCents: 7900,
+            imageUrl: 'https://img/e.jpg',
+          ),
+        ]);
+      },
+      failure: (_) => fail('expected success'),
+    );
+  });
+
+  test('search maps ServerException to Failure.server', () async {
+    when(
+      () => dataSource.search('earbuds'),
+    ).thenThrow(const ServerException('down'));
+
+    final result = await repo.search('earbuds');
+
+    expect(
+      result,
+      const Result<List<Product>>.failure(Failure.server('down')),
+    );
+  });
 }

@@ -98,6 +98,43 @@ class FirestoreProductDataSource {
     }
   }
 
+  /// Token search (5.1): `array-contains` on first token; remaining tokens
+  /// refined client-side. Empty token list → empty result (no query).
+  Future<List<ProductDto>> search(String query) async {
+    final tokens = tokenizeProductSearch(query);
+    if (tokens.isEmpty) return const [];
+
+    final db = firestore;
+    if (db == null) {
+      throw const ServerException('Firebase not configured');
+    }
+
+    try {
+      final primary = tokens.first;
+      final snap = await db
+          .collection(AppConstants.productsCollection)
+          .where('searchTokens', arrayContains: primary)
+          .limit(AppConstants.productPageSize)
+          .get();
+
+      final remaining = tokens.skip(1).toList();
+      final results = <ProductDto>[];
+      for (final doc in snap.docs) {
+        final data = doc.data();
+        if (remaining.isNotEmpty) {
+          final docTokens = _readSearchTokens(data['searchTokens']);
+          if (!_containsAllTokens(docTokens, remaining)) continue;
+        }
+        results.add(ProductDto.fromJson(doc.id, data));
+      }
+      return results;
+    } on FirebaseException catch (e) {
+      throw _mapFirebaseException(e);
+    } catch (e) {
+      throw UnknownException(e.toString());
+    }
+  }
+
   Future<List<CategoryDto>> getCategories() async {
     final db = firestore;
     if (db == null) {
@@ -129,4 +166,29 @@ class FirestoreProductDataSource {
       _ => ServerException(e.message ?? e.code),
     };
   }
+}
+
+/// Lowercases [input], splits on non-alphanumeric, drops empties.
+List<String> tokenizeProductSearch(String input) {
+  final lower = input.toLowerCase().trim();
+  if (lower.isEmpty) return const [];
+  return [
+    for (final part in lower.split(RegExp(r'[^a-z0-9]+')))
+      if (part.isNotEmpty) part,
+  ];
+}
+
+Set<String> _readSearchTokens(Object? raw) {
+  if (raw is! List) return {};
+  return {
+    for (final item in raw)
+      if (item is String && item.isNotEmpty) item.toLowerCase(),
+  };
+}
+
+bool _containsAllTokens(Set<String> haystack, List<String> needles) {
+  for (final token in needles) {
+    if (!haystack.contains(token)) return false;
+  }
+  return true;
 }

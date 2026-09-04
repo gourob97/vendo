@@ -13,6 +13,7 @@ abstract final class AppRoutes {
   static const String checkoutSuccessPrefix = '/checkout/success';
   static const String orders = '/orders';
   static const String profile = '/profile';
+  static const String search = '/search';
 
   /// Product list for a category — `/categories/:categoryId`.
   static String categoryProducts(String categoryId) =>
@@ -67,6 +68,7 @@ abstract final class AppRoutes {
       checkout,
       orders,
       profile,
+      search,
       themeGallery,
     };
     if (allowedExact.contains(path)) return path;
