@@ -26,8 +26,9 @@ import '../../features/checkout/presentation/pages/order_confirmation_page.dart'
 import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/orders/domain/repositories/order_repository.dart';
+import '../../features/orders/presentation/bloc/order_detail_bloc.dart';
 import '../../features/orders/presentation/bloc/order_list_bloc.dart';
-import '../../features/orders/presentation/pages/order_detail_placeholder_page.dart';
+import '../../features/orders/presentation/pages/order_detail_page.dart';
 import '../../features/orders/presentation/pages/orders_page.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
 import '../../features/products/presentation/bloc/product_list_bloc.dart';
@@ -171,7 +172,13 @@ GoRouter createAppRouter({
                     path: ':orderId',
                     builder: (context, state) {
                       final orderId = state.pathParameters['orderId'] ?? '';
-                      return OrderDetailPlaceholderPage(orderId: orderId);
+                      return BlocProvider(
+                        create: (_) => OrderDetailBloc(
+                          orderRepository: injector.resolve<OrderRepository>(),
+                          orderId: orderId,
+                        )..add(const OrderDetailEvent.started()),
+                        child: const OrderDetailPage(),
+                      );
                     },
                   ),
                 ],

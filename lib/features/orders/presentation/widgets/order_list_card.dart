@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../shared/theme/app_radii.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../domain/entities/order.dart';
+import 'order_status_badge.dart';
 
 /// One row on the My Orders list (8.1).
 class OrderListCard extends StatelessWidget {
@@ -62,7 +63,7 @@ class OrderListCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                _StatusBadge(status: order.status),
+                OrderStatusBadge(status: order.status),
               ],
             ),
             if (shown.isNotEmpty) ...[
@@ -104,61 +105,6 @@ class OrderListCard extends StatelessWidget {
       borderRadius: AppRadii.borderMd,
       child: card,
     );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.status});
-
-  final OrderStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final (label, fg, bg) = _colorsFor(status, theme.colorScheme);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: AppRadii.borderFull,
-      ),
-      child: Text(
-        label,
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: fg,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-
-  static (String, Color, Color) _colorsFor(
-    OrderStatus status,
-    ColorScheme colors,
-  ) {
-    return switch (status) {
-      OrderStatus.placed => (
-        'Placed',
-        colors.primary,
-        colors.primary.withValues(alpha: 0.12),
-      ),
-      OrderStatus.confirmed => (
-        'Confirmed',
-        colors.tertiary,
-        colors.tertiary.withValues(alpha: 0.12),
-      ),
-      OrderStatus.shipped => (
-        'Shipped',
-        const Color(0xFF7C3AED),
-        const Color(0xFF7C3AED).withValues(alpha: 0.12),
-      ),
-      OrderStatus.delivered => (
-        'Delivered',
-        const Color(0xFF15803D),
-        const Color(0xFF15803D).withValues(alpha: 0.12),
-      ),
-    };
   }
 }
 
