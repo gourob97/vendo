@@ -46,10 +46,13 @@ class _ProductImageCarouselState extends State<ProductImageCarousel> {
               onPageChanged: (index) => setState(() => _index = index),
               itemBuilder: (context, index) {
                 if (urls.isEmpty || urls[index].isEmpty) {
-                  return Icon(
-                    Icons.image_outlined,
-                    size: 64,
-                    color: colors.onSurfaceVariant,
+                  return ColoredBox(
+                    color: colors.surfaceContainer,
+                    child: Icon(
+                      Icons.image_outlined,
+                      size: 64,
+                      color: colors.onSurfaceVariant,
+                    ),
                   );
                 }
                 return Image.network(
@@ -57,10 +60,13 @@ class _ProductImageCarouselState extends State<ProductImageCarousel> {
                   fit: BoxFit.cover,
                   width: double.infinity,
                   height: double.infinity,
-                  errorBuilder: (context, error, stackTrace) => Icon(
-                    Icons.image_outlined,
-                    size: 64,
-                    color: colors.onSurfaceVariant,
+                  errorBuilder: (context, error, stackTrace) => ColoredBox(
+                    color: colors.surfaceContainer,
+                    child: Icon(
+                      Icons.image_outlined,
+                      size: 64,
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                 );
               },

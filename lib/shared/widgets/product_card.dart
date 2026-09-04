@@ -36,16 +36,18 @@ class ProductCard extends StatelessWidget {
       borderRadius: AppRadii.borderMd,
       child: ColoredBox(
         color: colors.surfaceContainer,
-        child: imageUrl.isEmpty
-            ? Icon(Icons.image_outlined, color: colors.onSurfaceVariant)
-            : Image.network(
-                imageUrl,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-                errorBuilder: (context, error, stackTrace) =>
-                    Icon(Icons.image_outlined, color: colors.onSurfaceVariant),
-              ),
+        child: SizedBox.expand(
+          child: imageUrl.isEmpty
+              ? Icon(Icons.image_outlined, color: colors.onSurfaceVariant)
+              : Image.network(
+                  imageUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Icon(
+                    Icons.image_outlined,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+        ),
       ),
     );
 
