@@ -10,13 +10,14 @@ part 'order_list_bloc.freezed.dart';
 part 'order_list_event.dart';
 part 'order_list_state.dart';
 
-/// Route-scoped order history list (8.1).
+/// Route-scoped order history list (8.1, 8.5, 8.6).
 class OrderListBloc extends Bloc<OrderListEvent, OrderListState> {
   OrderListBloc({required this.orderRepository})
     : super(const OrderListState.loading()) {
     on<OrderListStarted>(_onStarted, transformer: restartable());
     on<OrderListRetried>(_onRetried, transformer: restartable());
     on<OrderListLoadMoreRequested>(_onLoadMore, transformer: droppable());
+    on<OrderListRefreshRequested>(_onRefresh, transformer: restartable());
   }
 
   final OrderRepository orderRepository;
@@ -44,6 +45,29 @@ class OrderListBloc extends Bloc<OrderListEvent, OrderListState> {
     Emitter<OrderListState> emit,
   ) {
     return _onStarted(const OrderListStarted(), emit);
+  }
+
+  Future<void> _onRefresh(
+    OrderListRefreshRequested event,
+    Emitter<OrderListState> emit,
+  ) async {
+    final current = state;
+    if (current is! OrderListLoaded) return;
+
+    emit(current.copyWith(isRefreshing: true, refreshFailure: null));
+    final result = await orderRepository.listMine();
+    if (emit.isDone) return;
+    result.when(
+      success: (page) => emit(
+        OrderListState.loaded(
+          orders: page.items,
+          nextCursor: page.nextCursor,
+        ),
+      ),
+      failure: (failure) => emit(
+        current.copyWith(isRefreshing: false, refreshFailure: failure),
+      ),
+    );
   }
 
   Future<void> _onLoadMore(

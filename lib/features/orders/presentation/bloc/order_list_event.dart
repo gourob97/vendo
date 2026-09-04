@@ -8,4 +8,7 @@ sealed class OrderListEvent with _$OrderListEvent {
       OrderListLoadMoreRequested;
 
   const factory OrderListEvent.retried() = OrderListRetried;
+
+  /// Reloads the first page without a full-screen loading state (8.6).
+  const factory OrderListEvent.refreshRequested() = OrderListRefreshRequested;
 }

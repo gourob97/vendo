@@ -55,13 +55,14 @@ extension OrderListEventPatterns on OrderListEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( OrderListStarted value)?  started,TResult Function( OrderListLoadMoreRequested value)?  loadMoreRequested,TResult Function( OrderListRetried value)?  retried,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( OrderListStarted value)?  started,TResult Function( OrderListLoadMoreRequested value)?  loadMoreRequested,TResult Function( OrderListRetried value)?  retried,TResult Function( OrderListRefreshRequested value)?  refreshRequested,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case OrderListStarted() when started != null:
 return started(_that);case OrderListLoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested(_that);case OrderListRetried() when retried != null:
-return retried(_that);case _:
+return retried(_that);case OrderListRefreshRequested() when refreshRequested != null:
+return refreshRequested(_that);case _:
   return orElse();
 
 }
@@ -79,13 +80,14 @@ return retried(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( OrderListStarted value)  started,required TResult Function( OrderListLoadMoreRequested value)  loadMoreRequested,required TResult Function( OrderListRetried value)  retried,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( OrderListStarted value)  started,required TResult Function( OrderListLoadMoreRequested value)  loadMoreRequested,required TResult Function( OrderListRetried value)  retried,required TResult Function( OrderListRefreshRequested value)  refreshRequested,}){
 final _that = this;
 switch (_that) {
 case OrderListStarted():
 return started(_that);case OrderListLoadMoreRequested():
 return loadMoreRequested(_that);case OrderListRetried():
-return retried(_that);}
+return retried(_that);case OrderListRefreshRequested():
+return refreshRequested(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -99,13 +101,14 @@ return retried(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( OrderListStarted value)?  started,TResult? Function( OrderListLoadMoreRequested value)?  loadMoreRequested,TResult? Function( OrderListRetried value)?  retried,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( OrderListStarted value)?  started,TResult? Function( OrderListLoadMoreRequested value)?  loadMoreRequested,TResult? Function( OrderListRetried value)?  retried,TResult? Function( OrderListRefreshRequested value)?  refreshRequested,}){
 final _that = this;
 switch (_that) {
 case OrderListStarted() when started != null:
 return started(_that);case OrderListLoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested(_that);case OrderListRetried() when retried != null:
-return retried(_that);case _:
+return retried(_that);case OrderListRefreshRequested() when refreshRequested != null:
+return refreshRequested(_that);case _:
   return null;
 
 }
@@ -122,12 +125,13 @@ return retried(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  loadMoreRequested,TResult Function()?  retried,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  loadMoreRequested,TResult Function()?  retried,TResult Function()?  refreshRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case OrderListStarted() when started != null:
 return started();case OrderListLoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested();case OrderListRetried() when retried != null:
-return retried();case _:
+return retried();case OrderListRefreshRequested() when refreshRequested != null:
+return refreshRequested();case _:
   return orElse();
 
 }
@@ -145,12 +149,13 @@ return retried();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  loadMoreRequested,required TResult Function()  retried,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  loadMoreRequested,required TResult Function()  retried,required TResult Function()  refreshRequested,}) {final _that = this;
 switch (_that) {
 case OrderListStarted():
 return started();case OrderListLoadMoreRequested():
 return loadMoreRequested();case OrderListRetried():
-return retried();}
+return retried();case OrderListRefreshRequested():
+return refreshRequested();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -164,12 +169,13 @@ return retried();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  loadMoreRequested,TResult? Function()?  retried,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  loadMoreRequested,TResult? Function()?  retried,TResult? Function()?  refreshRequested,}) {final _that = this;
 switch (_that) {
 case OrderListStarted() when started != null:
 return started();case OrderListLoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested();case OrderListRetried() when retried != null:
-return retried();case _:
+return retried();case OrderListRefreshRequested() when refreshRequested != null:
+return refreshRequested();case _:
   return null;
 
 }
@@ -265,6 +271,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
   return 'OrderListEvent.retried()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class OrderListRefreshRequested implements OrderListEvent {
+  const OrderListRefreshRequested();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderListRefreshRequested);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'OrderListEvent.refreshRequested()';
 }
 
 
@@ -384,11 +422,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Order> orders,  String? nextCursor,  bool isLoadingMore,  Failure? loadMoreFailure)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Order> orders,  String? nextCursor,  bool isLoadingMore,  Failure? loadMoreFailure,  bool isRefreshing,  Failure? refreshFailure)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case OrderListLoading() when loading != null:
 return loading();case OrderListLoaded() when loaded != null:
-return loaded(_that.orders,_that.nextCursor,_that.isLoadingMore,_that.loadMoreFailure);case OrderListError() when error != null:
+return loaded(_that.orders,_that.nextCursor,_that.isLoadingMore,_that.loadMoreFailure,_that.isRefreshing,_that.refreshFailure);case OrderListError() when error != null:
 return error(_that.failure);case _:
   return orElse();
 
@@ -407,11 +445,11 @@ return error(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Order> orders,  String? nextCursor,  bool isLoadingMore,  Failure? loadMoreFailure)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Order> orders,  String? nextCursor,  bool isLoadingMore,  Failure? loadMoreFailure,  bool isRefreshing,  Failure? refreshFailure)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
 switch (_that) {
 case OrderListLoading():
 return loading();case OrderListLoaded():
-return loaded(_that.orders,_that.nextCursor,_that.isLoadingMore,_that.loadMoreFailure);case OrderListError():
+return loaded(_that.orders,_that.nextCursor,_that.isLoadingMore,_that.loadMoreFailure,_that.isRefreshing,_that.refreshFailure);case OrderListError():
 return error(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -426,11 +464,11 @@ return error(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Order> orders,  String? nextCursor,  bool isLoadingMore,  Failure? loadMoreFailure)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Order> orders,  String? nextCursor,  bool isLoadingMore,  Failure? loadMoreFailure,  bool isRefreshing,  Failure? refreshFailure)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
 switch (_that) {
 case OrderListLoading() when loading != null:
 return loading();case OrderListLoaded() when loaded != null:
-return loaded(_that.orders,_that.nextCursor,_that.isLoadingMore,_that.loadMoreFailure);case OrderListError() when error != null:
+return loaded(_that.orders,_that.nextCursor,_that.isLoadingMore,_that.loadMoreFailure,_that.isRefreshing,_that.refreshFailure);case OrderListError() when error != null:
 return error(_that.failure);case _:
   return null;
 
@@ -475,7 +513,7 @@ String toString() {
 
 
 class OrderListLoaded implements OrderListState {
-  const OrderListLoaded({required final  List<Order> orders, this.nextCursor, this.isLoadingMore = false, this.loadMoreFailure}): _orders = orders;
+  const OrderListLoaded({required final  List<Order> orders, this.nextCursor, this.isLoadingMore = false, this.loadMoreFailure, this.isRefreshing = false, this.refreshFailure}): _orders = orders;
   
 
  final  List<Order> _orders;
@@ -488,6 +526,8 @@ class OrderListLoaded implements OrderListState {
  final  String? nextCursor;
 @JsonKey() final  bool isLoadingMore;
  final  Failure? loadMoreFailure;
+@JsonKey() final  bool isRefreshing;
+ final  Failure? refreshFailure;
 
 /// Create a copy of OrderListState
 /// with the given fields replaced by the non-null parameter values.
@@ -499,16 +539,16 @@ $OrderListLoadedCopyWith<OrderListLoaded> get copyWith => _$OrderListLoadedCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderListLoaded&&const DeepCollectionEquality().equals(other._orders, _orders)&&(identical(other.nextCursor, nextCursor) || other.nextCursor == nextCursor)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.loadMoreFailure, loadMoreFailure) || other.loadMoreFailure == loadMoreFailure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderListLoaded&&const DeepCollectionEquality().equals(other._orders, _orders)&&(identical(other.nextCursor, nextCursor) || other.nextCursor == nextCursor)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.loadMoreFailure, loadMoreFailure) || other.loadMoreFailure == loadMoreFailure)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.refreshFailure, refreshFailure) || other.refreshFailure == refreshFailure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_orders),nextCursor,isLoadingMore,loadMoreFailure);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_orders),nextCursor,isLoadingMore,loadMoreFailure,isRefreshing,refreshFailure);
 
 @override
 String toString() {
-  return 'OrderListState.loaded(orders: $orders, nextCursor: $nextCursor, isLoadingMore: $isLoadingMore, loadMoreFailure: $loadMoreFailure)';
+  return 'OrderListState.loaded(orders: $orders, nextCursor: $nextCursor, isLoadingMore: $isLoadingMore, loadMoreFailure: $loadMoreFailure, isRefreshing: $isRefreshing, refreshFailure: $refreshFailure)';
 }
 
 
@@ -519,11 +559,11 @@ abstract mixin class $OrderListLoadedCopyWith<$Res> implements $OrderListStateCo
   factory $OrderListLoadedCopyWith(OrderListLoaded value, $Res Function(OrderListLoaded) _then) = _$OrderListLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<Order> orders, String? nextCursor, bool isLoadingMore, Failure? loadMoreFailure
+ List<Order> orders, String? nextCursor, bool isLoadingMore, Failure? loadMoreFailure, bool isRefreshing, Failure? refreshFailure
 });
 
 
-$FailureCopyWith<$Res>? get loadMoreFailure;
+$FailureCopyWith<$Res>? get loadMoreFailure;$FailureCopyWith<$Res>? get refreshFailure;
 
 }
 /// @nodoc
@@ -536,12 +576,14 @@ class _$OrderListLoadedCopyWithImpl<$Res>
 
 /// Create a copy of OrderListState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? orders = null,Object? nextCursor = freezed,Object? isLoadingMore = null,Object? loadMoreFailure = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? orders = null,Object? nextCursor = freezed,Object? isLoadingMore = null,Object? loadMoreFailure = freezed,Object? isRefreshing = null,Object? refreshFailure = freezed,}) {
   return _then(OrderListLoaded(
 orders: null == orders ? _self._orders : orders // ignore: cast_nullable_to_non_nullable
 as List<Order>,nextCursor: freezed == nextCursor ? _self.nextCursor : nextCursor // ignore: cast_nullable_to_non_nullable
 as String?,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
 as bool,loadMoreFailure: freezed == loadMoreFailure ? _self.loadMoreFailure : loadMoreFailure // ignore: cast_nullable_to_non_nullable
+as Failure?,isRefreshing: null == isRefreshing ? _self.isRefreshing : isRefreshing // ignore: cast_nullable_to_non_nullable
+as bool,refreshFailure: freezed == refreshFailure ? _self.refreshFailure : refreshFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,
   ));
 }
@@ -557,6 +599,18 @@ $FailureCopyWith<$Res>? get loadMoreFailure {
 
   return $FailureCopyWith<$Res>(_self.loadMoreFailure!, (value) {
     return _then(_self.copyWith(loadMoreFailure: value));
+  });
+}/// Create a copy of OrderListState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$FailureCopyWith<$Res>? get refreshFailure {
+    if (_self.refreshFailure == null) {
+    return null;
+  }
+
+  return $FailureCopyWith<$Res>(_self.refreshFailure!, (value) {
+    return _then(_self.copyWith(refreshFailure: value));
   });
 }
 }

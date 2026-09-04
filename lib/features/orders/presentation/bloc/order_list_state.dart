@@ -9,6 +9,8 @@ sealed class OrderListState with _$OrderListState {
     String? nextCursor,
     @Default(false) bool isLoadingMore,
     Failure? loadMoreFailure,
+    @Default(false) bool isRefreshing,
+    Failure? refreshFailure,
   }) = OrderListLoaded;
 
   const factory OrderListState.error(Failure failure) = OrderListError;

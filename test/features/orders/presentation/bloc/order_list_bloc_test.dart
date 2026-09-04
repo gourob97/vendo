@@ -155,4 +155,60 @@ void main() {
       ),
     ],
   );
+
+  blocTest<OrderListBloc, OrderListState>(
+    'refresh replaces the first page without a full-screen loading state',
+    build: () {
+      when(() => repo.listMine()).thenAnswer(
+        (_) async => Result.success(
+          OrderPage(items: [second], nextCursor: 'o2'),
+        ),
+      );
+      return buildBloc();
+    },
+    seed: () => OrderListState.loaded(orders: [first], nextCursor: 'o1'),
+    act: (bloc) => bloc.add(const OrderListEvent.refreshRequested()),
+    expect: () => [
+      OrderListState.loaded(
+        orders: [first],
+        nextCursor: 'o1',
+        isRefreshing: true,
+      ),
+      OrderListState.loaded(orders: [second], nextCursor: 'o2'),
+    ],
+  );
+
+  blocTest<OrderListBloc, OrderListState>(
+    'refresh keeps the list and sets refreshFailure on error',
+    build: () {
+      when(() => repo.listMine()).thenAnswer(
+        (_) async => const Result.failure(Failure.network('offline')),
+      );
+      return buildBloc();
+    },
+    seed: () => OrderListState.loaded(orders: [first], nextCursor: 'o1'),
+    act: (bloc) => bloc.add(const OrderListEvent.refreshRequested()),
+    expect: () => [
+      OrderListState.loaded(
+        orders: [first],
+        nextCursor: 'o1',
+        isRefreshing: true,
+      ),
+      OrderListState.loaded(
+        orders: [first],
+        nextCursor: 'o1',
+        refreshFailure: const Failure.network('offline'),
+      ),
+    ],
+  );
+
+  blocTest<OrderListBloc, OrderListState>(
+    'refresh is ignored when not loaded',
+    build: buildBloc,
+    act: (bloc) => bloc.add(const OrderListEvent.refreshRequested()),
+    expect: () => <OrderListState>[],
+    verify: (_) {
+      verifyNever(() => repo.listMine());
+    },
+  );
 }

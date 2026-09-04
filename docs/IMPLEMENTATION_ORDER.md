@@ -3,7 +3,7 @@
 > **Purpose:** Build sequence for MVP + Should-Have features.  
 > **Companion docs:** [FEATURE_BREAKDOWN.md](./FEATURE_BREAKDOWN.md) (user stories & AC) · [UI_SPECS.md](./UI_SPECS.md) (layouts & AI prompts) · [ARCHITECTURE.md](./ARCHITECTURE.md) (code structure)  
 > **Stack:** Flutter · Bloc · Kiwi · Dio · GoRouter · Firebase  
-> **Progress:** Phases 0–3 complete in code. Phase 4 checkout is in code (7.1–7.8); mock pay is in-app (Spark). Deploy Firestore rules, then device loop. Next: [Phase 5 — Orders & Real-Time Status](#phase-5--orders--real-time-status).
+> **Progress:** Phases 0–5 complete in code (through Orders 8.1–8.6). Portfolio loop Auth → Browse → Cart → Checkout → Orders is demoable. Next: [Phase 6 — Search, Sort & Basic Filters](#phase-6--search-sort--basic-filters). Device loop for live order status still recommended.
 
 ---
 
@@ -234,7 +234,7 @@ Add from detail → cart reflects item; qty update/remove syncs to `carts/{uid}`
 ### Exit criteria
 Cart → select/add address → review → mock pay → order doc in Firestore → cart cleared → confirmation screen with order number. Offline blocks payment.
 
-**Status:** Complete in code (7.1–7.8). Mock pay is a Dio interceptor (Spark — no Cloud Functions). Deploy Firestore rules before the device loop. View Order on confirmation still opens the Phase 5 placeholder.
+**Status:** Complete in code (7.1–7.8). Mock pay is a Dio interceptor (Spark — no Cloud Functions). Deploy Firestore rules before the device loop.
 
 ---
 
@@ -267,6 +267,8 @@ Cart → select/add address → review → mock pay → order doc in Firestore �
 Orders list shows user's orders; detail updates when `status` changes in Firestore (test via console); timeline reflects placed → confirmed → shipped → delivered.
 
 **Portfolio milestone:** Full loop Auth → Browse → Cart → Checkout → Orders is demoable.
+
+**Status:** Complete in code (8.1–8.6). Empty state + pull-to-refresh on Orders. Device loop for live status still recommended.
 
 ---
 

@@ -5,13 +5,15 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../shared/theme/app_spacing.dart';
+import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/app_error_view.dart';
 import '../../../../shared/widgets/app_loading_skeleton.dart';
+import '../../../../shared/widgets/app_snackbar.dart';
 import '../../domain/entities/order.dart';
 import '../bloc/order_list_bloc.dart';
 import '../widgets/order_list_card.dart';
 
-/// Paginated order history for the Orders tab (8.1).
+/// Paginated order history for the Orders tab (8.1, 8.5, 8.6).
 class OrdersPage extends StatelessWidget {
   const OrdersPage({super.key});
 
@@ -19,22 +21,45 @@ class OrdersPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('My Orders')),
-      body: BlocBuilder<OrderListBloc, OrderListState>(
+      body: BlocConsumer<OrderListBloc, OrderListState>(
+        listenWhen: (previous, current) {
+          final prev = previous is OrderListLoaded ? previous : null;
+          final curr = current is OrderListLoaded ? current : null;
+          if (curr == null) return false;
+          return curr.refreshFailure != null &&
+              curr.refreshFailure != prev?.refreshFailure;
+        },
+        listener: (context, state) {
+          if (state is! OrderListLoaded) return;
+          final failure = state.refreshFailure;
+          if (failure != null) {
+            AppSnackBar.error(context, message: failure.message);
+          }
+        },
         builder: (context, state) {
           return state.when(
             loading: () => const Padding(
               padding: EdgeInsets.all(AppSpacing.marginMobile),
               child: _OrdersListSkeleton(),
             ),
-            loaded: (orders, nextCursor, isLoadingMore, loadMoreFailure) {
-              if (orders.isEmpty) {
-                return const _MinimalEmptyOrders();
-              }
-              return _OrdersList(
-                orders: orders,
-                hasMore: nextCursor != null,
-                isLoadingMore: isLoadingMore,
-                loadMoreFailure: loadMoreFailure,
+            loaded: (
+              orders,
+              nextCursor,
+              isLoadingMore,
+              loadMoreFailure,
+              _,
+              __,
+            ) {
+              return RefreshIndicator(
+                onRefresh: () => _refreshOrders(context),
+                child: orders.isEmpty
+                    ? const _EmptyOrdersScrollView()
+                    : _OrdersList(
+                        orders: orders,
+                        hasMore: nextCursor != null,
+                        isLoadingMore: isLoadingMore,
+                        loadMoreFailure: loadMoreFailure,
+                      ),
               );
             },
             error: (failure) => AppErrorView(
@@ -48,6 +73,14 @@ class OrdersPage extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _refreshOrders(BuildContext context) async {
+  final bloc = context.read<OrderListBloc>();
+  bloc.add(const OrderListEvent.refreshRequested());
+  await bloc.stream.firstWhere(
+    (state) => state is OrderListLoaded && !state.isRefreshing,
+  );
 }
 
 class _OrdersList extends StatelessWidget {
@@ -77,6 +110,7 @@ class _OrdersList extends StatelessWidget {
         return false;
       },
       child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.marginMobile),
         itemCount:
             orders.length +
@@ -109,21 +143,64 @@ class _OrdersList extends StatelessWidget {
   }
 }
 
-class _MinimalEmptyOrders extends StatelessWidget {
-  const _MinimalEmptyOrders();
+/// Scrollable empty shell so pull-to-refresh works with no orders (8.5, 8.6).
+class _EmptyOrdersScrollView extends StatelessWidget {
+  const _EmptyOrdersScrollView();
+
+  @override
+  Widget build(BuildContext context) {
+    return const CustomScrollView(
+      physics: AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: _EmptyOrders(),
+        ),
+      ],
+    );
+  }
+}
+
+class _EmptyOrders extends StatelessWidget {
+  const _EmptyOrders();
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.marginMobile),
-        child: Text(
-          'No orders yet.',
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          textAlign: TextAlign.center,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.inventory_2_outlined,
+              size: 72,
+              color: colors.onSurfaceVariant,
+            ),
+            const SizedBox(height: AppSpacing.stackMd),
+            Text(
+              'No orders yet',
+              style: theme.textTheme.headlineSmall,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.stackSm),
+            Text(
+              'When you place an order, it will appear here.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.stackLg),
+            AppPrimaryButton(
+              label: 'Start Shopping',
+              onPressed: () => context.go(AppRoutes.home),
+            ),
+          ],
         ),
       ),
     );
