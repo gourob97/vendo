@@ -112,6 +112,14 @@ class OrderAddressDto {
   }
 }
 
+/// One Firestore page of order DTOs. [nextCursor] stays a document id.
+class OrderDtoPage {
+  const OrderDtoPage({required this.items, this.nextCursor});
+
+  final List<OrderDto> items;
+  final String? nextCursor;
+}
+
 /// Firestore shape for `orders/{id}`.
 class OrderDto {
   const OrderDto({

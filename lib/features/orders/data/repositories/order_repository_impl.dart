@@ -2,6 +2,7 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/error/result.dart';
 import '../../domain/entities/order.dart';
+import '../../domain/entities/order_page.dart';
 import '../../domain/repositories/order_repository.dart';
 import '../datasources/firestore_order_datasource.dart';
 import '../mappers/order_mapper.dart';
@@ -33,6 +34,17 @@ class OrderRepositoryImpl implements OrderRepository {
     });
   }
 
+  @override
+  Future<Result<OrderPage>> listMine({String? startAfterId}) {
+    return _guardPage(() async {
+      final page = await _dataSource.listMine(startAfterId: startAfterId);
+      return OrderPage(
+        items: [for (final dto in page.items) OrderMapper.toEntity(dto)],
+        nextCursor: page.nextCursor,
+      );
+    });
+  }
+
   Future<Result<Order?>> _guardNullable(Future<Order?> Function() action) async {
     try {
       return Result.success(await action());
@@ -54,6 +66,26 @@ class OrderRepositoryImpl implements OrderRepository {
   }
 
   Future<Result<Order>> _guard(Future<Order> Function() action) async {
+    try {
+      return Result.success(await action());
+    } on NetworkException catch (e) {
+      return Result.failure(Failure.network(e.message));
+    } on PermissionException catch (e) {
+      return Result.failure(Failure.permission(e.message));
+    } on AuthException catch (e) {
+      return Result.failure(Failure.auth(e.message));
+    } on NotFoundException catch (e) {
+      return Result.failure(Failure.notFound(e.message));
+    } on ServerException catch (e) {
+      return Result.failure(Failure.server(e.message));
+    } on AppException catch (e) {
+      return Result.failure(Failure.unknown(e.message));
+    } catch (e) {
+      return Result.failure(Failure.unknown(e.toString()));
+    }
+  }
+
+  Future<Result<OrderPage>> _guardPage(Future<OrderPage> Function() action) async {
     try {
       return Result.success(await action());
     } on NetworkException catch (e) {

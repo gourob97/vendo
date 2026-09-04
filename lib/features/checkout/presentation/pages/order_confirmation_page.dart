@@ -106,7 +106,14 @@ class _ConfirmationBody extends StatelessWidget {
         const SizedBox(height: AppSpacing.stackLg),
         AppPrimaryButton(
           label: 'View Order',
-          onPressed: () => context.go(AppRoutes.orders),
+          onPressed: () {
+            final id = order?.id.isNotEmpty == true ? order!.id : orderId;
+            if (id.isEmpty) {
+              context.go(AppRoutes.orders);
+            } else {
+              context.go(AppRoutes.order(id));
+            }
+          },
         ),
         const SizedBox(height: AppSpacing.stackMd),
         AppSecondaryButton(

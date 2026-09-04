@@ -6,6 +6,7 @@ import 'package:vendo/core/error/result.dart';
 import 'package:vendo/features/orders/data/models/order_dto.dart';
 import 'package:vendo/features/orders/data/repositories/order_repository_impl.dart';
 import 'package:vendo/features/orders/domain/entities/order.dart';
+import 'package:vendo/features/orders/domain/entities/order_page.dart';
 
 import '../../../helpers/mocks.dart';
 
@@ -98,6 +99,44 @@ void main() {
     expect(
       await repo.findByPaymentId('pay_x'),
       const Result<Order?>.success(null),
+    );
+  });
+
+  test('listMine maps a page of DTOs', () async {
+    when(() => dataSource.listMine()).thenAnswer(
+      (_) async => OrderDtoPage(items: [dto], nextCursor: 'oid'),
+    );
+
+    final result = await repo.listMine();
+    result.when(
+      success: (page) {
+        expect(page.items, hasLength(1));
+        expect(page.items.first.id, 'oid');
+        expect(page.nextCursor, 'oid');
+      },
+      failure: (_) => fail('expected success'),
+    );
+  });
+
+  test('listMine maps empty page', () async {
+    when(() => dataSource.listMine(startAfterId: 'oid')).thenAnswer(
+      (_) async => const OrderDtoPage(items: []),
+    );
+
+    expect(
+      await repo.listMine(startAfterId: 'oid'),
+      const Result.success(OrderPage(items: [])),
+    );
+  });
+
+  test('listMine maps NotFoundException', () async {
+    when(() => dataSource.listMine(startAfterId: 'missing')).thenThrow(
+      const NotFoundException('Order cursor not found'),
+    );
+
+    expect(
+      await repo.listMine(startAfterId: 'missing'),
+      const Result.failure(Failure.notFound('Order cursor not found')),
     );
   });
 }

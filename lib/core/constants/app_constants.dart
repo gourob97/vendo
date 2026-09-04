@@ -25,6 +25,9 @@ abstract final class AppConstants {
   /// Products per category-list page (3.4).
   static const int productPageSize = 20;
 
+  /// Orders per history page (8.1).
+  static const int orderPageSize = 15;
+
   /// Stock at or below this is "low stock" on product detail (4.4).
   static const int lowStockThreshold = 5;
 

@@ -23,6 +23,9 @@ abstract final class AppRoutes {
 
   static String product(String productId) => '$productsPrefix/$productId';
 
+  /// Order detail — `/orders/:orderId`.
+  static String order(String orderId) => '$orders/$orderId';
+
   /// Edit address during checkout — `/checkout/address?id=`.
   static String checkoutAddressEdit(String addressId) =>
       Uri(path: checkoutAddress, queryParameters: {'id': addressId}).toString();

@@ -101,6 +101,54 @@ class FirestoreOrderDataSource {
     }
   }
 
+  /// Current user's orders, newest first. Pass [startAfterId] for the next page.
+  Future<OrderDtoPage> listMine({String? startAfterId}) async {
+    final db = firestore;
+    final uid = _requireUid();
+    try {
+      Query<Map<String, dynamic>> query = db!
+          .collection(AppConstants.ordersCollection)
+          .where('userId', isEqualTo: uid)
+          .orderBy('createdAt', descending: true)
+          .limit(AppConstants.orderPageSize + 1);
+
+      final cursorId = startAfterId?.trim();
+      if (cursorId != null && cursorId.isNotEmpty) {
+        final cursorSnap = await db
+            .collection(AppConstants.ordersCollection)
+            .doc(cursorId)
+            .get();
+        if (!cursorSnap.exists) {
+          throw const NotFoundException('Order cursor not found');
+        }
+        query = query.startAfterDocument(cursorSnap);
+      }
+
+      final snap = await query.get();
+      final docs = snap.docs;
+      final hasMore = docs.length > AppConstants.orderPageSize;
+      final pageDocs = hasMore
+          ? docs.sublist(0, AppConstants.orderPageSize)
+          : docs;
+      return OrderDtoPage(
+        items: [
+          for (final doc in pageDocs)
+            OrderDto.fromJson(doc.id, {
+              ...doc.data(),
+              'createdAt': _readDateTime(doc.data()['createdAt']),
+            }),
+        ],
+        nextCursor: hasMore ? pageDocs.last.id : null,
+      );
+    } on AppException {
+      rethrow;
+    } on FirebaseException catch (e) {
+      throw _mapFirebaseException(e);
+    } catch (e) {
+      throw UnknownException(e.toString());
+    }
+  }
+
   String _requireUid() {
     if (firestore == null || firebaseAuth == null) {
       throw const ServerException('Firebase not configured');
