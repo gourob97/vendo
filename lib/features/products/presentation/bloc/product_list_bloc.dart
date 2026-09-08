@@ -4,6 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/entities/product_filter.dart';
 import '../../domain/entities/product_sort.dart';
 import '../../domain/repositories/product_repository.dart';
 
@@ -11,13 +12,21 @@ part 'product_list_bloc.freezed.dart';
 part 'product_list_event.dart';
 part 'product_list_state.dart';
 
-/// Route-scoped category product grid (3.2, 3.4, 3.5, 3.6).
+/// Route-scoped category product grid (3.2, 3.4, 3.5, 3.6, 5.3–5.4).
 class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
   ProductListBloc({required this.productRepository, required this.categoryId})
     : super(const ProductListState.loading()) {
     on<ProductListStarted>(_onStarted, transformer: restartable());
     on<ProductListRetried>(_onRetried, transformer: restartable());
     on<ProductListSortChanged>(_onSortChanged, transformer: restartable());
+    on<ProductListFiltersChanged>(
+      _onFiltersChanged,
+      transformer: restartable(),
+    );
+    on<ProductListFiltersCleared>(
+      _onFiltersCleared,
+      transformer: restartable(),
+    );
     on<ProductListLoadMoreRequested>(_onLoadMore, transformer: droppable());
   }
 
@@ -25,6 +34,7 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
   final String categoryId;
 
   ProductSort _sort = ProductSort.newest;
+  ProductFilter _filter = ProductFilter.empty;
 
   Future<void> _onStarted(
     ProductListStarted event,
@@ -44,6 +54,9 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
     ProductListSortChanged event,
     Emitter<ProductListState> emit,
   ) {
+    if (event.sort == ProductSort.newest && _filter.hasPriceBounds) {
+      return Future.value();
+    }
     if (event.sort == state.selectedSort && state is ProductListLoaded) {
       return Future.value();
     }
@@ -51,24 +64,52 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
     return _loadFirstPage(emit);
   }
 
+  Future<void> _onFiltersChanged(
+    ProductListFiltersChanged event,
+    Emitter<ProductListState> emit,
+  ) {
+    if (event.filter == state.selectedFilter && state is ProductListLoaded) {
+      return Future.value();
+    }
+    _filter = event.filter;
+    if (_filter.hasPriceBounds && _sort == ProductSort.newest) {
+      _sort = ProductSort.priceLowHigh;
+    }
+    return _loadFirstPage(emit);
+  }
+
+  Future<void> _onFiltersCleared(
+    ProductListFiltersCleared event,
+    Emitter<ProductListState> emit,
+  ) {
+    return _onFiltersChanged(
+      const ProductListFiltersChanged(ProductFilter.empty),
+      emit,
+    );
+  }
+
   Future<void> _loadFirstPage(Emitter<ProductListState> emit) async {
     final sort = _sort;
-    emit(ProductListState.loading(sort: sort));
+    final filter = _filter;
+    emit(ProductListState.loading(sort: sort, filter: filter));
     final result = await productRepository.getByCategory(
       categoryId,
       sort: sort,
+      filter: filter,
     );
     if (emit.isDone) return;
-    if (sort != _sort) return;
+    if (sort != _sort || filter != _filter) return;
     result.when(
       success: (page) => emit(
         ProductListState.loaded(
           products: page.items,
           nextCursor: page.nextCursor,
           sort: sort,
+          filter: filter,
         ),
       ),
-      failure: (failure) => emit(ProductListState.error(failure, sort: sort)),
+      failure: (failure) =>
+          emit(ProductListState.error(failure, sort: sort, filter: filter)),
     );
   }
 
@@ -82,15 +123,21 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
     if (cursor == null || current.isLoadingMore) return;
 
     final requestedSort = current.sort;
+    final requestedFilter = current.filter;
     emit(current.copyWith(isLoadingMore: true, loadMoreFailure: null));
     final result = await productRepository.getByCategory(
       categoryId,
       startAfterId: cursor,
       sort: requestedSort,
+      filter: requestedFilter,
     );
     if (emit.isDone) return;
     final latest = state;
-    if (latest is! ProductListLoaded || latest.sort != requestedSort) return;
+    if (latest is! ProductListLoaded ||
+        latest.sort != requestedSort ||
+        latest.filter != requestedFilter) {
+      return;
+    }
     result.when(
       success: (page) {
         final existingIds = {for (final p in latest.products) p.id};
@@ -103,6 +150,7 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
             ],
             nextCursor: page.nextCursor,
             sort: requestedSort,
+            filter: requestedFilter,
           ),
         );
       },

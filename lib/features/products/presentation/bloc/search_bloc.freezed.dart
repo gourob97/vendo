@@ -55,13 +55,15 @@ extension SearchEventPatterns on SearchEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SearchQueryChanged value)?  queryChanged,TResult Function( SearchCleared value)?  cleared,TResult Function( SearchRetried value)?  retried,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SearchQueryChanged value)?  queryChanged,TResult Function( SearchCleared value)?  cleared,TResult Function( SearchRetried value)?  retried,TResult Function( SearchFiltersChanged value)?  filtersChanged,TResult Function( SearchFiltersCleared value)?  filtersCleared,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SearchQueryChanged() when queryChanged != null:
 return queryChanged(_that);case SearchCleared() when cleared != null:
 return cleared(_that);case SearchRetried() when retried != null:
-return retried(_that);case _:
+return retried(_that);case SearchFiltersChanged() when filtersChanged != null:
+return filtersChanged(_that);case SearchFiltersCleared() when filtersCleared != null:
+return filtersCleared(_that);case _:
   return orElse();
 
 }
@@ -79,13 +81,15 @@ return retried(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SearchQueryChanged value)  queryChanged,required TResult Function( SearchCleared value)  cleared,required TResult Function( SearchRetried value)  retried,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SearchQueryChanged value)  queryChanged,required TResult Function( SearchCleared value)  cleared,required TResult Function( SearchRetried value)  retried,required TResult Function( SearchFiltersChanged value)  filtersChanged,required TResult Function( SearchFiltersCleared value)  filtersCleared,}){
 final _that = this;
 switch (_that) {
 case SearchQueryChanged():
 return queryChanged(_that);case SearchCleared():
 return cleared(_that);case SearchRetried():
-return retried(_that);}
+return retried(_that);case SearchFiltersChanged():
+return filtersChanged(_that);case SearchFiltersCleared():
+return filtersCleared(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -99,13 +103,15 @@ return retried(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SearchQueryChanged value)?  queryChanged,TResult? Function( SearchCleared value)?  cleared,TResult? Function( SearchRetried value)?  retried,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SearchQueryChanged value)?  queryChanged,TResult? Function( SearchCleared value)?  cleared,TResult? Function( SearchRetried value)?  retried,TResult? Function( SearchFiltersChanged value)?  filtersChanged,TResult? Function( SearchFiltersCleared value)?  filtersCleared,}){
 final _that = this;
 switch (_that) {
 case SearchQueryChanged() when queryChanged != null:
 return queryChanged(_that);case SearchCleared() when cleared != null:
 return cleared(_that);case SearchRetried() when retried != null:
-return retried(_that);case _:
+return retried(_that);case SearchFiltersChanged() when filtersChanged != null:
+return filtersChanged(_that);case SearchFiltersCleared() when filtersCleared != null:
+return filtersCleared(_that);case _:
   return null;
 
 }
@@ -122,12 +128,14 @@ return retried(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String text)?  queryChanged,TResult Function()?  cleared,TResult Function()?  retried,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String text)?  queryChanged,TResult Function()?  cleared,TResult Function()?  retried,TResult Function( ProductFilter filter)?  filtersChanged,TResult Function()?  filtersCleared,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SearchQueryChanged() when queryChanged != null:
 return queryChanged(_that.text);case SearchCleared() when cleared != null:
 return cleared();case SearchRetried() when retried != null:
-return retried();case _:
+return retried();case SearchFiltersChanged() when filtersChanged != null:
+return filtersChanged(_that.filter);case SearchFiltersCleared() when filtersCleared != null:
+return filtersCleared();case _:
   return orElse();
 
 }
@@ -145,12 +153,14 @@ return retried();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String text)  queryChanged,required TResult Function()  cleared,required TResult Function()  retried,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String text)  queryChanged,required TResult Function()  cleared,required TResult Function()  retried,required TResult Function( ProductFilter filter)  filtersChanged,required TResult Function()  filtersCleared,}) {final _that = this;
 switch (_that) {
 case SearchQueryChanged():
 return queryChanged(_that.text);case SearchCleared():
 return cleared();case SearchRetried():
-return retried();}
+return retried();case SearchFiltersChanged():
+return filtersChanged(_that.filter);case SearchFiltersCleared():
+return filtersCleared();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -164,12 +174,14 @@ return retried();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String text)?  queryChanged,TResult? Function()?  cleared,TResult? Function()?  retried,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String text)?  queryChanged,TResult? Function()?  cleared,TResult? Function()?  retried,TResult? Function( ProductFilter filter)?  filtersChanged,TResult? Function()?  filtersCleared,}) {final _that = this;
 switch (_that) {
 case SearchQueryChanged() when queryChanged != null:
 return queryChanged(_that.text);case SearchCleared() when cleared != null:
 return cleared();case SearchRetried() when retried != null:
-return retried();case _:
+return retried();case SearchFiltersChanged() when filtersChanged != null:
+return filtersChanged(_that.filter);case SearchFiltersCleared() when filtersCleared != null:
+return filtersCleared();case _:
   return null;
 
 }
@@ -308,7 +320,78 @@ String toString() {
 
 
 /// @nodoc
-mixin _$SearchState {
+
+
+class SearchFiltersChanged implements SearchEvent {
+  const SearchFiltersChanged(this.filter);
+  
+
+ final  ProductFilter filter;
+
+/// Create a copy of SearchEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SearchFiltersChangedCopyWith<SearchFiltersChanged> get copyWith => _$SearchFiltersChangedCopyWithImpl<SearchFiltersChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchFiltersChanged&&(identical(other.filter, filter) || other.filter == filter));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,filter);
+
+@override
+String toString() {
+  return 'SearchEvent.filtersChanged(filter: $filter)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SearchFiltersChangedCopyWith<$Res> implements $SearchEventCopyWith<$Res> {
+  factory $SearchFiltersChangedCopyWith(SearchFiltersChanged value, $Res Function(SearchFiltersChanged) _then) = _$SearchFiltersChangedCopyWithImpl;
+@useResult
+$Res call({
+ ProductFilter filter
+});
+
+
+
+
+}
+/// @nodoc
+class _$SearchFiltersChangedCopyWithImpl<$Res>
+    implements $SearchFiltersChangedCopyWith<$Res> {
+  _$SearchFiltersChangedCopyWithImpl(this._self, this._then);
+
+  final SearchFiltersChanged _self;
+  final $Res Function(SearchFiltersChanged) _then;
+
+/// Create a copy of SearchEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? filter = null,}) {
+  return _then(SearchFiltersChanged(
+null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
+as ProductFilter,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class SearchFiltersCleared implements SearchEvent {
+  const SearchFiltersCleared();
+  
+
 
 
 
@@ -316,7 +399,7 @@ mixin _$SearchState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchState);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchFiltersCleared);
 }
 
 
@@ -325,15 +408,73 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'SearchState()';
+  return 'SearchEvent.filtersCleared()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+mixin _$SearchState {
+
+ ProductFilter get filter;
+/// Create a copy of SearchState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SearchStateCopyWith<SearchState> get copyWith => _$SearchStateCopyWithImpl<SearchState>(this as SearchState, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchState&&(identical(other.filter, filter) || other.filter == filter));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,filter);
+
+@override
+String toString() {
+  return 'SearchState(filter: $filter)';
 }
 
 
 }
 
 /// @nodoc
-class $SearchStateCopyWith<$Res>  {
-$SearchStateCopyWith(SearchState _, $Res Function(SearchState) __);
+abstract mixin class $SearchStateCopyWith<$Res>  {
+  factory $SearchStateCopyWith(SearchState value, $Res Function(SearchState) _then) = _$SearchStateCopyWithImpl;
+@useResult
+$Res call({
+ ProductFilter filter
+});
+
+
+
+
+}
+/// @nodoc
+class _$SearchStateCopyWithImpl<$Res>
+    implements $SearchStateCopyWith<$Res> {
+  _$SearchStateCopyWithImpl(this._self, this._then);
+
+  final SearchState _self;
+  final $Res Function(SearchState) _then;
+
+/// Create a copy of SearchState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? filter = null,}) {
+  return _then(_self.copyWith(
+filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
+as ProductFilter,
+  ));
+}
+
 }
 
 
@@ -421,13 +562,13 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  loading,TResult Function( List<Product> products,  String query)?  loaded,TResult Function( Failure failure,  String query)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ProductFilter filter)?  idle,TResult Function( ProductFilter filter)?  loading,TResult Function( List<Product> products,  String query,  ProductFilter filter)?  loaded,TResult Function( Failure failure,  String query,  ProductFilter filter)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SearchIdle() when idle != null:
-return idle();case SearchLoading() when loading != null:
-return loading();case SearchLoaded() when loaded != null:
-return loaded(_that.products,_that.query);case SearchError() when error != null:
-return error(_that.failure,_that.query);case _:
+return idle(_that.filter);case SearchLoading() when loading != null:
+return loading(_that.filter);case SearchLoaded() when loaded != null:
+return loaded(_that.products,_that.query,_that.filter);case SearchError() when error != null:
+return error(_that.failure,_that.query,_that.filter);case _:
   return orElse();
 
 }
@@ -445,13 +586,13 @@ return error(_that.failure,_that.query);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  loading,required TResult Function( List<Product> products,  String query)  loaded,required TResult Function( Failure failure,  String query)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ProductFilter filter)  idle,required TResult Function( ProductFilter filter)  loading,required TResult Function( List<Product> products,  String query,  ProductFilter filter)  loaded,required TResult Function( Failure failure,  String query,  ProductFilter filter)  error,}) {final _that = this;
 switch (_that) {
 case SearchIdle():
-return idle();case SearchLoading():
-return loading();case SearchLoaded():
-return loaded(_that.products,_that.query);case SearchError():
-return error(_that.failure,_that.query);}
+return idle(_that.filter);case SearchLoading():
+return loading(_that.filter);case SearchLoaded():
+return loaded(_that.products,_that.query,_that.filter);case SearchError():
+return error(_that.failure,_that.query,_that.filter);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -465,13 +606,13 @@ return error(_that.failure,_that.query);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  loading,TResult? Function( List<Product> products,  String query)?  loaded,TResult? Function( Failure failure,  String query)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ProductFilter filter)?  idle,TResult? Function( ProductFilter filter)?  loading,TResult? Function( List<Product> products,  String query,  ProductFilter filter)?  loaded,TResult? Function( Failure failure,  String query,  ProductFilter filter)?  error,}) {final _that = this;
 switch (_that) {
 case SearchIdle() when idle != null:
-return idle();case SearchLoading() when loading != null:
-return loading();case SearchLoaded() when loaded != null:
-return loaded(_that.products,_that.query);case SearchError() when error != null:
-return error(_that.failure,_that.query);case _:
+return idle(_that.filter);case SearchLoading() when loading != null:
+return loading(_that.filter);case SearchLoaded() when loaded != null:
+return loaded(_that.products,_that.query,_that.filter);case SearchError() when error != null:
+return error(_that.failure,_that.query,_that.filter);case _:
   return null;
 
 }
@@ -482,72 +623,140 @@ return error(_that.failure,_that.query);case _:
 /// @nodoc
 
 
-class SearchIdle implements SearchState {
-  const SearchIdle();
+class SearchIdle extends SearchState {
+  const SearchIdle({this.filter = ProductFilter.empty}): super._();
   
 
+@override@JsonKey() final  ProductFilter filter;
 
-
+/// Create a copy of SearchState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SearchIdleCopyWith<SearchIdle> get copyWith => _$SearchIdleCopyWithImpl<SearchIdle>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchIdle);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchIdle&&(identical(other.filter, filter) || other.filter == filter));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,filter);
 
 @override
 String toString() {
-  return 'SearchState.idle()';
+  return 'SearchState.idle(filter: $filter)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $SearchIdleCopyWith<$Res> implements $SearchStateCopyWith<$Res> {
+  factory $SearchIdleCopyWith(SearchIdle value, $Res Function(SearchIdle) _then) = _$SearchIdleCopyWithImpl;
+@override @useResult
+$Res call({
+ ProductFilter filter
+});
 
 
+
+
+}
+/// @nodoc
+class _$SearchIdleCopyWithImpl<$Res>
+    implements $SearchIdleCopyWith<$Res> {
+  _$SearchIdleCopyWithImpl(this._self, this._then);
+
+  final SearchIdle _self;
+  final $Res Function(SearchIdle) _then;
+
+/// Create a copy of SearchState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? filter = null,}) {
+  return _then(SearchIdle(
+filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
+as ProductFilter,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
 
-class SearchLoading implements SearchState {
-  const SearchLoading();
+class SearchLoading extends SearchState {
+  const SearchLoading({this.filter = ProductFilter.empty}): super._();
   
 
+@override@JsonKey() final  ProductFilter filter;
 
-
+/// Create a copy of SearchState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SearchLoadingCopyWith<SearchLoading> get copyWith => _$SearchLoadingCopyWithImpl<SearchLoading>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchLoading);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchLoading&&(identical(other.filter, filter) || other.filter == filter));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,filter);
 
 @override
 String toString() {
-  return 'SearchState.loading()';
+  return 'SearchState.loading(filter: $filter)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $SearchLoadingCopyWith<$Res> implements $SearchStateCopyWith<$Res> {
+  factory $SearchLoadingCopyWith(SearchLoading value, $Res Function(SearchLoading) _then) = _$SearchLoadingCopyWithImpl;
+@override @useResult
+$Res call({
+ ProductFilter filter
+});
 
 
+
+
+}
+/// @nodoc
+class _$SearchLoadingCopyWithImpl<$Res>
+    implements $SearchLoadingCopyWith<$Res> {
+  _$SearchLoadingCopyWithImpl(this._self, this._then);
+
+  final SearchLoading _self;
+  final $Res Function(SearchLoading) _then;
+
+/// Create a copy of SearchState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? filter = null,}) {
+  return _then(SearchLoading(
+filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
+as ProductFilter,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
 
-class SearchLoaded implements SearchState {
-  const SearchLoaded({required final  List<Product> products, required this.query}): _products = products;
+class SearchLoaded extends SearchState {
+  const SearchLoaded({required final  List<Product> products, required this.query, this.filter = ProductFilter.empty}): _products = products,super._();
   
 
  final  List<Product> _products;
@@ -558,10 +767,11 @@ class SearchLoaded implements SearchState {
 }
 
  final  String query;
+@override@JsonKey() final  ProductFilter filter;
 
 /// Create a copy of SearchState
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $SearchLoadedCopyWith<SearchLoaded> get copyWith => _$SearchLoadedCopyWithImpl<SearchLoaded>(this, _$identity);
 
@@ -569,16 +779,16 @@ $SearchLoadedCopyWith<SearchLoaded> get copyWith => _$SearchLoadedCopyWithImpl<S
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchLoaded&&const DeepCollectionEquality().equals(other._products, _products)&&(identical(other.query, query) || other.query == query));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchLoaded&&const DeepCollectionEquality().equals(other._products, _products)&&(identical(other.query, query) || other.query == query)&&(identical(other.filter, filter) || other.filter == filter));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_products),query);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_products),query,filter);
 
 @override
 String toString() {
-  return 'SearchState.loaded(products: $products, query: $query)';
+  return 'SearchState.loaded(products: $products, query: $query, filter: $filter)';
 }
 
 
@@ -587,9 +797,9 @@ String toString() {
 /// @nodoc
 abstract mixin class $SearchLoadedCopyWith<$Res> implements $SearchStateCopyWith<$Res> {
   factory $SearchLoadedCopyWith(SearchLoaded value, $Res Function(SearchLoaded) _then) = _$SearchLoadedCopyWithImpl;
-@useResult
+@override @useResult
 $Res call({
- List<Product> products, String query
+ List<Product> products, String query, ProductFilter filter
 });
 
 
@@ -606,11 +816,12 @@ class _$SearchLoadedCopyWithImpl<$Res>
 
 /// Create a copy of SearchState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? products = null,Object? query = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? products = null,Object? query = null,Object? filter = null,}) {
   return _then(SearchLoaded(
 products: null == products ? _self._products : products // ignore: cast_nullable_to_non_nullable
 as List<Product>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
-as String,
+as String,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
+as ProductFilter,
   ));
 }
 
@@ -620,16 +831,17 @@ as String,
 /// @nodoc
 
 
-class SearchError implements SearchState {
-  const SearchError({required this.failure, required this.query});
+class SearchError extends SearchState {
+  const SearchError({required this.failure, required this.query, this.filter = ProductFilter.empty}): super._();
   
 
  final  Failure failure;
  final  String query;
+@override@JsonKey() final  ProductFilter filter;
 
 /// Create a copy of SearchState
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $SearchErrorCopyWith<SearchError> get copyWith => _$SearchErrorCopyWithImpl<SearchError>(this, _$identity);
 
@@ -637,16 +849,16 @@ $SearchErrorCopyWith<SearchError> get copyWith => _$SearchErrorCopyWithImpl<Sear
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchError&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.query, query) || other.query == query));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchError&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.query, query) || other.query == query)&&(identical(other.filter, filter) || other.filter == filter));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,failure,query);
+int get hashCode => Object.hash(runtimeType,failure,query,filter);
 
 @override
 String toString() {
-  return 'SearchState.error(failure: $failure, query: $query)';
+  return 'SearchState.error(failure: $failure, query: $query, filter: $filter)';
 }
 
 
@@ -655,9 +867,9 @@ String toString() {
 /// @nodoc
 abstract mixin class $SearchErrorCopyWith<$Res> implements $SearchStateCopyWith<$Res> {
   factory $SearchErrorCopyWith(SearchError value, $Res Function(SearchError) _then) = _$SearchErrorCopyWithImpl;
-@useResult
+@override @useResult
 $Res call({
- Failure failure, String query
+ Failure failure, String query, ProductFilter filter
 });
 
 
@@ -674,11 +886,12 @@ class _$SearchErrorCopyWithImpl<$Res>
 
 /// Create a copy of SearchState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? failure = null,Object? query = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? failure = null,Object? query = null,Object? filter = null,}) {
   return _then(SearchError(
 failure: null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as Failure,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
-as String,
+as String,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
+as ProductFilter,
   ));
 }
 

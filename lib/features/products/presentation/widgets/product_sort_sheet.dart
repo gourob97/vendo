@@ -8,20 +8,27 @@ import '../../domain/entities/product_sort.dart';
 Future<ProductSort?> showProductSortSheet(
   BuildContext context, {
   required ProductSort selected,
+  bool newestEnabled = true,
 }) {
   return showModalBottomSheet<ProductSort>(
     context: context,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
     ),
-    builder: (sheetContext) => ProductSortSheet(selected: selected),
+    builder: (sheetContext) =>
+        ProductSortSheet(selected: selected, newestEnabled: newestEnabled),
   );
 }
 
 class ProductSortSheet extends StatelessWidget {
-  const ProductSortSheet({super.key, required this.selected});
+  const ProductSortSheet({
+    super.key,
+    required this.selected,
+    this.newestEnabled = true,
+  });
 
   final ProductSort selected;
+  final bool newestEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +66,7 @@ class ProductSortSheet extends StatelessWidget {
               groupValue: selected,
               onChanged: (value) {
                 if (value == null) return;
+                if (value == ProductSort.newest && !newestEnabled) return;
                 Navigator.of(context).pop(value);
               },
               child: Column(
@@ -68,6 +76,10 @@ class ProductSortSheet extends StatelessWidget {
                     RadioListTile<ProductSort>(
                       value: option,
                       title: Text(option.label),
+                      subtitle: option == ProductSort.newest && !newestEnabled
+                          ? const Text('Unavailable while a price filter is on')
+                          : null,
+                      enabled: option != ProductSort.newest || newestEnabled,
                       activeColor: colors.primary,
                       selected: option == selected,
                     ),

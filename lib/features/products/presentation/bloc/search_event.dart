@@ -7,4 +7,9 @@ sealed class SearchEvent with _$SearchEvent {
   const factory SearchEvent.cleared() = SearchCleared;
 
   const factory SearchEvent.retried() = SearchRetried;
+
+  const factory SearchEvent.filtersChanged(ProductFilter filter) =
+      SearchFiltersChanged;
+
+  const factory SearchEvent.filtersCleared() = SearchFiltersCleared;
 }

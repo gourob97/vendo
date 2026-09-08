@@ -4,6 +4,7 @@ import '../../../../core/error/result.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_detail.dart';
+import '../../domain/entities/product_filter.dart';
 import '../../domain/entities/product_page.dart';
 import '../../domain/entities/product_sort.dart';
 import '../../domain/repositories/product_repository.dart';
@@ -39,12 +40,14 @@ class ProductRepositoryImpl implements ProductRepository {
     String categoryId, {
     String? startAfterId,
     ProductSort sort = ProductSort.newest,
+    ProductFilter filter = ProductFilter.empty,
   }) async {
     try {
       final page = await _dataSource.getByCategory(
         categoryId,
         startAfterId: startAfterId,
         sort: sort,
+        filter: filter,
       );
       return Result.success(
         ProductPage(
@@ -106,9 +109,12 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   @override
-  Future<Result<List<Product>>> search(String query) async {
+  Future<Result<List<Product>>> search(
+    String query, {
+    ProductFilter filter = ProductFilter.empty,
+  }) async {
     try {
-      final dtos = await _dataSource.search(query);
+      final dtos = await _dataSource.search(query, filter: filter);
       return Result.success(dtos.map(ProductMapper.toEntity).toList());
     } on NetworkException catch (e) {
       return Result.failure(Failure.network(e.message));

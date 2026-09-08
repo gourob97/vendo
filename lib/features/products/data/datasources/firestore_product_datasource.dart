@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/error/exceptions.dart';
+import '../../domain/entities/product_filter.dart';
 import '../../domain/entities/product_sort.dart';
 import '../models/category_dto.dart';
 import '../models/product_dto.dart';
@@ -39,6 +40,7 @@ class FirestoreProductDataSource {
     String categoryId, {
     String? startAfterId,
     ProductSort sort = ProductSort.newest,
+    ProductFilter filter = ProductFilter.empty,
   }) async {
     final db = firestore;
     if (db == null) {
@@ -46,11 +48,17 @@ class FirestoreProductDataSource {
     }
 
     try {
-      final order = _orderBy(sort);
+      final order = productListOrderBy(
+        sort,
+        hasPriceBounds: filter.hasPriceBounds,
+      );
       Query<Map<String, dynamic>> query = db
           .collection(AppConstants.productsCollection)
-          .where('categoryId', isEqualTo: categoryId)
+          .where('categoryId', isEqualTo: categoryId);
+      query = _applyPriceBounds(query, filter);
+      query = query
           .orderBy(order.field, descending: order.descending)
+          .orderBy(FieldPath.documentId, descending: order.descending)
           .limit(AppConstants.productPageSize + 1);
 
       final cursorId = startAfterId?.trim();
@@ -113,7 +121,11 @@ class FirestoreProductDataSource {
 
   /// Token search (5.1): `array-contains` on first token; remaining tokens
   /// refined client-side. Empty token list → empty result (no query).
-  Future<List<ProductDto>> search(String query) async {
+  /// Optional [filter] adds category (5.2) and price bounds (5.3).
+  Future<List<ProductDto>> search(
+    String query, {
+    ProductFilter filter = ProductFilter.empty,
+  }) async {
     final tokens = tokenizeProductSearch(query);
     if (tokens.isEmpty) return const [];
 
@@ -124,11 +136,18 @@ class FirestoreProductDataSource {
 
     try {
       final primary = tokens.first;
-      final snap = await db
+      Query<Map<String, dynamic>> queryRef = db
           .collection(AppConstants.productsCollection)
-          .where('searchTokens', arrayContains: primary)
-          .limit(AppConstants.productPageSize)
-          .get();
+          .where('searchTokens', arrayContains: primary);
+      final categoryId = filter.categoryId?.trim();
+      if (categoryId != null && categoryId.isNotEmpty) {
+        queryRef = queryRef.where('categoryId', isEqualTo: categoryId);
+      }
+      queryRef = _applyPriceBounds(queryRef, filter);
+      if (filter.hasPriceBounds) {
+        queryRef = queryRef.orderBy('priceCents');
+      }
+      final snap = await queryRef.limit(AppConstants.productPageSize).get();
 
       final remaining = tokens.skip(1).toList();
       final results = <ProductDto>[];
@@ -169,12 +188,20 @@ class FirestoreProductDataSource {
     }
   }
 
-  ({String field, bool descending}) _orderBy(ProductSort sort) {
-    return switch (sort) {
-      ProductSort.newest => (field: 'createdAt', descending: true),
-      ProductSort.priceLowHigh => (field: 'priceCents', descending: false),
-      ProductSort.priceHighLow => (field: 'priceCents', descending: true),
-    };
+  Query<Map<String, dynamic>> _applyPriceBounds(
+    Query<Map<String, dynamic>> query,
+    ProductFilter filter,
+  ) {
+    var next = query;
+    final min = filter.minPriceCents;
+    final max = filter.maxPriceCents;
+    if (min != null) {
+      next = next.where('priceCents', isGreaterThanOrEqualTo: min);
+    }
+    if (max != null) {
+      next = next.where('priceCents', isLessThanOrEqualTo: max);
+    }
+    return next;
   }
 
   AppException _mapFirebaseException(FirebaseException e) {
@@ -190,6 +217,21 @@ class FirestoreProductDataSource {
       _ => ServerException(e.message ?? e.code),
     };
   }
+}
+
+/// Sort field for category lists (3.6, 5.3). Price bounds force `priceCents`.
+({String field, bool descending}) productListOrderBy(
+  ProductSort sort, {
+  required bool hasPriceBounds,
+}) {
+  if (hasPriceBounds) {
+    return (field: 'priceCents', descending: sort == ProductSort.priceHighLow);
+  }
+  return switch (sort) {
+    ProductSort.newest => (field: 'createdAt', descending: true),
+    ProductSort.priceLowHigh => (field: 'priceCents', descending: false),
+    ProductSort.priceHighLow => (field: 'priceCents', descending: true),
+  };
 }
 
 String _failedPreconditionMessage(String? raw) {

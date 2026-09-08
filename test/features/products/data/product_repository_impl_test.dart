@@ -11,6 +11,7 @@ import 'package:vendo/features/products/domain/entities/product.dart';
 import 'package:vendo/features/products/domain/entities/product_detail.dart';
 import 'package:vendo/features/products/domain/entities/product_page.dart';
 import 'package:vendo/features/products/domain/entities/product_sort.dart';
+import 'package:vendo/features/products/domain/entities/product_filter.dart';
 
 import '../../../helpers/mocks.dart';
 
@@ -145,6 +146,27 @@ void main() {
       () => dataSource.getByCategory(
         'electronics',
         sort: ProductSort.priceHighLow,
+      ),
+    ).called(1);
+  });
+
+  test('getByCategory forwards filter to the data source', () async {
+    const filter = ProductFilter(minPriceCents: 2000, maxPriceCents: 8000);
+    when(
+      () => dataSource.getByCategory(
+        'electronics',
+        sort: ProductSort.newest,
+        filter: filter,
+      ),
+    ).thenAnswer((_) async => const ProductDtoPage(items: []));
+
+    await repo.getByCategory('electronics', filter: filter);
+
+    verify(
+      () => dataSource.getByCategory(
+        'electronics',
+        sort: ProductSort.newest,
+        filter: filter,
       ),
     ).called(1);
   });
@@ -284,5 +306,16 @@ void main() {
     final result = await repo.search('earbuds');
 
     expect(result, const Result<List<Product>>.failure(Failure.server('down')));
+  });
+
+  test('search forwards filter to the data source', () async {
+    const filter = ProductFilter(categoryId: 'electronics');
+    when(
+      () => dataSource.search('earbuds', filter: filter),
+    ).thenAnswer((_) async => const []);
+
+    await repo.search('earbuds', filter: filter);
+
+    verify(() => dataSource.search('earbuds', filter: filter)).called(1);
   });
 }

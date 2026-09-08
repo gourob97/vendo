@@ -200,12 +200,18 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.search,
-        builder: (context, state) => BlocProvider(
-          create: (_) => SearchBloc(
-            productRepository: injector.resolve<ProductRepository>(),
-          ),
-          child: const SearchPage(),
-        ),
+        builder: (context, state) {
+          final repo = injector.resolve<ProductRepository>();
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => SearchBloc(productRepository: repo)),
+              BlocProvider(
+                create: (_) => CategoriesCubit(productRepository: repo)..load(),
+              ),
+            ],
+            child: const SearchPage(),
+          );
+        },
       ),
       GoRoute(
         path: '${AppRoutes.productsPrefix}/:id',
