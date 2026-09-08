@@ -21,6 +21,9 @@ import '../../features/checkout/domain/repositories/address_repository.dart';
 import '../../features/checkout/domain/repositories/checkout_config_repository.dart';
 import '../../features/checkout/domain/repositories/payment_repository.dart';
 import '../../features/checkout/domain/usecases/place_order_use_case.dart';
+import '../../features/home/data/datasources/firestore_banner_datasource.dart';
+import '../../features/home/data/repositories/banner_repository_impl.dart';
+import '../../features/home/domain/repositories/banner_repository.dart';
 import '../../features/orders/data/datasources/firestore_order_datasource.dart';
 import '../../features/orders/data/repositories/order_repository_impl.dart';
 import '../../features/orders/domain/repositories/order_repository.dart';
@@ -85,6 +88,17 @@ void configureDependencies() {
   );
   injector.registerSingleton<ProductRepository>(
     (c) => ProductRepositoryImpl(c.resolve<FirestoreProductDataSource>()),
+  );
+
+  injector.registerSingleton<FirestoreBannerDataSource>(
+    (c) => FirestoreBannerDataSource(
+      firestore: FirebaseBootstrap.isReady
+          ? c.resolve<FirebaseFirestore>()
+          : null,
+    ),
+  );
+  injector.registerSingleton<BannerRepository>(
+    (c) => BannerRepositoryImpl(c.resolve<FirestoreBannerDataSource>()),
   );
 
   injector.registerSingleton<FirestoreCartDataSource>(

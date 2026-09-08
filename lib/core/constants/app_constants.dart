@@ -7,6 +7,7 @@ abstract final class AppConstants {
 
   static const String productsCollection = 'products';
   static const String categoriesCollection = 'categories';
+  static const String bannersCollection = 'banners';
   static const String usersCollection = 'users';
   static const String cartsCollection = 'carts';
   static const String addressesSubcollection = 'addresses';
@@ -21,6 +22,9 @@ abstract final class AppConstants {
 
   /// Max featured products loaded on Home (2.1).
   static const int featuredProductsLimit = 10;
+
+  /// Max promotional banners on Home (2.3).
+  static const int homeBannersLimit = 10;
 
   /// Products per category-list page (3.4).
   static const int productPageSize = 20;

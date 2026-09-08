@@ -7,7 +7,9 @@ sealed class HomeState with _$HomeState {
   const factory HomeState.loaded(
     List<Product> featured,
     List<Category> categories,
-  ) = HomeLoaded;
+    List<PromoBanner> banners, {
+    Failure? refreshFailure,
+  }) = HomeLoaded;
 
   const factory HomeState.error(Failure failure) = HomeError;
 }

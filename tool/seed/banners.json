@@ -1,0 +1,34 @@
+[
+  {
+    "id": "summer-sale",
+    "title": "Summer Sale",
+    "subtitle": "30% OFF",
+    "imageUrl": "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&h=600&fit=crop",
+    "sortOrder": 1,
+    "categoryId": "electronics"
+  },
+  {
+    "id": "fashion-edit",
+    "title": "New Season",
+    "subtitle": "Fashion edit",
+    "imageUrl": "https://images.unsplash.com/photo-1445205170230-053b83016050?w=1200&h=600&fit=crop",
+    "sortOrder": 2,
+    "categoryId": "fashion"
+  },
+  {
+    "id": "headphones-promo",
+    "title": "Premium Sound",
+    "subtitle": "From $129",
+    "imageUrl": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200&h=600&fit=crop",
+    "sortOrder": 3,
+    "productId": "premium-headphones"
+  },
+  {
+    "id": "home-refresh",
+    "title": "Home Refresh",
+    "subtitle": "Living edit",
+    "imageUrl": "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1200&h=600&fit=crop",
+    "sortOrder": 4,
+    "categoryId": "home"
+  }
+]

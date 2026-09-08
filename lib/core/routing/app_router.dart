@@ -23,6 +23,7 @@ import '../../features/checkout/presentation/cubit/order_confirmation_cubit.dart
 import '../../features/checkout/presentation/pages/address_form_page.dart';
 import '../../features/checkout/presentation/pages/checkout_page.dart';
 import '../../features/checkout/presentation/pages/order_confirmation_page.dart';
+import '../../features/home/domain/repositories/banner_repository.dart';
 import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/orders/domain/repositories/order_repository.dart';
@@ -111,6 +112,7 @@ GoRouter createAppRouter({
                 builder: (context, state) => BlocProvider(
                   create: (_) => HomeCubit(
                     productRepository: injector.resolve<ProductRepository>(),
+                    bannerRepository: injector.resolve<BannerRepository>(),
                   )..load(),
                   child: const HomePage(),
                 ),

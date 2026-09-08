@@ -10,6 +10,8 @@ import 'package:vendo/features/checkout/domain/repositories/address_repository.d
 import 'package:vendo/features/checkout/domain/repositories/checkout_config_repository.dart';
 import 'package:vendo/features/checkout/domain/repositories/payment_repository.dart';
 import 'package:vendo/features/checkout/domain/usecases/place_order_use_case.dart';
+import 'package:vendo/features/home/data/datasources/firestore_banner_datasource.dart';
+import 'package:vendo/features/home/domain/repositories/banner_repository.dart';
 import 'package:vendo/features/orders/data/datasources/firestore_order_datasource.dart';
 import 'package:vendo/features/orders/domain/repositories/order_repository.dart';
 import 'package:vendo/features/products/data/datasources/firestore_product_datasource.dart';
@@ -20,6 +22,11 @@ class MockAuthRepository extends Mock implements AuthRepository {}
 class MockAuthRemoteDataSource extends Mock implements AuthRemoteDataSource {}
 
 class MockProductRepository extends Mock implements ProductRepository {}
+
+class MockBannerRepository extends Mock implements BannerRepository {}
+
+class MockFirestoreBannerDataSource extends Mock
+    implements FirestoreBannerDataSource {}
 
 class MockFirestoreProductDataSource extends Mock
     implements FirestoreProductDataSource {}

@@ -1,4 +1,4 @@
-// Seeds `products/{id}`, `categories/{id}`, and `config/checkout`
+// Seeds `products/{id}`, `categories/{id}`, `banners/{id}`, and `config/checkout`
 // (client writes are denied by rules).
 //
 // dart run tool/seed_products.dart
@@ -45,6 +45,13 @@ Future<void> main(List<String> args) async {
       seedPath: 'tool/seed/categories.json',
       toFields: (doc, _) => _categoryFields(doc),
     );
+    final bannersOk = await _seedCollection(
+      client: client,
+      token: token,
+      collection: 'banners',
+      seedPath: 'tool/seed/banners.json',
+      toFields: (doc, _) => _bannerFields(doc),
+    );
     final configOk = await _seedCollection(
       client: client,
       token: token,
@@ -52,7 +59,7 @@ Future<void> main(List<String> args) async {
       seedPath: 'tool/seed/checkout_config.json',
       toFields: (doc, _) => _checkoutConfigFields(doc),
     );
-    if (!productsOk || !categoriesOk || !configOk) exit(1);
+    if (!productsOk || !categoriesOk || !bannersOk || !configOk) exit(1);
   } finally {
     client.close(force: true);
   }
@@ -276,6 +283,27 @@ Map<String, dynamic> _categoryFields(Map<String, dynamic> category) {
     'productCount': {'integerValue': '${category['productCount']}'},
     'sortOrder': {'integerValue': '${category['sortOrder']}'},
   };
+}
+
+Map<String, dynamic> _bannerFields(Map<String, dynamic> banner) {
+  final fields = <String, dynamic>{
+    'title': {'stringValue': banner['title']},
+    'imageUrl': {'stringValue': banner['imageUrl']},
+    'sortOrder': {'integerValue': '${banner['sortOrder']}'},
+  };
+  final subtitle = banner['subtitle'];
+  if (subtitle is String && subtitle.isNotEmpty) {
+    fields['subtitle'] = {'stringValue': subtitle};
+  }
+  final categoryId = banner['categoryId'];
+  if (categoryId is String && categoryId.isNotEmpty) {
+    fields['categoryId'] = {'stringValue': categoryId};
+  }
+  final productId = banner['productId'];
+  if (productId is String && productId.isNotEmpty) {
+    fields['productId'] = {'stringValue': productId};
+  }
+  return fields;
 }
 
 Map<String, dynamic> _checkoutConfigFields(Map<String, dynamic> config) {
