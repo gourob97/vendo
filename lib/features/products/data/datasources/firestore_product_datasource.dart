@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/error/exceptions.dart';
+import '../../domain/entities/product_sort.dart';
 import '../models/category_dto.dart';
 import '../models/product_dto.dart';
 
@@ -37,6 +38,7 @@ class FirestoreProductDataSource {
   Future<ProductDtoPage> getByCategory(
     String categoryId, {
     String? startAfterId,
+    ProductSort sort = ProductSort.newest,
   }) async {
     final db = firestore;
     if (db == null) {
@@ -44,14 +46,23 @@ class FirestoreProductDataSource {
     }
 
     try {
+      final order = _orderBy(sort);
       Query<Map<String, dynamic>> query = db
           .collection(AppConstants.productsCollection)
           .where('categoryId', isEqualTo: categoryId)
-          .orderBy(FieldPath.documentId)
+          .orderBy(order.field, descending: order.descending)
           .limit(AppConstants.productPageSize + 1);
 
-      if (startAfterId != null && startAfterId.isNotEmpty) {
-        query = query.startAfter([startAfterId]);
+      final cursorId = startAfterId?.trim();
+      if (cursorId != null && cursorId.isNotEmpty) {
+        final cursorSnap = await db
+            .collection(AppConstants.productsCollection)
+            .doc(cursorId)
+            .get();
+        if (!cursorSnap.exists) {
+          throw const NotFoundException('Product cursor not found');
+        }
+        query = query.startAfterDocument(cursorSnap);
       }
 
       final snap = await query.get();
@@ -66,6 +77,8 @@ class FirestoreProductDataSource {
         ],
         nextCursor: hasMore ? pageDocs.last.id : null,
       );
+    } on AppException {
+      rethrow;
     } on FirebaseException catch (e) {
       throw _mapFirebaseException(e);
     } catch (e) {
@@ -156,6 +169,14 @@ class FirestoreProductDataSource {
     }
   }
 
+  ({String field, bool descending}) _orderBy(ProductSort sort) {
+    return switch (sort) {
+      ProductSort.newest => (field: 'createdAt', descending: true),
+      ProductSort.priceLowHigh => (field: 'priceCents', descending: false),
+      ProductSort.priceHighLow => (field: 'priceCents', descending: true),
+    };
+  }
+
   AppException _mapFirebaseException(FirebaseException e) {
     return switch (e.code) {
       'permission-denied' => PermissionException(
@@ -163,9 +184,20 @@ class FirestoreProductDataSource {
       ),
       'unavailable' ||
       'deadline-exceeded' => NetworkException(e.message ?? 'Network error'),
+      'failed-precondition' => ServerException(
+        _failedPreconditionMessage(e.message),
+      ),
       _ => ServerException(e.message ?? e.code),
     };
   }
+}
+
+String _failedPreconditionMessage(String? raw) {
+  final message = raw ?? '';
+  if (message.contains('index')) {
+    return "This list isn't ready yet. Try again in a moment.";
+  }
+  return message.isEmpty ? 'Query failed' : message;
 }
 
 /// Lowercases [input], splits on non-alphanumeric, drops empties.

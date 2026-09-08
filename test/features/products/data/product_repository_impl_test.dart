@@ -10,6 +10,7 @@ import 'package:vendo/features/products/domain/entities/category.dart';
 import 'package:vendo/features/products/domain/entities/product.dart';
 import 'package:vendo/features/products/domain/entities/product_detail.dart';
 import 'package:vendo/features/products/domain/entities/product_page.dart';
+import 'package:vendo/features/products/domain/entities/product_sort.dart';
 
 import '../../../helpers/mocks.dart';
 
@@ -130,6 +131,42 @@ void main() {
     expect(result, const Result<ProductPage>.failure(Failure.server('down')));
   });
 
+  test('getByCategory forwards sort to the data source', () async {
+    when(
+      () => dataSource.getByCategory(
+        'electronics',
+        sort: ProductSort.priceHighLow,
+      ),
+    ).thenAnswer((_) async => const ProductDtoPage(items: []));
+
+    await repo.getByCategory('electronics', sort: ProductSort.priceHighLow);
+
+    verify(
+      () => dataSource.getByCategory(
+        'electronics',
+        sort: ProductSort.priceHighLow,
+      ),
+    ).called(1);
+  });
+
+  test('getByCategory maps NotFoundException to Failure.notFound', () async {
+    when(
+      () => dataSource.getByCategory('electronics', startAfterId: 'cursor'),
+    ).thenThrow(const NotFoundException('Product cursor not found'));
+
+    final result = await repo.getByCategory(
+      'electronics',
+      startAfterId: 'cursor',
+    );
+
+    expect(
+      result,
+      const Result<ProductPage>.failure(
+        Failure.notFound('Product cursor not found'),
+      ),
+    );
+  });
+
   test('getById maps a DTO to ProductDetail', () async {
     when(() => dataSource.getById('headphones')).thenAnswer(
       (_) async => const ProductDto(
@@ -246,9 +283,6 @@ void main() {
 
     final result = await repo.search('earbuds');
 
-    expect(
-      result,
-      const Result<List<Product>>.failure(Failure.server('down')),
-    );
+    expect(result, const Result<List<Product>>.failure(Failure.server('down')));
   });
 }

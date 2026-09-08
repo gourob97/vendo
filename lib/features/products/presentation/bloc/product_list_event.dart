@@ -8,4 +8,7 @@ sealed class ProductListEvent with _$ProductListEvent {
       ProductListLoadMoreRequested;
 
   const factory ProductListEvent.retried() = ProductListRetried;
+
+  const factory ProductListEvent.sortChanged(ProductSort sort) =
+      ProductListSortChanged;
 }

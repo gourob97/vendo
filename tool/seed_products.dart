@@ -10,7 +10,7 @@ import 'dart:io';
 
 const projectId = 'vendo-48538';
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   final token = await _accessToken();
   if (token == null) {
     stderr.writeln(
@@ -23,26 +23,34 @@ Future<void> main() async {
 
   final client = HttpClient();
   try {
+    if (args.contains('--dump')) {
+      final id =
+          args.where((a) => a != '--dump').firstOrNull ?? 'premium-headphones';
+      final ok = await _dumpProduct(client: client, token: token, id: id);
+      if (!ok) exit(1);
+      return;
+    }
+
     final productsOk = await _seedCollection(
       client: client,
       token: token,
       collection: 'products',
       seedPath: 'tool/seed/products.json',
-      toFields: _productFields,
+      toFields: (doc, index) => _productFields(doc, index),
     );
     final categoriesOk = await _seedCollection(
       client: client,
       token: token,
       collection: 'categories',
       seedPath: 'tool/seed/categories.json',
-      toFields: _categoryFields,
+      toFields: (doc, _) => _categoryFields(doc),
     );
     final configOk = await _seedCollection(
       client: client,
       token: token,
       collection: 'config',
       seedPath: 'tool/seed/checkout_config.json',
-      toFields: _checkoutConfigFields,
+      toFields: (doc, _) => _checkoutConfigFields(doc),
     );
     if (!productsOk || !categoriesOk || !configOk) exit(1);
   } finally {
@@ -55,7 +63,8 @@ Future<bool> _seedCollection({
   required String token,
   required String collection,
   required String seedPath,
-  required Map<String, dynamic> Function(Map<String, dynamic>) toFields,
+  required Map<String, dynamic> Function(Map<String, dynamic> doc, int index)
+  toFields,
 }) async {
   final seedFile = File(seedPath);
   if (!seedFile.existsSync()) {
@@ -65,20 +74,30 @@ Future<bool> _seedCollection({
 
   final docs = jsonDecode(seedFile.readAsStringSync()) as List<dynamic>;
   var ok = 0;
-  for (final raw in docs) {
-    final doc = raw as Map<String, dynamic>;
+  for (var i = 0; i < docs.length; i++) {
+    final doc = docs[i] as Map<String, dynamic>;
     final id = doc['id'] as String;
-    final uri = Uri.parse(
-      'https://firestore.googleapis.com/v1/projects/$projectId/'
-      'databases/(default)/documents/$collection/$id',
+    final fields = toFields(doc, i);
+    final uri = Uri(
+      scheme: 'https',
+      host: 'firestore.googleapis.com',
+      path:
+          '/v1/projects/$projectId/databases/(default)/documents/$collection/$id',
+      queryParameters: {'updateMask.fieldPaths': fields.keys.toList()},
     );
     final request = await client.patchUrl(uri);
     request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
     request.headers.contentType = ContentType.json;
-    request.add(utf8.encode(jsonEncode({'fields': toFields(doc)})));
+    request.add(utf8.encode(jsonEncode({'fields': fields})));
     final response = await request.close();
     final body = await utf8.decodeStream(response);
     if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (collection == 'products' && !_responseHasCreatedAt(body)) {
+        stderr.writeln(
+          'Failed $collection/$id: HTTP ${response.statusCode} but createdAt missing',
+        );
+        continue;
+      }
       stdout.writeln('Seeded $collection/$id');
       ok++;
     } else {
@@ -88,6 +107,45 @@ Future<bool> _seedCollection({
 
   stdout.writeln('Done $collection: $ok/${docs.length}');
   return ok == docs.length;
+}
+
+bool _responseHasCreatedAt(String body) {
+  try {
+    final json = jsonDecode(body) as Map<String, dynamic>;
+    final fields = json['fields'] as Map<String, dynamic>?;
+    final createdAt = fields?['createdAt'];
+    if (createdAt is! Map) return false;
+    final timestamp = createdAt['timestampValue'];
+    return timestamp is String && timestamp.isNotEmpty;
+  } catch (_) {
+    return false;
+  }
+}
+
+Future<bool> _dumpProduct({
+  required HttpClient client,
+  required String token,
+  required String id,
+}) async {
+  final uri = Uri.parse(
+    'https://firestore.googleapis.com/v1/projects/$projectId/'
+    'databases/(default)/documents/products/$id',
+  );
+  final request = await client.getUrl(uri);
+  request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+  final response = await request.close();
+  final body = await utf8.decodeStream(response);
+  if (response.statusCode < 200 || response.statusCode >= 300) {
+    stderr.writeln('GET products/$id failed (${response.statusCode}): $body');
+    return false;
+  }
+
+  final json = jsonDecode(body) as Map<String, dynamic>;
+  final fields = json['fields'] as Map<String, dynamic>? ?? {};
+  stdout.writeln('products/$id fields: ${fields.keys.toList()..sort()}');
+  stdout.writeln('createdAt: ${jsonEncode(fields['createdAt'])}');
+  stdout.writeln('categoryId: ${jsonEncode(fields['categoryId'])}');
+  return true;
 }
 
 Future<String?> _accessToken() async {
@@ -118,7 +176,7 @@ Future<String?> _runTokenCommand(String executable, List<String> args) async {
   }
 }
 
-Map<String, dynamic> _productFields(Map<String, dynamic> product) {
+Map<String, dynamic> _productFields(Map<String, dynamic> product, int index) {
   final imageUrls = (product['imageUrls'] as List<dynamic>)
       .map((url) => {'stringValue': url as String})
       .toList();
@@ -132,6 +190,7 @@ Map<String, dynamic> _productFields(Map<String, dynamic> product) {
     },
     'description': {'stringValue': product['description'] as String? ?? ''},
     'stockQty': {'integerValue': '${product['stockQty'] ?? 0}'},
+    'createdAt': {'timestampValue': _productCreatedAt(product, index)},
   };
   final featuredSort = product['featuredSortOrder'];
   if (featuredSort is int) {
@@ -165,6 +224,17 @@ Map<String, dynamic> _productFields(Map<String, dynamic> product) {
     },
   };
   return fields;
+}
+
+/// Newest sort (3.6) needs `createdAt`. Later seed rows are newer unless overridden.
+String _productCreatedAt(Map<String, dynamic> product, int index) {
+  final raw = product['createdAt'];
+  final parsed = raw is String ? DateTime.tryParse(raw) : null;
+  final day =
+      parsed?.toUtc() ?? DateTime.utc(2026, 6, 1).add(Duration(days: index));
+  String pad(int n, [int width = 2]) => n.toString().padLeft(width, '0');
+  return '${pad(day.year, 4)}-${pad(day.month)}-${pad(day.day)}T'
+      '${pad(day.hour)}:${pad(day.minute)}:${pad(day.second)}.000000000Z';
 }
 
 /// Same rules as app [tokenizeProductSearch]: lower, split non-alphanumeric.

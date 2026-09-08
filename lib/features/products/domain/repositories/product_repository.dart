@@ -3,6 +3,7 @@ import '../entities/category.dart';
 import '../entities/product.dart';
 import '../entities/product_detail.dart';
 import '../entities/product_page.dart';
+import '../entities/product_sort.dart';
 
 /// Catalog reads. Writes stay server-side / console (Firestore rules deny client writes).
 abstract class ProductRepository {
@@ -13,11 +14,13 @@ abstract class ProductRepository {
   /// Empty list is success, not an error. Order is [sortOrder] from Firestore.
   Future<Result<List<Category>>> getCategories();
 
-  /// Products in [categoryId], ordered by document id, 20 per page.
-  /// Empty [items] is success. Pass [startAfterId] from the previous [ProductPage.nextCursor].
+  /// Products in [categoryId], 20 per page. Empty [items] is success.
+  /// Pass [startAfterId] from the previous [ProductPage.nextCursor].
+  /// [sort] is applied in Firestore (`orderBy`); default is newest.
   Future<Result<ProductPage>> getByCategory(
     String categoryId, {
     String? startAfterId,
+    ProductSort sort = ProductSort.newest,
   });
 
   /// One product for detail (4.x). Missing doc is [Failure.notFound].

@@ -11,8 +11,10 @@ import '../../../../shared/widgets/app_loading_skeleton.dart';
 import '../../../../shared/widgets/product_card.dart';
 import '../../domain/entities/product.dart';
 import '../bloc/product_list_bloc.dart';
+import '../widgets/product_sort_sheet.dart';
 
-/// Category product grid (3.2) with infinite scroll (3.4) and empty state (3.5).
+/// Category product grid (3.2) with infinite scroll (3.4), empty state (3.5),
+/// and basic sort (3.6).
 class ProductListPage extends StatelessWidget {
   const ProductListPage({super.key, required this.categoryName});
 
@@ -33,15 +35,22 @@ class ProductListPage extends StatelessWidget {
             }
           },
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.sort),
+            tooltip: 'Sort',
+            onPressed: () => _openSortSheet(context),
+          ),
+        ],
       ),
       body: BlocBuilder<ProductListBloc, ProductListState>(
         builder: (context, state) {
           return state.when(
-            loading: () => const Padding(
+            loading: (_) => const Padding(
               padding: EdgeInsets.all(AppSpacing.marginMobile),
               child: AppProductGridSkeleton(),
             ),
-            loaded: (products, nextCursor, isLoadingMore, loadMoreFailure) {
+            loaded: (products, nextCursor, _, isLoadingMore, loadMoreFailure) {
               if (products.isEmpty) {
                 return AppEmptyProductsView(
                   onBrowseCategories: () => context.go(AppRoutes.categories),
@@ -54,7 +63,7 @@ class ProductListPage extends StatelessWidget {
                 loadMoreFailure: loadMoreFailure,
               );
             },
-            error: (failure) => AppErrorView(
+            error: (failure, _) => AppErrorView(
               message: failure.message,
               onRetry: () => context.read<ProductListBloc>().add(
                 const ProductListEvent.retried(),
@@ -64,6 +73,16 @@ class ProductListPage extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Future<void> _openSortSheet(BuildContext context) async {
+    final bloc = context.read<ProductListBloc>();
+    final next = await showProductSortSheet(
+      context,
+      selected: bloc.state.selectedSort,
+    );
+    if (next == null || !context.mounted) return;
+    bloc.add(ProductListEvent.sortChanged(next));
   }
 }
 

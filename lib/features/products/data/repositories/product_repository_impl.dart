@@ -5,6 +5,7 @@ import '../../domain/entities/category.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_detail.dart';
 import '../../domain/entities/product_page.dart';
+import '../../domain/entities/product_sort.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../datasources/firestore_product_datasource.dart';
 import '../mappers/category_mapper.dart';
@@ -37,11 +38,13 @@ class ProductRepositoryImpl implements ProductRepository {
   Future<Result<ProductPage>> getByCategory(
     String categoryId, {
     String? startAfterId,
+    ProductSort sort = ProductSort.newest,
   }) async {
     try {
       final page = await _dataSource.getByCategory(
         categoryId,
         startAfterId: startAfterId,
+        sort: sort,
       );
       return Result.success(
         ProductPage(
@@ -49,6 +52,8 @@ class ProductRepositoryImpl implements ProductRepository {
           nextCursor: page.nextCursor,
         ),
       );
+    } on NotFoundException catch (e) {
+      return Result.failure(Failure.notFound(e.message));
     } on NetworkException catch (e) {
       return Result.failure(Failure.network(e.message));
     } on PermissionException catch (e) {
