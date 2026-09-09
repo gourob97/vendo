@@ -40,7 +40,9 @@ import '../../features/products/presentation/pages/categories_page.dart';
 import '../../features/products/presentation/pages/product_detail_page.dart';
 import '../../features/products/presentation/pages/product_list_page.dart';
 import '../../features/products/presentation/pages/search_page.dart';
-import '../../features/profile/presentation/pages/profile_placeholder_page.dart';
+import '../../features/profile/domain/repositories/profile_repository.dart';
+import '../../features/profile/presentation/cubit/profile_cubit.dart';
+import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/shell/presentation/pages/main_shell_page.dart';
 import '../di/injector.dart';
 import '../network/connectivity_observer.dart';
@@ -193,8 +195,13 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) =>
-                    ProfilePlaceholderPage(onToggleTheme: onToggleTheme),
+                builder: (context, state) => BlocProvider(
+                  create: (_) => ProfileCubit(
+                    profileRepository: injector.resolve<ProfileRepository>(),
+                    authRepository: injector.resolve<AuthRepository>(),
+                  )..load(),
+                  child: ProfilePage(onToggleTheme: onToggleTheme),
+                ),
               ),
             ],
           ),

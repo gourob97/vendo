@@ -27,6 +27,9 @@ import '../../features/home/domain/repositories/banner_repository.dart';
 import '../../features/orders/data/datasources/firestore_order_datasource.dart';
 import '../../features/orders/data/repositories/order_repository_impl.dart';
 import '../../features/orders/domain/repositories/order_repository.dart';
+import '../../features/profile/data/datasources/firestore_profile_datasource.dart';
+import '../../features/profile/data/repositories/profile_repository_impl.dart';
+import '../../features/profile/domain/repositories/profile_repository.dart';
 import '../../features/products/data/datasources/firestore_product_datasource.dart';
 import '../../features/products/data/repositories/product_repository_impl.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
@@ -161,6 +164,20 @@ void configureDependencies() {
   );
   injector.registerSingleton<OrderRepository>(
     (c) => OrderRepositoryImpl(c.resolve<FirestoreOrderDataSource>()),
+  );
+
+  injector.registerSingleton<FirestoreProfileDataSource>(
+    (c) => FirestoreProfileDataSource(
+      firestore: FirebaseBootstrap.isReady
+          ? c.resolve<FirebaseFirestore>()
+          : null,
+      firebaseAuth: FirebaseBootstrap.isReady
+          ? c.resolve<FirebaseAuth>()
+          : null,
+    ),
+  );
+  injector.registerSingleton<ProfileRepository>(
+    (c) => ProfileRepositoryImpl(c.resolve<FirestoreProfileDataSource>()),
   );
 
   injector.registerSingleton<PlaceOrderUseCase>(

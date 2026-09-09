@@ -16,6 +16,8 @@ import 'package:vendo/features/orders/data/datasources/firestore_order_datasourc
 import 'package:vendo/features/orders/domain/repositories/order_repository.dart';
 import 'package:vendo/features/products/data/datasources/firestore_product_datasource.dart';
 import 'package:vendo/features/products/domain/repositories/product_repository.dart';
+import 'package:vendo/features/profile/data/datasources/firestore_profile_datasource.dart';
+import 'package:vendo/features/profile/domain/repositories/profile_repository.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -58,3 +60,7 @@ class MockOrderRepository extends Mock implements OrderRepository {}
 class MockFirestoreOrderDataSource extends Mock
     implements FirestoreOrderDataSource {}
 
+class MockProfileRepository extends Mock implements ProfileRepository {}
+
+class MockFirestoreProfileDataSource extends Mock
+    implements FirestoreProfileDataSource {}
